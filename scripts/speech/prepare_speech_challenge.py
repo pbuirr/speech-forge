@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import random
 import tarfile
 import urllib.request
@@ -37,7 +38,9 @@ def main():
         raise ValueError("Official archive checksum mismatch")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     marker = output / "extracted.sha256"
-    if not marker.exists() or marker.read_text() != digest:
+    # The marker is kept in the repo, so also check the audio is really there.
+    extracted = (output / "LibriSpeech" / "test-other").is_dir()
+    if not extracted or not marker.exists() or marker.read_text() != digest:
         with tarfile.open(archive) as package:
             package.extractall(output, filter="data")
         marker.write_text(digest)
@@ -62,7 +65,10 @@ def main():
         raise ValueError("No genuinely new speakers")
     manifest = output / "test.tsv"
     manifest.write_bytes(
-        "".join(f"{Path(path).resolve()}\t{text}\n" for path, text in rows).encode("utf-8")
+        "".join(
+            f"{Path(os.path.relpath(Path(path).resolve(), output.resolve())).as_posix()}\t{text}\n"
+            for path, text in rows
+        ).encode("utf-8")
     )
     provenance = {
         "source": "https://openslr.org/12",

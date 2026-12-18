@@ -36,7 +36,9 @@ def download(name):
         destination = OUTPUT / path.stem
         destination.mkdir(exist_ok=True)
         marker = destination / "archive.sha256"
-        if not marker.exists() or marker.read_text() != checksum:
+        # The marker is kept in the repo, so also check the audio is really there.
+        extracted = any(destination.rglob("*.wav"))
+        if not extracted or not marker.exists() or marker.read_text() != checksum:
             with zipfile.ZipFile(path) as package:
                 if sum(m.file_size for m in package.infolist()) > 3 * 1024**3:
                     raise ValueError("Archive exceeds bounded extraction size")
