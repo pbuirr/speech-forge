@@ -360,7 +360,14 @@ def main():
     config.balance_corpora = args.balance_corpora
     if args.metadata:
         metadata_path = args.output / "metadata.jsonl"
-        metadata_path.write_bytes(args.metadata.read_bytes())
+        # Relative "file" paths point from the source folder, so store resolved ones.
+        metadata_path.write_text(
+            "".join(
+                json.dumps({**record, "file": key}, ensure_ascii=False) + "\n"
+                for key, record in metadata.items()
+            ),
+            encoding="utf-8",
+        )
         config.dataset_metadata_path = str(metadata_path.resolve())
         config.dataset_metadata_sha256 = metadata_digest(metadata_path)
     if args.resume:

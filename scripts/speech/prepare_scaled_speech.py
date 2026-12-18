@@ -98,7 +98,9 @@ def main():
     used = {str(Path(p).resolve()) for rows in parts.values() for p, _ in rows}
     with (output / "metadata.jsonl").open("w", encoding="utf-8") as target:
         for key in sorted(used):
-            target.write(json.dumps(metadata[key], ensure_ascii=False) + "\n")
+            # Records copied from other folders may hold paths relative to those
+            # folders, so write every file as the resolved path the key already is.
+            target.write(json.dumps({**metadata[key], "file": key}, ensure_ascii=False) + "\n")
     for k, rows in parts.items():
         (output / (k + ".tsv")).write_text(
             "".join(f"{p}\t{t}\n" for p, t in rows), encoding="utf-8"
