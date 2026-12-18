@@ -52,6 +52,10 @@ def test_speech_packaging_requires_matching_evaluation_and_development_selection
     assert saved["config"]["asr_decoder"]["training_manifest_sha256"] == installer.digest(manifest)
     assert saved["config"]["asr_decoder"]["lm_order"] == 3
     assert output.with_suffix(".tokenizer.json").read_bytes() == tokenizer.read_bytes()
+    # The LM transcripts travel with the model, referenced by a relative name.
+    lm_copy = output.with_suffix(".lm.tsv")
+    assert saved["config"]["asr_decoder"]["training_manifest_path"] == lm_copy.name
+    assert lm_copy.read_bytes() == manifest.read_bytes()
     alternative = tmp_path / "other_training.tsv"
     alternative.write_text("other.wav\tworld\n", encoding="utf-8")
     report["lm_training_manifest_path"] = str(alternative)

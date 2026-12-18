@@ -63,7 +63,8 @@ def main():
             "beam_width": 10,
             "lm_weight": metrics["lm_weight"],
             "token_reward": metrics["token_reward"],
-            "training_manifest_path": str(lm_manifest.resolve()),
+            # Copied beside the model (below) so the installed files work on any machine.
+            "training_manifest_path": a.output.with_suffix(".lm.tsv").name,
             "training_manifest_sha256": expected_lm,
             "lm_order": lm_order,
         }
@@ -76,6 +77,8 @@ def main():
         a.output,
     )
     a.output.with_suffix(".tokenizer.json").write_bytes(tokenizer.read_bytes())
+    if "asr_decoder" in config:
+        a.output.with_suffix(".lm.tsv").write_bytes(lm_manifest.read_bytes())
     metadata = {
         "checkpoint_sha256": digest(a.output),
         "source_checkpoint_sha256": checksum,

@@ -107,7 +107,9 @@ class LocalCTCRecognizer:
                     from speech_engine.lm import NgramLM
                     from speech_engine.tokenizer import normalize_text
 
-                    manifest = Path(decoder["training_manifest_path"])
+                    # Installed models keep this file beside the checkpoint; older
+                    # installs stored an absolute path, which still works here.
+                    manifest = self.checkpoint.parent / decoder["training_manifest_path"]
                     if (
                         hashlib.sha256(manifest.read_bytes()).hexdigest()
                         != decoder["training_manifest_sha256"]
