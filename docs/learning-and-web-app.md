@@ -6,7 +6,7 @@
 
 ```bash
 python webapp/server.py                       # http://127.0.0.1:8765
-python webapp/server.py --asr-checkpoint checkpoints/best.pt --asr-tokenizer data/tokenizer.json
+python webapp/server.py --asr-checkpoint path/to/model.pt --asr-tokenizer path/to/model.tokenizer.json
 python webapp/server.py --nmt-device cuda
 ```
 
@@ -15,9 +15,14 @@ python webapp/server.py --nmt-device cuda
 | `POST /api/analyze` | language, word analysis, dependencies and grammar notes for a text |
 | `POST /api/translate` | translation, plus a word-by-word gloss when the model output fails its checks |
 | `POST /api/transcribe` | speech recognition for a 16 kHz 16-bit WAV (up to 30 s / 2 MB) |
+| `POST /api/speech_correction` | saves a transcribed WAV with the user's corrected text for the next training run |
 | `POST /api/extract`, `/api/add_card`, `/api/review`, `/api/exercise` | flashcards and practice |
 | `POST /api/conjugate`, `/api/lookup_form` | Spanish conjugation tables and reverse lookup |
 | `GET /api/languages`, `/api/speech` | which models are installed |
+
+By default the app loads the speech model installed at `checkpoints/best.pt` (see [Improving the model over time](speech-recognition.md#improving-the-model-over-time)).
+
+After a local transcription, **Save transcript for training** stores the WAV and whatever is in the text box, corrected or not, in `data/speech_corrections/`. That folder stays on the computer; git ignores it. Write numbers and symbols as words ("three", not "3"), like the training text. Corrections that don't are skipped at training time.
 
 Text that came from a model (a transcript or a translation) carries a marker through every step (`speech_engine/input_evidence.py`). The UI labels it, and it's never used as the answer key for an exercise.
 

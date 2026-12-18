@@ -78,3 +78,30 @@ python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_
 ```
 
 Run any script with `--help` for the full option list.
+
+## Improving the model over time
+
+A new model only replaces the one the app uses if it does better on the same fixed test sets. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.
+
+1. **Train a candidate** in a new folder. To build on the current model instead of starting from scratch, pass `--warm-start <current folder>/best.pt`.
+2. **Score it** on each test set with `evaluate_speech_decoding.py` (the frozen test sample, the test-other challenge and the regional dev recordings, for example), using the same decoding mode as the app.
+3. **Run the check:**
+
+   ```bash
+   python scripts/speech/promote_speech_model.py --candidate data/training/<new run> \
+       --report clean=results/<new run>_fresh160.json \
+       --report other=results/<new run>_other.json \
+       --note "what changed"
+   ```
+
+   It promotes the candidate only if its average WER is lower **and** no single test set is more than 1 WER point worse (`--max-regression`). The exit status is 0 only when it's promoted. If the test sets changed since the current model was scored, score the current model on them as well and pass those reports with `--champion-report`.
+4. **Install it for the app** with `install_local_speech.py --output checkpoints/best.pt`. The model, its tokenizer and the LM transcripts are written side by side, so the `checkpoints/` folder can be copied to another computer as it is.
+
+Corrections saved from the app become extra training data:
+
+```bash
+python scripts/speech/add_speech_corrections.py --data data/speech_scale/460h \
+    --metadata data/speech_scale/460h/metadata.jsonl --output data/speech_scale/460h_corrected
+```
+
+They're added to train only. Dev and test stay unchanged, so the next candidate is still scored on exactly the same recordings. A few hundred corrections are tiny next to 133k LibriSpeech recordings, so they'll have little effect until there are many more of them.

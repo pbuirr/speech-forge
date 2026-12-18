@@ -76,6 +76,7 @@ Try:  もしもし、予約したいんですが
     <label for="local-audio">Local speech recognition · your trained CTC model</label>
     <input id="local-audio" type="file" accept=".wav,audio/wav" />
     <button id="local-transcribe" type="button" class="btn-secondary" disabled>Transcribe local WAV</button>
+    <button id="save-correction" type="button" class="btn-secondary hidden" title="Stores the WAV and the text in the box on this computer only">Save transcript for training</button>
     <p id="local-speech-status" class="muted-sm" aria-live="polite">Checking local CTC availability…</p>
 
     <button class="go-btn" id="go-btn" type="button">

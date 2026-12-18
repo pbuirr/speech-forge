@@ -756,7 +756,14 @@ function renderAttention(attn) {
 const localAudio = document.getElementById('local-audio');
 const localTranscribe = document.getElementById('local-transcribe');
 const localSpeechStatus = document.getElementById('local-speech-status');
+const saveCorrection = document.getElementById('save-correction');
+// The last transcribed recording, kept so a fixed transcript can be saved for training.
+let _lastLocalAudio = null;
 if (localTranscribe && localSpeechStatus && localAudio) {
+  localAudio.addEventListener('change', () => {
+    _lastLocalAudio = null;
+    saveCorrection?.classList.add('hidden');
+  });
   api('/api/speech').then(status => {
     localSpeechStatus.textContent = `${status.message}${status.checkpoint_name ? ' Checkpoint: '+status.checkpoint_name+'.' : ''} Model language: ${status.language || "unspecified"}. Format: ${status.format}`;
     localTranscribe.disabled = !status.available;
@@ -786,9 +793,33 @@ if (localTranscribe && localSpeechStatus && localAudio) {
       srcPicker.setLabel(result.language, (_allLangs.find(lang => lang.code === result.language) || {}).name || result.language);
       document.getElementById('results').classList.add('hidden');
       localSpeechStatus.textContent = `Local CTC transcript (audio: ${result.duration_s.toFixed(2)} s) using the ${result.language} model${result.checkpoint_name ? ' · '+result.checkpoint_name : ''}. Accuracy is unverified; review the text, then select Translate & Explain.`;
+      _lastLocalAudio = {file, transcript: result.transcript};
+      saveCorrection?.classList.remove('hidden');
     } catch (error) {
       localSpeechStatus.textContent = `Local transcription unavailable: ${error.message}`;
     } finally { localTranscribe.disabled = false; }
+  });
+  saveCorrection?.addEventListener('click', async () => {
+    if (!_lastLocalAudio) return;
+    const corrected = document.getElementById('main-input').value.trim();
+    if (!corrected) { localSpeechStatus.textContent = 'Type what was actually said in the box first.'; return; }
+    const bytes = new Uint8Array(await _lastLocalAudio.file.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    saveCorrection.disabled = true;
+    try {
+      const result = await api('/api/speech_correction', {
+        audio_base64: btoa(binary),
+        model_transcript: _lastLocalAudio.transcript,
+        corrected,
+      });
+      const fixed = corrected !== _lastLocalAudio.transcript;
+      localSpeechStatus.textContent = `${fixed ? 'Correction' : 'Transcript'} saved on this computer for the next training run (${result.total} saved so far).`;
+      _lastLocalAudio = null;
+      saveCorrection.classList.add('hidden');
+    } catch (error) {
+      localSpeechStatus.textContent = `Could not save: ${error.message}`;
+    } finally { saveCorrection.disabled = false; }
   });
 }
 

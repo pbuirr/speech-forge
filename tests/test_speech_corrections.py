@@ -1,0 +1,100 @@
+import base64
+import io
+import json
+import sys
+import wave
+
+import numpy as np
+import pytest
+
+from speech_engine.corpus import load_metadata
+from speech_engine.corrections import count, save_correction
+
+
+def wav_bytes(value=16384):
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(16000)
+        audio.writeframes(np.full(1600, value, dtype="<i2").tobytes())
+    return buffer.getvalue()
+
+
+def test_correction_is_stored_as_loadable_corpus_metadata(tmp_path):
+    record = save_correction(tmp_path, wav_bytes(), "  hello\tthere ", "helo ther", "en", "abc")
+    assert record["text"] == "hello there" and record["model_transcript"] == "helo ther"
+    assert (tmp_path / record["file"]).read_bytes() == wav_bytes()
+    loaded = load_metadata(tmp_path / "metadata.jsonl")
+    assert list(loaded) == [str((tmp_path / record["file"]).resolve())]
+    assert count(tmp_path) == 1
+
+
+def test_correction_rejects_empty_text_and_duplicates(tmp_path):
+    with pytest.raises(ValueError, match="empty"):
+        save_correction(tmp_path, wav_bytes(), "   ", "x", "en")
+    save_correction(tmp_path, wav_bytes(), "hi", "x", "en")
+    with pytest.raises(ValueError, match="already"):
+        save_correction(tmp_path, wav_bytes(), "hi", "x", "en")
+    assert count(tmp_path) == 1
+
+
+def test_correction_endpoint_saves_locally(tmp_path, monkeypatch):
+    from webapp import server
+    from test_morphology_integration import http_json
+
+    monkeypatch.setattr(server, "CORRECTIONS_DIR", tmp_path)
+    payload = {
+        "audio_base64": base64.b64encode(wav_bytes()).decode(),
+        "model_transcript": "helo",
+        "corrected": "hello",
+    }
+    result = http_json("/api/speech_correction", payload)
+    assert result["saved"] and result["total"] == 1
+    http_json("/api/speech_correction", payload, expected_status=400)
+    http_json("/api/speech_correction", {**payload, "audio_base64": "!!"}, expected_status=400)
+    bad = base64.b64encode(b"not a wav").decode()
+    http_json("/api/speech_correction", {**payload, "audio_base64": bad}, expected_status=400)
+    assert count(tmp_path) == 1
+
+
+def test_corrections_join_train_only(tmp_path, monkeypatch):
+    from scripts.speech import add_speech_corrections as script
+
+    data = tmp_path / "data"
+    data.mkdir()
+    records = []
+    for split, name, speaker in [("train", "t", "s1"), ("dev", "d", "s2"), ("test", "e", "s3")]:
+        audio = data / f"{name}.wav"
+        audio.write_bytes(b"")
+        (data / f"{split}.tsv").write_text(f"{name}.wav\t{name}\n", encoding="utf-8")
+        records.append(
+            {
+                "file": f"{name}.wav",
+                "text": name,
+                "speaker": speaker,
+                "corpus": "c",
+                "language": "en",
+                "license": "CC0",
+                "source": "local",
+                "prompt_id": name,
+            }
+        )
+    (data / "metadata.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8"
+    )
+    corrections = tmp_path / "corrections"
+    saved = save_correction(corrections, wav_bytes(), "Fixed, text!", "fixd", "en")
+    save_correction(corrections, wav_bytes(1000), "room 3", "room", "en")  # skipped: digit
+    output = tmp_path / "out"
+    argv = ["x", "--data", str(data), "--metadata", str(data / "metadata.jsonl")]
+    argv += ["--corrections", str(corrections), "--output", str(output)]
+    monkeypatch.setattr(sys, "argv", argv)
+    script.main()
+    train = (output / "train.tsv").read_text(encoding="utf-8").splitlines()
+    assert len(train) == 2 and train[1].endswith("\tfixed text")
+    assert (output / "dev.tsv").read_text().count("\n") == 1
+    merged = load_metadata(output / "metadata.jsonl")
+    assert str((corrections / saved["file"]).resolve()) in merged
+    with pytest.raises(SystemExit):
+        script.main()  # refuses to overwrite an existing training set

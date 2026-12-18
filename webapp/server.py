@@ -46,13 +46,17 @@ from speech_engine.lexical_fallback import LexicalFallback
 from speech_engine.vad import VoiceActivityDetector
 from speech_engine.local_asr import LocalCTCRecognizer, read_pcm_wav, MAX_WAV_BYTES
 from speech_engine.input_evidence import input_evidence
+from speech_engine.corrections import count as count_corrections, save_correction
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DECK_PATH = PROJECT_ROOT / "data" / "decks" / "web.json"
+CORRECTIONS_DIR = PROJECT_ROOT / "data" / "speech_corrections"
 PORT = 8765
 NMT_DEVICE = "cpu"
 local_asr = LocalCTCRecognizer(
-    PROJECT_ROOT / "checkpoints" / "best.pt", PROJECT_ROOT / "data" / "tokenizer.json", "en"
+    PROJECT_ROOT / "checkpoints" / "best.pt",
+    PROJECT_ROOT / "checkpoints" / "best.tokenizer.json",
+    "en",
 )
 
 # Parallel corpora for statistical lexical fallback — one TSV per language pair.
@@ -759,7 +763,38 @@ def _translate(self: Handler, data: dict) -> None:
     )
 
 
+def _speech_correction(self: Handler, data: dict) -> None:
+    """POST /api/speech_correction { "audio_base64", "model_transcript", "corrected" }
+
+    Saves the recording and the user's corrected transcript on this computer as
+    training data for the next model. Nothing is sent anywhere.
+    """
+    import base64
+    import binascii
+
+    try:
+        wav = base64.b64decode(data.get("audio_base64", ""), validate=True)
+    except (binascii.Error, ValueError):
+        return self._send_json({"error": "Audio is not valid base64"}, 400)
+    try:
+        read_pcm_wav(wav)  # same format and size rules as transcription
+        record = save_correction(
+            CORRECTIONS_DIR,
+            wav,
+            data.get("corrected", ""),
+            data.get("model_transcript", ""),
+            local_asr.language,
+            local_asr.status()["checkpoint_sha256"],
+        )
+    except ValueError as error:
+        return self._send_json({"error": str(error)}, 400)
+    self._send_json(
+        {"saved": True, "file": record["file"], "total": count_corrections(CORRECTIONS_DIR)}
+    )
+
+
 _ROUTES = {
+    "/api/speech_correction": _speech_correction,
     "/api/analyze": _analyze,
     "/api/detect": _detect,
     "/api/grammar": _grammar,
