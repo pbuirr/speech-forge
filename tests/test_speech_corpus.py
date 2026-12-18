@@ -123,3 +123,26 @@ def test_balancing_respects_small_languages_dialects_and_speakers(tmp_path):
     assert sum(weights[:8]) == pytest.approx(0.25)
     assert weights[8] == pytest.approx(0.25)
     assert sum(weights[9:]) == pytest.approx(0.5)
+
+
+def test_relative_metadata_paths_resolve_against_the_metadata_folder(tmp_path):
+    import json
+
+    audio = tmp_path / "audio" / "clip.flac"
+    audio.parent.mkdir()
+    audio.write_bytes(b"")
+    folder = tmp_path / "lists"
+    folder.mkdir()
+    record = {
+        "file": "../audio/clip.flac",
+        "text": "hi",
+        "speaker": "s1",
+        "corpus": "c",
+        "language": "en",
+        "license": "CC0",
+        "source": "local",
+        "prompt_id": "p1",
+    }
+    (folder / "metadata.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8")
+    records = load_metadata(folder / "metadata.jsonl")
+    assert list(records) == [str(audio.resolve())]

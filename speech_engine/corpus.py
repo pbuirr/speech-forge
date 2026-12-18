@@ -13,6 +13,12 @@ from speech_engine.tokenizer import normalize_text
 
 
 def load_metadata(path):
+    """Load speech metadata keyed by resolved audio path.
+
+    Relative "file" paths are resolved against the metadata file's folder, like
+    manifest paths, so the same files work on any machine.
+    """
+    base = Path(path).resolve().parent
     records = {}
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         record = json.loads(line)
@@ -28,7 +34,7 @@ def load_metadata(path):
         ):
             if not isinstance(record.get(key), str) or not record[key].strip():
                 raise ValueError("Missing speech metadata: " + key)
-        identity = str(Path(record["file"]).resolve())
+        identity = str((base / record["file"]).resolve())
         if identity in records:
             raise ValueError("Duplicate audio metadata")
         records[identity] = record
