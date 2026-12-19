@@ -7,6 +7,7 @@ results line up.
 from dataclasses import dataclass
 
 from speech_engine.linguistic_resources import language_code
+from speech_engine.morphology import typology_note
 from speech_engine.linguistic_relationships import form_relationships
 from speech_engine.dependency import syntax_payload
 
@@ -57,6 +58,7 @@ def morphology_payload(result, engine):
     return {
         "text": result.text,
         "typology": engine.get_typology(result.lang),
+        "typology_note": typology_note(result.lang),
         "limited": limited,
         "capabilities": capabilities,
         "analysis_note": "Corpus matches are observed annotations, not context-validated facts. Context choices are statistical predictions; fallback labels and affix analyses are heuristics. Ambiguous matches retain alternatives; confidence is uncalibrated.",

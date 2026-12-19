@@ -1,8 +1,8 @@
 """Word analysis: lemmas, features and POS tags from corpus resources, plus BPE subwords.
 
 With CoNLL-U resources loaded, analyses come from attested forms and a bigram
-HMM tagger chooses POS in context. Without them, English falls back to affix
-stripping and other languages to simple POS rules. BPE subwords are reported
+HMM tagger chooses POS in context. Without them, every language falls back to
+simple POS rules and no morpheme split is shown. BPE subwords are reported
 separately and are not treated as morphemes. Confidence is None unless
 calibrated.
 """
@@ -41,8 +41,12 @@ class POS:
     ADV = "ADV"  # adverb
     PRON = "PRON"  # pronoun
     DET = "DET"  # determiner / article
-    PREP = "PREP"  # preposition / postposition
-    CONJ = "CONJ"  # coordinating conjunction
+    ADP = "ADP"  # preposition / postposition (UD adposition)
+    CCONJ = "CCONJ"  # coordinating conjunction
+    # Older names kept so existing code still works. They now hold the UD
+    # tags, so the rule fallback and the corpus-trained tagger agree.
+    PREP = ADP
+    CONJ = CCONJ
     SCONJ = "SCONJ"  # subordinating conjunction
     NUM = "NUM"  # numeral
     PART = "PART"  # particle
@@ -79,7 +83,7 @@ class MorphAnalysis:
     """Full morphological analysis of one word."""
 
     surface: str  # original word form
-    root: str  # heuristic stem or surface fallback
+    root: str  # corpus lemma or the surface form
     morphemes: list[str]  # proposed segments; empty when unavailable
     pos: str  # POS tag
     features: MorphFeatures  # morphological features
@@ -115,8 +119,6 @@ class MorphAnalysis:
                 else "predicted"
                 if self.method == "corpus_context"
                 and len({self.candidates[i]["lemma"] for i in self.selected_candidate_indices}) == 1
-                else "heuristic"
-                if self.method == "english_affix_rules"
                 else "surface"
             ),
             "pos_status": (
@@ -846,7 +848,10 @@ CLOSED_CLASS: dict[str, dict[str, list[str]]] = {
 #  Suffix rules for rule-based POS tagging
 
 # Format: (pattern, pos_tag, features_dict, language_filter)
-# language_filter=None means applies to all Latin-script languages
+# language_filter=None means applies to all Latin-script languages.
+# Rules are tried in order and the first match wins, so more specific
+# endings come first. Only the tag is used by the fallback tagger; the
+# feature dicts are kept short and only list what the ending really shows.
 SUFFIX_RULES: list[tuple[re.Pattern, str, dict, Optional[str]]] = [
     # English
     (
@@ -857,83 +862,93 @@ SUFFIX_RULES: list[tuple[re.Pattern, str, dict, Optional[str]]] = [
     ),
     (re.compile(r"ful$|less$|ous$|ive$|able$|ible$|al$|ary$|ory$|ic$"), POS.ADJ, {}, "en"),
     (re.compile(r"ly$"), POS.ADV, {"derivation": "adverb-forming"}, "en"),
-    (re.compile(r"ing$"), POS.VERB, {"tense": "Pres", "aspect": "Prog"}, "en"),
-    (re.compile(r"ed$"), POS.VERB, {"tense": "Past"}, "en"),
-    (re.compile(r"en$"), POS.VERB, {"tense": "Past", "aspect": "Perf"}, "en"),
+    # -ing can be a gerund, a participle or a noun, so no features.
+    (re.compile(r"ing$"), POS.VERB, {}, "en"),
+    # -ed is either simple past or past participle.
+    (re.compile(r"ed$"), POS.VERB, {}, "en"),
+    (re.compile(r"en$"), POS.VERB, {"verb_form": "Part"}, "en"),
     (re.compile(r"ize$|ise$|ify$|ate$"), POS.VERB, {}, "en"),
     (re.compile(r"s$"), POS.NOUN, {"number": "Plur"}, "en"),  # weak signal
     # Spanish
     (re.compile(r"ción$|sión$|miento$|dad$|tad$|eza$|ura$"), POS.NOUN, {}, "es"),
-    (re.compile(r"oso$|osa$|able$|ible$|al$|ar$"), POS.ADJ, {}, "es"),
     (re.compile(r"mente$"), POS.ADV, {"derivation": "adverb-forming"}, "es"),
-    (re.compile(r"ar$|er$|ir$"), POS.VERB, {}, "es"),
-    (re.compile(r"ando$|iendo$"), POS.VERB, {"tense": "Pres", "aspect": "Prog"}, "es"),
-    (re.compile(r"ado$|ido$|ada$|ida$"), POS.VERB, {"tense": "Past", "aspect": "Perf"}, "es"),
-    # Spanish conditional mood: hablaría, comerías, viviríamos
-    # The conditional is formed by attaching endings directly to the infinitive,
-    # so stripping these recovers the infinitive form.
+    # Infinitives before the adjective rule so "hablar" is not read as ADJ.
+    (re.compile(r"ar$|er$|ir$"), POS.VERB, {"verb_form": "Inf"}, "es"),
+    (re.compile(r"oso$|osa$|able$|ible$|al$"), POS.ADJ, {}, "es"),
+    (re.compile(r"ando$|iendo$"), POS.VERB, {"verb_form": "Ger"}, "es"),
+    (re.compile(r"ado$|ido$|ada$|ida$"), POS.VERB, {"verb_form": "Part"}, "es"),
+    # Conditional: hablaría, comerías, viviríamos (endings on the infinitive)
     (
         re.compile(
             r"aría$|arías$|aríamos$|arían$|ería$|erías$|eríamos$|erían$|iría$|irías$|iríamos$|irían$"
         ),
         POS.VERB,
-        {"tense": "Fut", "mood": "Cond"},
+        {"mood": "Cnd"},
         "es",
     ),
-    # Spanish past subjunctive: hablara, comieras, vivieran
-    # Used in hypothetical and counterfactual clauses ("si pudieras…")
+    # Imperfect subjunctive: hablara, comieras, vivieran
     (
         re.compile(
             r"ara$|aras$|áramos$|aran$|iera$|ieras$|iéramos$|ieran$|ase$|ases$|ásemos$|asen$|iese$|ieses$|iésemos$|iesen$"
         ),
         POS.VERB,
-        {"tense": "Past", "mood": "Subj"},
+        {"tense": "Past", "mood": "Sub"},
         "es",
     ),
-    # Spanish present subjunctive: hable, comas, vivan
-    (re.compile(r"emos$|éis$"), POS.VERB, {"tense": "Pres", "mood": "Subj"}, "es"),
-    # Spanish finite past-tense conjugations (preterite/imperfect).
-    # Note: ía$ is tightened to [a-z]{3,}ía$ so it does NOT match "día" (noun,
-    # only 1 char before "ía") while still catching "comía", "vivía", "habría".
+    # -emos/-éis: present indicative of -er verbs (comemos) or present
+    # subjunctive of -ar verbs (hablemos). The ending alone can't tell.
+    (re.compile(r"emos$|éis$"), POS.VERB, {}, "es"),
+    # Finite verb endings. -amos is present or preterite, so no tense here.
+    # [a-z]{2,}ía$ skips "día" but catches "comía", "vivía".
     (
         re.compile(r"ó$|aron$|ieron$|aba$|ábamos$|aban$|amos$|asteis$|aste$|íamos$|ían$"),
         POS.VERB,
-        {"tense": "Past"},
+        {},
         "es",
     ),
-    (re.compile(r"[a-z]{2,}ía$"), POS.VERB, {"tense": "Past"}, "es"),
-    # French
+    (re.compile(r"[a-z]{2,}ía$"), POS.VERB, {}, "es"),
+    # French. Adverbs in -ment are built on the feminine adjective
+    # (rapidement, lentement) or end in -amment/-emment or vowel + ment
+    # (vraiment). Nouns like gouvernement or changement fall through to NOUN.
+    (
+        re.compile(
+            r"(amment|emment|[aiuéy]ment|(ive|euse|elle|ale|ique|aire|able|ible|ide|ile|ine"
+            r"|ère|ète|cte|nte|ple|ouce|eule|ste)ment)$"
+        ),
+        POS.ADV,
+        {"derivation": "adverb-forming"},
+        "fr",
+    ),
     (re.compile(r"tion$|sion$|ment$|ité$|eur$|esse$|age$"), POS.NOUN, {}, "fr"),
     (re.compile(r"eux$|euse$|ive$|al$|able$|ible$"), POS.ADJ, {}, "fr"),
-    (re.compile(r"ment$"), POS.ADV, {"derivation": "adverb-forming"}, "fr"),
-    (re.compile(r"er$|ir$|re$|oir$"), POS.VERB, {}, "fr"),
-    (re.compile(r"ant$"), POS.VERB, {"tense": "Pres", "aspect": "Prog"}, "fr"),
-    # French conditional & imperfect: voudrais, parlerait, finirions
-    (re.compile(r"ais$|ait$|aient$|ions$|iez$"), POS.VERB, {"tense": "Past", "mood": "Cond"}, "fr"),
-    # French present indicative conjugations: parle, parles, parlent, finis, finit
-    (re.compile(r"ons$|ez$|ent$"), POS.VERB, {"tense": "Pres"}, "fr"),
-    # French past participles (e.g. "exploré", "abandonnée"). Weak signal:
-    # collides with nouns that happen to end in -é/-ée (été, idée, santé) —
-    # accepted approximation, same class of trade-off as the rules above.
-    (re.compile(r"é$|ée$|és$|ées$"), POS.VERB, {"tense": "Past", "aspect": "Perf"}, "fr"),
-    # German
-    (re.compile(r"ung$|keit$|heit$|schaft$|nis$|tum$"), POS.NOUN, {"gender": "Fem"}, "de"),
+    (re.compile(r"er$|ir$|re$|oir$"), POS.VERB, {"verb_form": "Inf"}, "fr"),
+    (re.compile(r"ant$"), POS.VERB, {"verb_form": "Part", "tense": "Pres"}, "fr"),
+    # -ais/-ait/-aient/-ions/-iez: imperfect or conditional, not separable here.
+    (re.compile(r"ais$|ait$|aient$|ions$|iez$"), POS.VERB, {}, "fr"),
+    # Present indicative: parlons, parlez, parlent
+    (re.compile(r"ons$|ez$|ent$"), POS.VERB, {}, "fr"),
+    # Past participles (exploré, abandonnée). Weak signal: nouns like été,
+    # idée and santé also match.
+    (re.compile(r"é$|ée$|és$|ées$"), POS.VERB, {"verb_form": "Part", "tense": "Past"}, "fr"),
+    # German. -ung/-keit/-heit/-schaft nouns are feminine; -nis and -tum are not
+    # (das Ergebnis, das Eigentum), so they get no gender.
+    (re.compile(r"ung$|keit$|heit$|schaft$"), POS.NOUN, {"gender": "Fem"}, "de"),
+    (re.compile(r"nis$|tum$"), POS.NOUN, {}, "de"),
     (re.compile(r"lich$|ig$|sam$|bar$|los$|voll$|haft$"), POS.ADJ, {}, "de"),
-    (re.compile(r"lich$"), POS.ADV, {}, "de"),
+    (re.compile(r"end$"), POS.VERB, {"verb_form": "Part", "tense": "Pres"}, "de"),
     (re.compile(r"en$|eln$|ern$"), POS.VERB, {}, "de"),
-    (re.compile(r"end$"), POS.VERB, {"tense": "Pres", "aspect": "Prog"}, "de"),
     # Turkish (agglutinative suffixes)
     (re.compile(r"lık$|lik$|luk$|lük$"), POS.NOUN, {"derivation": "nominalization"}, "tr"),
     (re.compile(r"cı$|ci$|cu$|cü$|çı$|çi$|çu$|çü$"), POS.NOUN, {"derivation": "agent"}, "tr"),
     (re.compile(r"lı$|li$|lu$|lü$"), POS.ADJ, {"derivation": "possession"}, "tr"),
     (re.compile(r"sız$|siz$|suz$|süz$"), POS.ADJ, {"derivation": "privative"}, "tr"),
     (re.compile(r"ca$|ce$"), POS.ADV, {}, "tr"),
-    (re.compile(r"mak$|mek$"), POS.VERB, {"mood": "Inf"}, "tr"),
-    (re.compile(r"yor$"), POS.VERB, {"tense": "Pres", "aspect": "Prog"}, "tr"),
+    (re.compile(r"mak$|mek$"), POS.VERB, {"verb_form": "Inf"}, "tr"),
+    (re.compile(r"yor$"), POS.VERB, {"aspect": "Prog"}, "tr"),
     (re.compile(r"dı$|di$|du$|dü$|tı$|ti$|tu$|tü$"), POS.VERB, {"tense": "Past"}, "tr"),
     (re.compile(r"acak$|ecek$"), POS.VERB, {"tense": "Fut"}, "tr"),
     # Finnish (agglutinative)
-    (re.compile(r"nen$|nen$"), POS.ADJ, {}, "fi"),
+    (re.compile(r"nen$"), POS.ADJ, {}, "fi"),
     (re.compile(r"sti$"), POS.ADV, {}, "fi"),
     (re.compile(r"ssa$|ssä$"), POS.NOUN, {"case": "Ine"}, "fi"),
     (re.compile(r"sta$|stä$"), POS.NOUN, {"case": "Ela"}, "fi"),
@@ -942,18 +957,17 @@ SUFFIX_RULES: list[tuple[re.Pattern, str, dict, Optional[str]]] = [
     # Russian / Slavic endings
     (re.compile(r"ость$|ение$|ание$|ация$|ство$|ник$"), POS.NOUN, {}, "ru"),
     (re.compile(r"ный$|ная$|ное$|ные$|ской$|ская$"), POS.ADJ, {}, "ru"),
-    (re.compile(r"но$|ly$"), POS.ADV, {}, "ru"),  # adverb '-но'
-    # Arabic (imperfect, cannot easily apply rules to Arabic here, skip)
+    (re.compile(r"но$"), POS.ADV, {}, "ru"),  # adverb '-но'
     # Italian
     (re.compile(r"zione$|mento$|tà$|tore$|trice$"), POS.NOUN, {}, "it"),
-    (re.compile(r"oso$|osa$|ale$|ivo$|iva$"), POS.ADJ, {}, "it"),
     (re.compile(r"mente$"), POS.ADV, {"derivation": "adverb-forming"}, "it"),
-    (re.compile(r"are$|ere$|ire$"), POS.VERB, {}, "it"),
+    (re.compile(r"oso$|osa$|ale$|ivo$|iva$"), POS.ADJ, {}, "it"),
+    (re.compile(r"are$|ere$|ire$"), POS.VERB, {"verb_form": "Inf"}, "it"),
     # Portuguese
     (re.compile(r"ção$|mento$|dade$|tude$"), POS.NOUN, {}, "pt"),
-    (re.compile(r"oso$|osa$|al$|ável$|ível$"), POS.ADJ, {}, "pt"),
     (re.compile(r"mente$"), POS.ADV, {"derivation": "adverb-forming"}, "pt"),
-    (re.compile(r"ar$|er$|ir$"), POS.VERB, {}, "pt"),
+    (re.compile(r"ar$|er$|ir$"), POS.VERB, {"verb_form": "Inf"}, "pt"),
+    (re.compile(r"oso$|osa$|al$|ável$|ível$"), POS.ADJ, {}, "pt"),
     # Common across Latin-script languages (weak signals, low priority)
     (re.compile(r"ist$|ism$|ology$"), POS.NOUN, {}, None),
 ]
@@ -1495,306 +1509,49 @@ class POSTagger:
         return None
 
 
-#  Morpheme extraction (English-focused, extensible)
+#  Morpheme extraction
 
-# English prefix → (stripped_length, derivation_label)
-EN_PREFIXES: list[tuple[str, str]] = [
-    ("un", "negation"),
-    ("in", "negation"),
-    ("im", "negation"),
-    ("il", "negation"),
-    ("ir", "negation"),
-    ("dis", "reversal"),
-    ("mis", "error"),
-    ("re", "repetition"),
-    ("pre", "before"),
-    ("pro", "for"),
-    ("anti", "against"),
-    ("over", "excess"),
-    ("under", "deficiency"),
-    ("super", "above"),
-    ("trans", "across"),
-    ("inter", "between"),
-    ("sub", "under"),
-    ("auto", "self"),
-    ("non", "negation"),
-    ("co", "together"),
-    ("counter", "against"),
-    ("de", "reversal"),
-    ("ex", "former"),
-    ("out", "surpass"),
-    ("semi", "half"),
-    ("multi", "many"),
-    ("micro", "small"),
-    ("macro", "large"),
-    ("post", "after"),
-    ("neo", "new"),
-]
-
-# English suffix → (stripped_length, pos_tag, derivation_label)
-EN_SUFFIXES: list[tuple[str, str, str]] = [
-    # Noun-forming
-    ("tion", POS.NOUN, "nominalization"),
-    ("sion", POS.NOUN, "nominalization"),
-    ("ment", POS.NOUN, "nominalization"),
-    ("ness", POS.NOUN, "nominalization"),
-    ("ity", POS.NOUN, "nominalization"),
-    ("ance", POS.NOUN, "nominalization"),
-    ("ence", POS.NOUN, "nominalization"),
-    ("ism", POS.NOUN, "ideology"),
-    ("ist", POS.NOUN, "agent"),
-    ("er", POS.NOUN, "agent"),
-    ("or", POS.NOUN, "agent"),
-    ("ure", POS.NOUN, "nominalization"),
-    ("age", POS.NOUN, "nominalization"),
-    ("ry", POS.NOUN, "collection"),
-    ("ery", POS.NOUN, "place/state"),
-    ("ship", POS.NOUN, "state"),
-    ("hood", POS.NOUN, "state"),
-    ("dom", POS.NOUN, "domain"),
-    # Adjective-forming
-    ("ful", POS.ADJ, "having"),
-    ("less", POS.ADJ, "without"),
-    ("ous", POS.ADJ, "having"),
-    ("ive", POS.ADJ, "tending-to"),
-    ("able", POS.ADJ, "capable-of"),
-    ("ible", POS.ADJ, "capable-of"),
-    ("al", POS.ADJ, "relating-to"),
-    ("ary", POS.ADJ, "relating-to"),
-    ("ic", POS.ADJ, "relating-to"),
-    ("ical", POS.ADJ, "relating-to"),
-    ("ish", POS.ADJ, "somewhat"),
-    ("esque", POS.ADJ, "like"),
-    ("like", POS.ADJ, "resembling"),
-    ("ward", POS.ADJ, "direction"),
-    ("en", POS.ADJ, "made-of"),
-    # Adverb-forming
-    ("ly", POS.ADV, "adverb-forming"),
-    ("wise", POS.ADV, "manner"),
-    ("wards", POS.ADV, "direction"),
-    # Verb-forming
-    ("ize", POS.VERB, "causative"),
-    ("ise", POS.VERB, "causative"),
-    ("ify", POS.VERB, "causative"),
-    ("ate", POS.VERB, "causative"),
-    ("en", POS.VERB, "causative"),
-    # Tense markers
-    ("ing", POS.VERB, "progressive"),
-    ("ed", POS.VERB, "past"),
-    # Comparative/superlative
-    ("er", POS.ADJ, "comparative"),
-    ("est", POS.ADJ, "superlative"),
-    # Plural
-    ("s", POS.NOUN, "plural"),
-    ("es", POS.NOUN, "plural"),
-]
-
-# Words where a prefix/suffix pattern superficially matches but isn't
-# actually a real morpheme boundary synchronically — mostly Latinate
-# borrowings that read as simplex words in modern English even though
-# their etymology decomposes (e.g. "explore" is historically "ex-" +
-# Latin "plorare", but "plore" isn't an English word, so blind
-# prefix-stripping mangles it into nonsense: "explored" -> "plor").
-# Checked before any stripping is attempted; these words are returned
-# undecomposed. This is a curated stop-list rather than a general
-# stem-plausibility check (no dictionary is available to test "is this
-# remaining stem a real word") — extend it as new false positives turn up.
-EN_OPAQUE_WORDS: frozenset[str] = frozenset(
-    {
-        # false "ex-" prefix splits
-        "explore",
-        "explored",
-        "exploring",
-        "explorer",
-        "explorers",
-        "exist",
-        "existed",
-        "existing",
-        "exists",
-        "exact",
-        "exactly",
-        "example",
-        "examples",
-        "exercise",
-        "exercised",
-        "exercising",
-        "exercises",
-        "expand",
-        "expanded",
-        "expanding",
-        "expands",
-        "experience",
-        "experienced",
-        "experiencing",
-        "experiences",
-        "express",
-        "expressed",
-        "expressing",
-        "expresses",
-        "explain",
-        "explained",
-        "explaining",
-        "explains",
-        "expensive",
-        "extreme",
-        "extremely",
-        "excellent",
-        # false "-ous" suffix splits (Latinate adjectives with no free root)
-        "curious",
-        "serious",
-        "obvious",
-        "previous",
-        "various",
-        "anxious",
-        "nervous",
-        "famous",
-        "jealous",
-        "generous",
-        "dangerous",
-        "enormous",
-        "tremendous",
-        "conscious",
-        "gracious",
-        "spacious",
-        "religious",
-        "ridiculous",
-        "courageous",
-        "outrageous",
-        "marvelous",
-        "glorious",
-        "mysterious",
-        "numerous",
-        "fabulous",
-        "hideous",
-        "hilarious",
-        "delicious",
-        "suspicious",
-        "ambitious",
-        "spontaneous",
-        "simultaneous",
-        "courteous",
-        "gorgeous",
-        "righteous",
-    }
-)
-
-
-def _extract_en_morphemes(word: str) -> tuple[str, list[str], MorphFeatures]:
-    """Extract English morphemes using ordered prefix + suffix stripping."""
-    lower = word.lower()
-    if lower in EN_OPAQUE_WORDS:
-        return lower, [lower], MorphFeatures()
-    root = lower
-    parts = []
-    feats = MorphFeatures()
-
-    # Strip known prefix
-    prefix_stripped = None
-    for pref, deriv in sorted(EN_PREFIXES, key=lambda x: -len(x[0])):
-        if lower.startswith(pref) and len(lower) > len(pref) + 2:
-            prefix_stripped = pref
-            root = lower[len(pref) :]
-            parts.append(pref)
-            feats.derivation = deriv
-            break
-
-    # Strip known suffix (longest match first)
-    suffix_stripped = None
-    remaining = root
-    for suf, pos_tag, deriv in sorted(EN_SUFFIXES, key=lambda x: -len(x[0])):
-        if remaining.endswith(suf) and len(remaining) > len(suf) + 1:
-            suffix_stripped = suf
-            stem = remaining[: -len(suf)]
-            # Handle common spelling changes (e.g., "believ" → "believe")
-            root = _restore_stem(stem)
-            if feats.derivation is None:
-                feats.derivation = deriv
-            break
-
-    # Build morpheme list
-    if suffix_stripped:
-        parts.append(root)
-        parts.append(suffix_stripped)
-    else:
-        parts = parts + [remaining]
-
-    return root, parts if parts else [lower], feats
-
-
-def _restore_stem(stem: str) -> str:
-    """Attempt to restore the original root from a stripped stem."""
-    # Common English stem repairs
-    if stem.endswith("i"):
-        return stem[:-1] + "y"  # happily → happi → happy
-    if re.search(r"([bcdfghjklmnpqrstvwxyz])\1$", stem):
-        return stem[:-1]  # running → runn → run
-    return stem
+# There is no rule-based English morpheme splitter. Blind prefix and suffix
+# stripping gave splits like co+rn+er or re+ady, and without a word list the
+# stem cannot be checked. Morpheme boundaries come only from a loaded corpus
+# resource; otherwise the token is shown without a split.
 
 
 #  Language-type classifiers
 
-# Languages by morphological typology
+# Languages by morphological typology. These are coarse tendencies: most
+# languages mix strategies (English has fusional pronouns, Japanese has
+# isolating particles), so the label describes the dominant pattern only.
 AGGLUTINATIVE = {
-    "tr",
-    "fi",
-    "hu",
-    "et",
-    "lv",
-    "lt",
-    "ko",
-    "sw",
-    "eu",
-    "uz",
-    "kk",
-    "az",
-    "ky",
-    "tg",
-    "my",
-    "ka",
-    "am",
-    "yo",
-    "si",
-    "km",
-    "lo",
-}
+    "tr", "fi", "hu", "et", "ko", "ja", "sw", "eu", "uz", "kk", "az", "ky",
+    "ka", "ta", "te", "kn", "ml", "mn", "qu", "tl",
+}  # fmt: skip
 FUSIONAL = {
-    "ru",
-    "uk",
-    "be",
-    "pl",
-    "cs",
-    "sk",
-    "sl",
-    "hr",
-    "sr",
-    "bg",
-    "mk",
-    "de",
-    "nl",
-    "sv",
-    "da",
-    "nb",
-    "nn",
-    "el",
-    "la",
-    "ar",
-    "he",
-    "es",
-    "fr",
-    "it",
-    "pt",
-    "ro",
-    "ca",
+    "ru", "uk", "be", "pl", "cs", "sk", "sl", "hr", "sr", "bg", "mk", "lv",
+    "lt", "de", "nl", "sv", "da", "nb", "nn", "is", "el", "la", "es", "fr",
+    "it", "pt", "ro", "ca", "hi", "tg",
+}  # fmt: skip
+# Root-and-pattern morphology (k-t-b -> kataba, kitaab) plus fusional affixes.
+TEMPLATIC = {"ar", "he", "am", "mt"}
+ISOLATING = {"zh", "vi", "th", "lo", "km", "my", "yo", "id", "ms"}
+ANALYTIC = {"en", "af"}  # English has lost most of its inflection
+
+_TYPOLOGY_NOTES = {
+    "agglutinative": "words are built by chaining affixes that each carry one meaning",
+    "fusional": "one ending often carries several meanings at once (person, number, tense)",
+    "templatic": "roots of consonants are fitted into vowel patterns, plus fusional affixes",
+    "isolating": "words rarely change form; grammar is carried by word order and particles",
+    "analytic": "little inflection; grammar is carried mostly by word order and function words",
 }
-ISOLATING = {"zh", "vi", "th", "lo", "ja", "id", "ms", "tl"}
-ANALYTIC = {"en", "af"}  # English has mostly lost inflection
 
 
 def morphological_typology(lang: str) -> str:
-    """Return the morphological type of a language."""
+    """Return the dominant morphological type of a language (a coarse label)."""
     code = lang.lower().split("-")[0]
     if code in AGGLUTINATIVE:
         return "agglutinative"
+    if code in TEMPLATIC:
+        return "templatic"
     if code in FUSIONAL:
         return "fusional"
     if code in ISOLATING:
@@ -1802,6 +1559,17 @@ def morphological_typology(lang: str) -> str:
     if code in ANALYTIC:
         return "analytic"
     return "unknown"
+
+
+def typology_note(lang: str) -> str | None:
+    """Short learner-facing sentence for the typology label, or None if unknown."""
+    label = morphological_typology(lang)
+    if label not in _TYPOLOGY_NOTES:
+        return None
+    return (
+        f"Mostly {label}: {_TYPOLOGY_NOTES[label]}. "
+        "This is a broad tendency; most languages mix types."
+    )
 
 
 #  MorphologyEngine
@@ -1812,8 +1580,8 @@ class MorphologyEngine:
 
     - Tokenises text
     - Applies POS tagging
-    - Proposes English morphemes using heuristic rules; reports BPE separately
-    - Extracts morphological features
+    - Looks up lemmas and features in loaded corpus resources
+    - Reports BPE subwords separately from morphemes
     - Reports language typology
 
     Usage::
@@ -1947,13 +1715,7 @@ class MorphologyEngine:
         """Report which analysis methods are available for each loaded language."""
         base_lang = lang.lower().split("-")[0]
         return {
-            "morphology": (
-                "corpus_lookup"
-                if base_lang in self._lexicons
-                else "english_affix_rules"
-                if base_lang == "en"
-                else "unavailable"
-            ),
+            "morphology": ("corpus_lookup" if base_lang in self._lexicons else "unavailable"),
             "pos": (
                 "corpus_lookup_and_heuristic"
                 if base_lang in self._lexicons
@@ -2123,22 +1885,6 @@ class MorphologyEngine:
             )
 
         # Statistical subwords are independent of linguistic morphology.
-
-        # Rule-based for English
-        if base_lang == "en" and lexicon is None:
-            root, morphemes, feats = _extract_en_morphemes(surface)
-            return MorphAnalysis(
-                surface=surface,
-                root=root,
-                morphemes=morphemes,
-                pos=pos,
-                features=feats,
-                lang=lang,
-                method="english_affix_rules",
-                subwords=subwords,
-                pos_method=pos_method,
-                model_source=model_source,
-            )
 
         # No analyzer for this language, so no morpheme boundaries are reported.
         return MorphAnalysis(

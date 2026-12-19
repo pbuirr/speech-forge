@@ -14,11 +14,13 @@ def test_bpe_does_not_override_english_analysis():
     expected = engine.analyze_word("cats")
     engine.add_segmenter("en-US", BPESegmenter())
     result = engine.analyze_word("cats", "en-GB")
-    assert result.root == expected.root == "cat"
-    assert result.morphemes == expected.morphemes
+    # Without a corpus resource there is no morpheme split, and BPE pieces
+    # must not be shown in its place.
+    assert result.root == expected.root == "cats"
+    assert result.morphemes == expected.morphemes == []
     assert result.subwords == list("cats")
     assert result.confidence is None
-    assert result.to_dict()["root_status"] == "heuristic"
+    assert result.to_dict()["root_status"] == "surface"
 
 
 def test_trained_bpe_is_not_morphology(tmp_path):
@@ -82,7 +84,7 @@ def test_flashcards_keep_distinct_forms_and_label_predictions(tmp_path):
     deck = FlashcardDeck("test")
     cards = deck.extract_from_text("The cat cats cat.", "en", engine)
     assert [c.front for c in cards] == ["cat", "cats"]
-    assert all("predicted" in c.back and "heuristic stem" in c.back for c in cards)
+    assert all("predicted" in c.back and "heuristic stem" not in c.back for c in cards)
     assert all("needs-review" in c.tags for c in cards)
     path = tmp_path / "deck.json"
     deck.save(path)
@@ -130,11 +132,12 @@ def http_json(path, payload=None, expected_status=200):
 def test_http_morphology_and_language_capabilities():
     for lang in ["en-US", "es-MX"]:
         result = http_json("/api/morphology", {"text": "cats", "lang": lang})
-        assert result["limited"] == (lang == "es-MX")
+        # No corpus resources are loaded in tests, so both are limited.
+        assert result["limited"]
         assert result["tokens"][0]["confidence"] is None
         assert "heuristics" in result["analysis_note"]
         if result["limited"]:
             assert result["tokens"][0]["morphemes"] == []
     languages = {x["code"]: x for x in http_json("/api/languages")["languages"]}
-    assert languages["en"]["caps"]["morphology"] is True
+    assert languages["en"]["caps"]["morphology"] is False
     assert languages["es"]["caps"]["morphology"] is False

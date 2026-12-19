@@ -35,7 +35,7 @@ def test_pipeline_aligns_rule_findings_without_changing_lexical_evidence():
         assert text[slice(*token["span"])] == token["surface"]
     cards = FlashcardDeck().extract_from_analysis(result.morphology)
     assert cards and all(c.example == text for c in cards)
-    assert all(c.analysis["method"] == "english_affix_rules" for c in cards)
+    assert all(c.analysis["method"] == "unavailable" for c in cards)
     assert p.morphology.analyze.call_count == 1
 
 

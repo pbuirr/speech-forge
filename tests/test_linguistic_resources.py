@@ -203,7 +203,7 @@ def test_resource_roundtrip_and_atomic_loading(tmp_path):
     fresh = MorphologyEngine()
     with pytest.raises(ValueError, match="broken.json"):
         fresh.load_resources(resource_dir)
-    assert fresh.analyze_word("children").method == "english_affix_rules"
+    assert fresh.analyze_word("children").method == "unavailable"
 
 
 def test_invalid_compiled_entries_are_not_accepted(tmp_path):
