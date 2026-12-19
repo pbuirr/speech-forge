@@ -72,6 +72,31 @@ def test_speech_packaging_requires_matching_evaluation_and_development_selection
     with pytest.raises(ValueError, match="LM data differs"):
         installer.main()
     assert installer.digest(output) == previous
+    # A word decoding mode records its word settings for the app.
+    word = {"wer": 0.7, "cer": 0.4, "lm_weight": 0.2, "token_reward": 0.2}
+    word_report = {
+        **report,
+        "word_lm_order": 3,
+        "metrics": {
+            **report["metrics"],
+            "word_w0.3_b2": {**word, "word_weight": 0.3, "word_bonus": 2.0},
+        },
+    }
+    for path in [dev, test]:
+        path.write_text(json.dumps(word_report), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", args + ["--mode", "word_w0.3_b2"])
+    installer.main()
+    decoder = torch.load(output, weights_only=True)["config"]["asr_decoder"]
+    assert (decoder["word_weight"], decoder["word_bonus"], decoder["word_lm_order"]) == (
+        0.3,
+        2.0,
+        3,
+    )
+    test.write_text(json.dumps({**word_report, "word_lm_order": 5}), encoding="utf-8")
+    with pytest.raises(ValueError, match="word context order"):
+        installer.main()
+    monkeypatch.setattr(sys, "argv", args + ["--mode", "lm02"])
+    previous = installer.digest(output)
     report["lm_order"] = 5
     dev.write_text(json.dumps(report), encoding="utf-8")
     test.write_text(json.dumps({**report, "lm_order": 3}), encoding="utf-8")

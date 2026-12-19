@@ -129,9 +129,21 @@ class LocalCTCRecognizer:
                         ]
                     )
                     lm.finalize()
-                self._runtime = model, tokenizer, decoder, lm
+                word_lm = None
+                if decoder.get("word_weight"):
+                    if not 0 < decoder["word_weight"] <= 1 or not 0 <= decoder["word_bonus"] <= 10:
+                        raise ValueError("Invalid speech decoding configuration")
+                    word_lm = NgramLM(min_count=1, order=decoder.get("word_lm_order", 3))
+                    word_lm.train(
+                        [
+                            normalize_text(text, tokenizer.normalization).split()
+                            for _, text in load_manifest(manifest)
+                        ]
+                    )
+                    word_lm.finalize()
+                self._runtime = model, tokenizer, decoder, (lm, word_lm)
                 self._checkpoint_sha256 = hashlib.sha256(payload).hexdigest()
-            model, tokenizer, decoder, lm = self._runtime
+            model, tokenizer, decoder, (lm, word_lm) = self._runtime
             with torch.inference_mode():
                 mel = torch.from_numpy(log_mel_spectrogram(samples)).unsqueeze(0)
                 logits = model(mel)
@@ -143,5 +155,8 @@ class LocalCTCRecognizer:
                         lm=lm,
                         lm_weight=decoder["lm_weight"],
                         token_reward=decoder["token_reward"],
+                        word_lm=word_lm,
+                        word_weight=decoder.get("word_weight", 0.0),
+                        word_bonus=decoder.get("word_bonus", 0.0),
                     )[0].strip()
                 return greedy_decode(logits, tokenizer)[0].strip()

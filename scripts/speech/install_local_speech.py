@@ -1,4 +1,4 @@
-"""Install an evaluated CTC checkpoint and tokenizer (plus the character LM for LM decoding modes) for the web app."""
+"""Install an evaluated CTC checkpoint and tokenizer (plus the LM transcripts for LM decoding modes) for the web app."""
 
 import argparse, hashlib, json, sys
 from pathlib import Path
@@ -17,9 +17,13 @@ def main():
     p.add_argument("--directory", type=Path, required=True)
     p.add_argument("--development-report", type=Path, required=True)
     p.add_argument("--test-report", type=Path, required=True)
-    p.add_argument("--mode", choices=["greedy", "beam", "lm01", "lm02"], required=True)
+    p.add_argument(
+        "--mode", required=True, help="greedy, beam, lm01, lm02 or a word_w<weight>_b<bonus> mode"
+    )
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
+    if a.mode not in ("greedy", "beam", "lm01", "lm02") and not a.mode.startswith("word_"):
+        p.error(f"Unknown decoding mode {a.mode!r}")
     path = a.directory / "best.pt"
     checksum = digest(path)
     reports = {
@@ -68,6 +72,16 @@ def main():
             "training_manifest_sha256": expected_lm,
             "lm_order": lm_order,
         }
+        if a.mode.startswith("word_"):
+            word_order = reports["development"].get("word_lm_order")
+            if word_order not in (3, 4, 5) or reports["test"].get("word_lm_order") != word_order:
+                raise ValueError("Decoder evaluation word context order differs")
+            # The word n-grams come from the same transcripts as the character LM.
+            config["asr_decoder"].update(
+                word_weight=metrics["word_weight"],
+                word_bonus=metrics["word_bonus"],
+                word_lm_order=word_order,
+            )
     config["evaluation_summary"] = {
         n: {k: r["metrics"][a.mode][k] for k in ["wer", "cer"]} for n, r in reports.items()
     }

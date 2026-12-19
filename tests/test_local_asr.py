@@ -92,6 +92,15 @@ def test_original_ctc_checkpoint_inference_roundtrip(tmp_path, monkeypatch):
         LocalCTCRecognizer(path, tokenizer_path, "en").transcribe(read_pcm_wav(wav_bytes())) == "a"
     )
     assert calls[-1]["lm"].context_size == 4
+    assert calls[-1]["word_lm"] is None and calls[-1]["word_weight"] == 0.0
+    # Word-level decoding builds word n-grams from the same transcripts.
+    checkpoint["config"]["asr_decoder"].update(word_weight=0.3, word_bonus=2.0, word_lm_order=3)
+    torch.save(checkpoint, path)
+    assert (
+        LocalCTCRecognizer(path, tokenizer_path, "en").transcribe(read_pcm_wav(wav_bytes())) == "a"
+    )
+    assert calls[-1]["word_weight"] == 0.3 and calls[-1]["word_bonus"] == 2.0
+    assert calls[-1]["word_lm"].score("a", ["<s>", "<s>"]) == 0.0
     manifest.write_text("unused.wav\tb\n", encoding="utf-8")
     with pytest.raises(ValueError, match="manifest fingerprint"):
         LocalCTCRecognizer(path, tokenizer_path, "en").transcribe(read_pcm_wav(wav_bytes()))
