@@ -61,4 +61,6 @@ Measured on 29,211 sentences of published book text (LibriSpeech transcripts), w
 | Before | 347 |
 | After fixing agreement, confusion, French and Spanish rules; passive voice and sentence length moved to style hints | 184 |
 
+A second round of fixes in December 2026 (a/an by sound, the mandative subjunctive, "there is X and Y" as a warning, narrower confusion and double-negative rules) only removes false alarms, so the count should now be lower. It hasn't been re-measured: the script that produced these counts isn't in the repo yet.
+
 Most remaining flags are old-fashioned spelling in older books ("an hysterical") and dialect in dialogue. How many real learner errors the rules catch hasn't been measured yet.
