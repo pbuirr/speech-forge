@@ -1,6 +1,6 @@
 # Translation
 
-Spanish → English with a Transformer encoder–decoder over BPE subwords. The architecture, BPE and decoding are in `speech_engine/nmt.py`, `bpe.py` and `attention.py`; training and evaluation scripts are in `scripts/translation/`.
+Spanish → English with a Transformer encoder–decoder over BPE subwords. The architecture, BPE and decoding are in `linguaforge/translation/nmt.py` and `bpe.py`, with attention layers from `linguaforge/speech/attention.py`; training and evaluation scripts are in `scripts/translation/`.
 
 ## Models
 
@@ -12,13 +12,13 @@ Spanish → English with a Transformer encoder–decoder over BPE subwords. The 
 | Clean news BLEU | **27.7** | 16.2 |
 | Clean News Commentary BLEU | **23.8** | 9.2 |
 
-Decoding is beam search (width 4) with a length penalty, a minimum/maximum output length relative to the source, an EOS boost and a 3-gram repeat block. Numbers, names and URLs can be swapped for placeholders before translation and put back afterwards (`speech_engine/ner.py`). When the model's output fails coverage or entropy checks, the app also shows a word-by-word gloss from IBM Model 1 trained on the same corpus (`lexical_fallback.py`).
+Decoding is beam search (width 4) with a length penalty, a minimum/maximum output length relative to the source, an EOS boost and a 3-gram repeat block. Numbers, names and URLs can be swapped for placeholders before translation and put back afterwards (`linguaforge/translation/ner.py`). When the model's output fails coverage or entropy checks, the app also shows a word-by-word gloss from IBM Model 1 trained on the same corpus (`lexical_fallback.py`).
 
 The older, larger model is clearly better, but it isn't installed yet: on short constructed sentences it sometimes keeps going after the sentence is done ("…to pedro pedro"). The plan is a short fine-tune on clean current data, a fresh short-sentence test, then install it.
 
 ## Evaluation
 
-- **BLEU** here is lowercase, whitespace-tokenised, single-reference corpus BLEU from `speech_engine/bleu.py`. **char-F2** is character 6-gram F-score with spaces removed. Neither is directly comparable with published sacreBLEU numbers.
+- **BLEU** here is lowercase, whitespace-tokenised, single-reference corpus BLEU from `linguaforge/translation/bleu.py`. **char-F2** is character 6-gram F-score with spaces removed. Neither is directly comparable with published sacreBLEU numbers.
 - **Overlap audit.** Before comparing the two models, `check_bitext_overlap.py` checked every test set against the older model's training files (exact match after normalisation, plus word 8-gram near-duplicates). The older model had seen 1,984 of the 1,993 sentences in my Tatoeba test, so Tatoeba can't be used to compare it at all. News had 2 overlapping pairs out of 1,040 and News Commentary 63 out of 45,829; those were removed, and 400 sentences were sampled from what was left. The installed model's own training data wasn't part of this check.
 - Decoding settings are chosen on news dev. Test sets are only used for the final comparison.
 

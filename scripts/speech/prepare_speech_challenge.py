@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import soundfile as sf
-from speech_engine.dataset import load_librispeech, load_manifest
+from linguaforge.speech.dataset import load_librispeech, load_manifest
 from scripts.speech.prepare_real_speech import speaker
 
 

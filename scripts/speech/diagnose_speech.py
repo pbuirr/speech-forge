@@ -9,8 +9,8 @@ import torch
 import soundfile as sf
 import numpy as np
 from collections import Counter
-from speech_engine.dataset import load_manifest, build_dataloader
-from speech_engine.tokenizer import CharTokenizer, normalize_text
+from linguaforge.speech.dataset import load_manifest, build_dataloader
+from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
 from scripts.speech.prepare_real_speech import validate_disjoint, speaker
 
 
@@ -60,9 +60,9 @@ def audit_data(folder, tok):
     return report
 
 
-from speech_engine.model_ctc import CTCModel
-from speech_engine.evaluate import evaluate_dataset
-from speech_engine.decode import greedy_decode
+from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.evaluate import evaluate_dataset
+from linguaforge.speech.decode import greedy_decode
 
 
 def main():

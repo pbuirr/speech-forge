@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from speech_engine.language_detector import LanguageDetector
+from linguaforge.linguistics.language_detector import LanguageDetector
 
 
 def main():

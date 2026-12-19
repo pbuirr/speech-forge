@@ -20,15 +20,15 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from speech_engine.audio import save_audio, TARGET_SR
-from speech_engine.dataset import (
+from linguaforge.speech.audio import save_audio, TARGET_SR
+from linguaforge.speech.dataset import (
     ASRDataset,
     build_dataloader,
     load_librispeech,
     load_manifest,
 )
-from speech_engine.features import HOP_LENGTH, SAMPLE_RATE
-from speech_engine.tokenizer import CharTokenizer, normalize_text, BLANK_ID
+from linguaforge.speech.features import HOP_LENGTH, SAMPLE_RATE
+from linguaforge.speech.tokenizer import CharTokenizer, normalize_text, BLANK_ID
 
 # ANSI colours
 _G = "\033[92m"  # green

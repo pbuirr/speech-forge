@@ -19,17 +19,17 @@ import torch.nn as nn
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from speech_engine.attention import MultiHeadAttention
-from speech_engine.dataset import build_dataloader
-from speech_engine.evaluate import char_error_rate, word_error_rate
-from speech_engine.model_transformer import (
+from linguaforge.speech.attention import MultiHeadAttention
+from linguaforge.speech.dataset import build_dataloader
+from linguaforge.speech.evaluate import char_error_rate, word_error_rate
+from linguaforge.speech.model_transformer import (
     TransformerASR,
     make_causal_mask,
 )
-from speech_engine.positional_encoding import LearnedPositionalEmbedding, sinusoidal_encoding
-from speech_engine.tokenizer import BOS_ID, EOS_ID, PAD_ID, CharTokenizer
-from speech_engine.train import TrainConfig, resolve_device
-from speech_engine.train_transformer import train_transformer
+from linguaforge.speech.positional_encoding import LearnedPositionalEmbedding, sinusoidal_encoding
+from linguaforge.speech.tokenizer import BOS_ID, EOS_ID, PAD_ID, CharTokenizer
+from linguaforge.speech.train import TrainConfig, resolve_device
+from linguaforge.speech.train_transformer import train_transformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tokenizer_pipeline import make_toy_dataset
@@ -262,8 +262,8 @@ def demo_inference(
     print(f"  {'Reference':<38}  {'Generated':<38}  CER")
     print(f"  {'─' * 38}  {'─' * 38}  {'─' * 5}")
 
-    from speech_engine.audio import preprocess
-    from speech_engine.features import MAX_FRAMES, log_mel_spectrogram, pad_or_truncate
+    from linguaforge.speech.audio import preprocess
+    from linguaforge.speech.features import MAX_FRAMES, log_mel_spectrogram, pad_or_truncate
 
     refs, hyps = [], []
 
@@ -317,12 +317,12 @@ def main() -> None:
     # Dataset
     _sec("Dataset")
     if args.manifest:
-        from speech_engine.dataset import load_manifest
+        from linguaforge.speech.dataset import load_manifest
 
         examples = load_manifest(args.manifest)
         print(f"  {len(examples)} examples from {args.manifest}")
     elif args.librispeech:
-        from speech_engine.dataset import load_librispeech
+        from linguaforge.speech.dataset import load_librispeech
 
         examples = load_librispeech(args.librispeech, args.split)
         examples = examples[:200]

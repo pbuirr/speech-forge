@@ -6,7 +6,7 @@ still be found. These are targeted behaviour checks, not a precision estimate.
 
 import pytest
 
-from speech_engine.grammar import GrammarChecker, Severity
+from linguaforge.linguistics.grammar import GrammarChecker, Severity
 
 
 def rule_ids(text, lang="en"):

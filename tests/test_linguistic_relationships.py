@@ -1,10 +1,10 @@
 import pytest
-from speech_engine.linguistic_relationships import form_relationships
-from speech_engine.morphology import MorphologyEngine
-from speech_engine.understanding import morphology_payload, LinguisticPipeline
-from speech_engine.grammar import GrammarChecker
-from speech_engine.language_detector import LanguageDetector
-from speech_engine.flashcard import FlashcardDeck
+from linguaforge.linguistics.relationships import form_relationships
+from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.linguistics.understanding import morphology_payload, LinguisticPipeline
+from linguaforge.linguistics.grammar import GrammarChecker
+from linguaforge.linguistics.language_detector import LanguageDetector
+from linguaforge.learning.flashcard import FlashcardDeck
 from test_linguistic_resources import row, compile_resource
 
 

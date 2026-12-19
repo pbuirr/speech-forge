@@ -1,6 +1,6 @@
 """Entity masking used before translation."""
 
-from speech_engine.ner import EntityProtector
+from linguaforge.translation.ner import EntityProtector
 
 
 def test_docstring_example():

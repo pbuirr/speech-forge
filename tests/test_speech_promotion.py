@@ -2,7 +2,7 @@ import json
 import sys
 import hashlib
 import pytest
-from speech_engine.promotion import current_model, decide, load_history, record, scores_from_reports
+from linguaforge.speech.promotion import current_model, decide, load_history, record, scores_from_reports
 
 
 def scores(**wers):

@@ -48,7 +48,12 @@ A few results changed how I worked:
 ## Repository layout
 
 ```
-speech_engine/        the library: audio, models, training, decoding, analysis, learning
+linguaforge/          the library, split by area:
+  core/               shared helpers (language tags, n-gram LM, input provenance)
+  speech/             audio, features, CTC and Transformer models, training, decoding
+  translation/        BPE, Transformer NMT, lexical fallback, NER placeholders, BLEU
+  linguistics/        morphology, POS, dependency parsing, grammar, language detection
+  learning/           flashcards, spaced repetition, exercises, answer matching
 scripts/speech/       data preparation, training and evaluation for speech recognition
 scripts/translation/  corpus download and filtering, training, evaluation, overlap audit
 scripts/analysis/     treebank resources, POS calibration, parser training and evaluation

@@ -2,7 +2,7 @@ import json, sys
 import pytest
 import torch
 from scripts.speech import install_local_speech as installer
-from speech_engine.tokenizer import CharTokenizer
+from linguaforge.speech.tokenizer import CharTokenizer
 
 
 def test_speech_packaging_requires_matching_evaluation_and_development_selection(

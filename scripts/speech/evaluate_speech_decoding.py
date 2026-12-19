@@ -10,17 +10,17 @@ sys.path.insert(0, str(ROOT))
 import torch
 import soundfile as sf
 import numpy as np
-from speech_engine.audio import preprocess
-from speech_engine.features import log_mel_spectrogram
-from speech_engine.dataset import load_manifest, build_dataloader
-from speech_engine.tokenizer import CharTokenizer, normalize_text
-from speech_engine.model_ctc import CTCModel
-from speech_engine.train import load_checkpoint
-from speech_engine.decode import greedy_decode, beam_decode
-from speech_engine.evaluate import char_error_rate, word_error_rate, edit_counts
-from speech_engine.lm import NgramLM
+from linguaforge.speech.audio import preprocess
+from linguaforge.speech.features import log_mel_spectrogram
+from linguaforge.speech.dataset import load_manifest, build_dataloader
+from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
+from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.train import load_checkpoint
+from linguaforge.speech.decode import greedy_decode, beam_decode
+from linguaforge.speech.evaluate import char_error_rate, word_error_rate, edit_counts
+from linguaforge.core.lm import NgramLM
 from scripts.speech.prepare_real_speech import speaker
-from speech_engine.corpus import load_metadata, record_for, metadata_digest
+from linguaforge.speech.corpus import load_metadata, record_for, metadata_digest
 
 
 def main():

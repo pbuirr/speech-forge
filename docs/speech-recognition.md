@@ -11,7 +11,7 @@ audio (16 kHz) → log-Mel (80 × T, 10 ms frames)
   → linear → characters (CTC)
 ```
 
-- Code: `speech_engine/features.py`, `model_ctc.py`, `train.py`, `decode.py`, `lm.py`.
+- Code: `linguaforge/speech/features.py`, `model_ctc.py`, `train.py`, `decode.py`, and `linguaforge/core/lm.py`.
 - Sizes: `compact` (0.8M parameters), `wide` (3.0M) and `full` (4.8M). The selected model is `full`.
 - Output units are characters (a–z, space, apostrophe, hyphen), so there's no fixed word vocabulary.
 - Decoding: beam width 10, character 5-gram stupid-backoff LM built from the training transcripts only, LM weight 0.2, per-character reward 0.2. With the current model this beats greedy decoding by about 5 WER points on dev (43.5% → 38.4%) and on test (18.7% → 14.1%).

@@ -1,8 +1,8 @@
 import json
 import pytest
 from pathlib import Path
-from speech_engine.corpus import load_metadata, validate_partitions, lexical_normalization_loss
-from speech_engine.tokenizer import CharTokenizer
+from linguaforge.speech.corpus import load_metadata, validate_partitions, lexical_normalization_loss
+from linguaforge.speech.tokenizer import CharTokenizer
 
 
 def test_metadata_blocks_identity_and_prompt_leakage(tmp_path):
@@ -53,7 +53,7 @@ def test_canonical_and_aliased_audio_cannot_bypass_overlap_checks(tmp_path):
     canonical = str((tmp_path / "a.wav").resolve())
     alias = str(tmp_path / "sub" / ".." / "a.wav")
     record = {"file": canonical, "text": "hi", "speaker": "source:one", "prompt_id": "source:p1"}
-    from speech_engine.corpus import record_for
+    from linguaforge.speech.corpus import record_for
 
     assert record_for(Path(alias), {canonical: record}) is record
     with pytest.raises(ValueError, match="overlap"):
@@ -75,7 +75,7 @@ def test_lossy_supervision_is_distinct_from_orthographic_punctuation():
 
 def test_all_dataset_loaders_reject_suppressed_numbers(monkeypatch):
     import numpy as np
-    from speech_engine.dataset import ASRDataset
+    from linguaforge.speech.dataset import ASRDataset
 
     dataset = ASRDataset([("unused.wav", "I paid 20")], CharTokenizer())
     monkeypatch.setattr(
@@ -87,7 +87,7 @@ def test_all_dataset_loaders_reject_suppressed_numbers(monkeypatch):
 
 def test_fixed_training_budget_sampler_is_independent_and_reproducible():
     import torch
-    from speech_engine.dataset import build_dataloader
+    from linguaforge.speech.dataset import build_dataloader
 
     examples = [("unused" + str(i), "hi") for i in range(3)]
     loader = build_dataloader(examples, CharTokenizer(), batch_size=2, samples_per_epoch=8)
@@ -100,7 +100,7 @@ def test_fixed_training_budget_sampler_is_independent_and_reproducible():
 
 
 def test_balancing_respects_small_languages_dialects_and_speakers(tmp_path):
-    from speech_engine.corpus import balanced_weights
+    from linguaforge.speech.corpus import balanced_weights
 
     records = {}
     examples = []

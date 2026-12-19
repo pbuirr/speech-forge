@@ -5,13 +5,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from speech_engine.exercise import (
+from linguaforge.learning.exercise import (
     generate_fill_in_blank,
     generate_multiple_choice,
     generate_word_order,
 )
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.morphology import MorphologyEngine
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.morphology import MorphologyEngine
 from test_morphology_integration import http_json
 from webapp import server
 

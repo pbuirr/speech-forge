@@ -4,8 +4,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from speech_engine.linguistic_resources import read_conllu
-from speech_engine.morphology import MorphologyEngine
+from linguaforge.linguistics.resources import read_conllu
+from linguaforge.linguistics.morphology import MorphologyEngine
 
 
 def sentence_fingerprint(sentence):

@@ -7,8 +7,8 @@ import wave
 import numpy as np
 import pytest
 
-from speech_engine.corpus import load_metadata
-from speech_engine.corrections import count, save_correction
+from linguaforge.speech.corpus import load_metadata
+from linguaforge.speech.corrections import count, save_correction
 
 
 def wav_bytes(value=16384):

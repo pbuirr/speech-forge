@@ -13,8 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import torch
-from speech_engine.bpe import BPEVocab
-from speech_engine.nmt import Seq2SeqNMT, collate_pairs, save_checkpoint, load_checkpoint
+from linguaforge.translation.bpe import BPEVocab
+from linguaforge.translation.nmt import Seq2SeqNMT, collate_pairs, save_checkpoint, load_checkpoint
 from scripts.translation.train_nmt import load_corpus, train
 
 

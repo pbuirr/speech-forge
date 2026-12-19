@@ -12,8 +12,8 @@ import sys
 from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from speech_engine.linguistic_resources import CorpusLexicon
-from speech_engine.linguistic_evaluation import evaluate_lexicon, evaluate_context
+from linguaforge.linguistics.resources import CorpusLexicon
+from linguaforge.linguistics.evaluation import evaluate_lexicon, evaluate_context
 import json
 
 COMMIT = "4a4d77f599ea53cc405f85d0cec4b2f14f81d42b"

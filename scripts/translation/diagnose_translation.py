@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.translation.train_nmt import load_corpus
 from scripts.translation.evaluate_local_translation import character_f2
-from speech_engine.bleu import bleu_detail
-from speech_engine.nmt import load_checkpoint
+from linguaforge.translation.bleu import bleu_detail
+from linguaforge.translation.nmt import load_checkpoint
 
 
 def diagnose(rows, known, vocab):

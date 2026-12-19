@@ -1,8 +1,8 @@
 import numpy as np
 
-from speech_engine.decode import prefix_beam_search
-from speech_engine.lm import NgramLM
-from speech_engine.tokenizer import CharTokenizer
+from linguaforge.speech.decode import prefix_beam_search
+from linguaforge.core.lm import NgramLM
+from linguaforge.speech.tokenizer import CharTokenizer
 
 
 def frames(tokenizer, spec):

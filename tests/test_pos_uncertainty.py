@@ -4,10 +4,10 @@ import math
 
 import pytest
 
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.morphology import MorphologyEngine, POSTagger
-from speech_engine.pos_uncertainty import forward_backward, POSCalibration, pos_review_recommended
-from speech_engine.uncertainty_evaluation import collect_pos_scores, reliability_metrics
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.morphology import MorphologyEngine, POSTagger
+from linguaforge.linguistics.pos_uncertainty import forward_backward, POSCalibration, pos_review_recommended
+from linguaforge.linguistics.uncertainty_evaluation import collect_pos_scores, reliability_metrics
 from test_linguistic_resources import compile_resource, row
 from test_morphology_integration import http_json
 from webapp import server

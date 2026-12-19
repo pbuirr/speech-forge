@@ -15,8 +15,8 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-from speech_engine.tokenizer import BOS_ID, EOS_ID, PAD_ID
-from speech_engine.train import cosine_lr, save_checkpoint, set_lr
+from linguaforge.speech.tokenizer import BOS_ID, EOS_ID, PAD_ID
+from linguaforge.speech.train import cosine_lr, save_checkpoint, set_lr
 
 
 # Batch preparation
@@ -160,7 +160,7 @@ def train_transformer(
     Returns:
         dict with "train_losses", "val_losses", "best_val_loss", "total_steps"
     """
-    from speech_engine.train import load_checkpoint
+    from linguaforge.speech.train import load_checkpoint
 
     ckpt_dir = Path(config.checkpoint_dir)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.peak_lr)

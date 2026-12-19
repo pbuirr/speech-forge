@@ -6,9 +6,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from speech_engine.linguistic_resources import CorpusLexicon
-from speech_engine.pos_uncertainty import POSCalibration
-from speech_engine.uncertainty_evaluation import (
+from linguaforge.linguistics.resources import CorpusLexicon
+from linguaforge.linguistics.pos_uncertainty import POSCalibration
+from linguaforge.linguistics.uncertainty_evaluation import (
     collect_pos_scores,
     reliability_metrics,
     sentence_fingerprints,
@@ -31,7 +31,7 @@ def main():
     args = parser.parse_args()
     lexicon = CorpusLexicon.load(args.resource)
     from hashlib import sha256
-    from speech_engine.morphology import MorphologyEngine
+    from linguaforge.linguistics.morphology import MorphologyEngine
 
     engine = MorphologyEngine()
     engine.add_lexicon(lexicon)

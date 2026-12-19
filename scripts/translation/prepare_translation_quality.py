@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import torch
-from speech_engine.model_objectives import sequence_token_nll
-from speech_engine.nmt import load_checkpoint, collate_pairs
+from linguaforge.translation.objectives import sequence_token_nll
+from linguaforge.translation.nmt import load_checkpoint, collate_pairs
 from scripts.translation.train_nmt import load_corpus
 
 

@@ -1,7 +1,7 @@
 import json
 import os
 import pytest
-from speech_engine.flashcard import FlashcardDeck
+from linguaforge.learning.flashcard import FlashcardDeck
 from test_morphology_integration import http_json
 
 
@@ -161,7 +161,7 @@ def test_legacy_windows_deck_can_migrate_to_utf8(tmp_path, monkeypatch):
 
 def test_vad_honors_sample_rate_and_rejects_invalid_pcm():
     import numpy as np
-    from speech_engine.vad import VoiceActivityDetector
+    from linguaforge.speech.vad import VoiceActivityDetector
 
     samples = np.zeros(8000, dtype=np.float32)
     result = http_json("/api/vad", {"samples": samples.tolist(), "sr": 8000})

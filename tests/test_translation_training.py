@@ -32,15 +32,15 @@ def test_unsplittable_parallel_data_fails():
     ],
 )
 def test_display_postprocessing_preserves_real_final_words(text):
-    from speech_engine.preprocessing import postprocess_en_output
+    from linguaforge.translation.preprocessing import postprocess_en_output
 
     assert postprocess_en_output(text).lower() == text
 
 
 def test_original_nmt_safe_checkpoint_roundtrip(tmp_path):
     import torch
-    from speech_engine.bpe import BPEVocab
-    from speech_engine.nmt import Seq2SeqNMT, save_checkpoint, load_checkpoint
+    from linguaforge.translation.bpe import BPEVocab
+    from linguaforge.translation.nmt import Seq2SeqNMT, save_checkpoint, load_checkpoint
 
     source = BPEVocab().train(["hola mundo"], 25)
     target = BPEVocab().train(["hello world"], 25)
@@ -59,7 +59,7 @@ def test_original_nmt_safe_checkpoint_roundtrip(tmp_path):
 
 def test_nmt_training_predictions_do_not_depend_on_batch_padding():
     import torch
-    from speech_engine.nmt import Seq2SeqNMT
+    from linguaforge.translation.nmt import Seq2SeqNMT
 
     torch.manual_seed(11)
     model = Seq2SeqNMT(20, 20, d_model=16, n_heads=2, n_layers=1, d_ff=32, dropout=0).eval()
@@ -70,7 +70,7 @@ def test_nmt_training_predictions_do_not_depend_on_batch_padding():
 
 
 def test_source_anchor_review_handles_grouped_numbers_without_altering_output():
-    from speech_engine.preprocessing import normalize_es_input
+    from linguaforge.translation.preprocessing import normalize_es_input
 
     prepared = normalize_es_input("Costó $1000.")
     assert not prepared.coverage_failures("It cost 1,000 dollars.")
@@ -84,7 +84,7 @@ def test_original_training_loop_can_shuffle_warm_start_from_first_epoch(
     import math
     import torch
     from scripts.translation import train_nmt
-    from speech_engine.nmt import Seq2SeqNMT
+    from linguaforge.translation.nmt import Seq2SeqNMT
 
     model = Seq2SeqNMT(8, 8, d_model=16, n_heads=2, n_layers=1, d_ff=32, dropout=0)
     examples = [([1, 4, 2], [1, 5, 2]), ([1, 6, 2], [1, 7, 2])] * 2
@@ -114,7 +114,7 @@ def test_original_training_loop_can_shuffle_warm_start_from_first_epoch(
 def test_decoding_ablation_can_preserve_repeated_tokens():
     import torch
     from torch import nn
-    from speech_engine.nmt import Seq2SeqNMT
+    from linguaforge.translation.nmt import Seq2SeqNMT
 
     class Decoder(nn.Module):
         def forward(self, ids, memory, **kwargs):
@@ -139,8 +139,8 @@ def test_decoding_ablation_can_preserve_repeated_tokens():
 def test_alignment_ranking_loss_ignores_batch_padding():
     import torch
     from scripts.translation.prepare_translation_quality import losses
-    from speech_engine.bpe import BPEVocab
-    from speech_engine.nmt import Seq2SeqNMT
+    from linguaforge.translation.bpe import BPEVocab
+    from linguaforge.translation.nmt import Seq2SeqNMT
 
     torch.manual_seed(33)
     rows = [("hola", "hello"), ("hola mundo otra vez", "hello world again")]
@@ -155,8 +155,8 @@ def test_alignment_ranking_loss_ignores_batch_padding():
 
 
 def test_numeric_decoder_policy_survives_checkpoint_serialization(tmp_path):
-    from speech_engine.bpe import BPEVocab
-    from speech_engine.nmt import Seq2SeqNMT, save_checkpoint, load_checkpoint
+    from linguaforge.translation.bpe import BPEVocab
+    from linguaforge.translation.nmt import Seq2SeqNMT, save_checkpoint, load_checkpoint
 
     sv = BPEVocab().train(["el año 2027"], 25)
     tv = BPEVocab().train(["the year 2027"], 25)
@@ -174,8 +174,8 @@ def test_numeric_decoder_policy_survives_checkpoint_serialization(tmp_path):
 
 def test_installation_requires_matching_numeric_decoding_evaluation(tmp_path, monkeypatch):
     import hashlib, json, sys
-    from speech_engine.bpe import BPEVocab
-    from speech_engine.nmt import Seq2SeqNMT, save_checkpoint, load_checkpoint
+    from linguaforge.translation.bpe import BPEVocab
+    from linguaforge.translation.nmt import Seq2SeqNMT, save_checkpoint, load_checkpoint
     from scripts.translation.install_local_translation import main
 
     corpus = tmp_path / "train.tsv"
@@ -228,7 +228,7 @@ def test_installation_requires_matching_numeric_decoding_evaluation(tmp_path, mo
 
 def test_source_contrast_objective_pushes_conditioning_and_ignores_padding():
     import torch
-    from speech_engine.model_objectives import conditional_contrast_loss
+    from linguaforge.translation.objectives import conditional_contrast_loss
 
     paired = torch.zeros(1, 2, 5, requires_grad=True)
     wrong = torch.zeros(1, 2, 5, requires_grad=True)

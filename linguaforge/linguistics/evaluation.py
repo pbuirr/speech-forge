@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-from speech_engine.linguistic_resources import CorpusLexicon, read_conllu
+from linguaforge.linguistics.resources import CorpusLexicon, read_conllu
 
 
 def evaluate_raw_text(lexicon: CorpusLexicon, test_path: str | Path) -> dict:
@@ -17,7 +17,7 @@ def evaluate_raw_text(lexicon: CorpusLexicon, test_path: str | Path) -> dict:
     and NFC normalization. Non-concatenative multiword expansions are excluded,
     never assigned fabricated offsets. Gold labels do not affect predictions.
     """
-    from speech_engine.morphology import MorphologyEngine
+    from linguaforge.linguistics.morphology import MorphologyEngine
 
     raw = Path(test_path).read_bytes()
     if sha256(raw).hexdigest() == lexicon.source["sha256"]:
@@ -173,7 +173,7 @@ def evaluate_context(lexicon: CorpusLexicon, test_path: str | Path) -> dict:
     Sentence/token boundaries come from annotations: this does not evaluate raw
     text tokenization. Gold labels never train or influence the decoder.
     """
-    from speech_engine.morphology import MorphologyEngine
+    from linguaforge.linguistics.morphology import MorphologyEngine
 
     raw = Path(test_path).read_bytes()
     if sha256(raw).hexdigest() == lexicon.source["sha256"]:

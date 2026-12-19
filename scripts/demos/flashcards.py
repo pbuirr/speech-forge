@@ -17,14 +17,14 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from speech_engine.exercise import (
+from linguaforge.learning.exercise import (
     generate_fill_in_blank,
     generate_multiple_choice,
     generate_word_order,
 )
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.morphology import MorphologyEngine
-from speech_engine.srs import CardState, Grade, sm2_update
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.learning.srs import CardState, Grade, sm2_update
 
 # ANSI colours (matches phase5_demo.py)
 _G = "\033[92m"

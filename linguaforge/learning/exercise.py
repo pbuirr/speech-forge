@@ -12,9 +12,9 @@ import random
 from dataclasses import dataclass
 from typing import Optional
 
-from speech_engine.flashcard import Flashcard, FlashcardDeck
-from speech_engine.text_matching import answer_key
-from speech_engine.linguistic_resources import language_code
+from linguaforge.learning.flashcard import Flashcard, FlashcardDeck
+from linguaforge.learning.text_matching import answer_key
+from linguaforge.core.languages import language_code
 
 
 @dataclass
@@ -82,7 +82,7 @@ def generate_fill_in_blank(card: Flashcard, morph_engine=None) -> FillInBlankExe
     """
     if card.example and card.front.strip():
         if morph_engine is None:
-            from speech_engine.morphology import MorphologyEngine
+            from linguaforge.linguistics.morphology import MorphologyEngine
 
             morph_engine = MorphologyEngine()
         pieces = morph_engine.tokenize_with_spans(card.example, card.lang)

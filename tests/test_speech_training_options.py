@@ -12,9 +12,9 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from speech_engine.augment import spec_augment
-from speech_engine.dataset import ASRDataset, BucketBatchSampler, build_dataloader
-from speech_engine.tokenizer import CharTokenizer
+from linguaforge.speech.augment import spec_augment
+from linguaforge.speech.dataset import ASRDataset, BucketBatchSampler, build_dataloader
+from linguaforge.speech.tokenizer import CharTokenizer
 
 
 def _clips(tmp_path, seconds=(1.0, 1.5, 2.0, 2.5, 3.0, 3.5)):
@@ -145,9 +145,9 @@ def test_spec_augment_masks_only_real_frames_and_is_deterministic():
 
 def test_resume_is_exact_with_bucketing_speed_and_spec_augment(tmp_path, monkeypatch):
     import shutil
-    from speech_engine import train as training
-    from speech_engine.model_ctc import CTCModel
-    from speech_engine.train import TrainConfig
+    from linguaforge.speech import train as training
+    from linguaforge.speech.model_ctc import CTCModel
+    from linguaforge.speech.train import TrainConfig
 
     monkeypatch.setattr(
         ASRDataset,
@@ -225,9 +225,9 @@ def test_resume_is_exact_with_bucketing_speed_and_spec_augment(tmp_path, monkeyp
 
 def test_amp_requires_cuda():
     import pytest
-    from speech_engine import train as training
-    from speech_engine.model_ctc import CTCModel
-    from speech_engine.train import TrainConfig
+    from linguaforge.speech import train as training
+    from linguaforge.speech.model_ctc import CTCModel
+    from linguaforge.speech.train import TrainConfig
 
     cfg = TrainConfig(max_epochs=1)
     cfg.amp = True

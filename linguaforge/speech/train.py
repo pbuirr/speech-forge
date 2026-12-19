@@ -19,7 +19,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-from speech_engine.tokenizer import BLANK_ID
+from linguaforge.speech.tokenizer import BLANK_ID
 
 
 # Configuration
@@ -209,11 +209,11 @@ def train_epoch(
         mel_lengths = batch["mel_lengths"].to(device)  # (B,)
 
         if getattr(config, "spec_augment", False):
-            from speech_engine.augment import spec_augment
+            from linguaforge.speech.augment import spec_augment
 
             mel = spec_augment(mel, mel_lengths, augmentation_rng)
         elif config.feature_masking:
-            from speech_engine.augment import mask_features
+            from linguaforge.speech.augment import mask_features
 
             mel = mask_features(mel, mel_lengths, augmentation_rng)
 

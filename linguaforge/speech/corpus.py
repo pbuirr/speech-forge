@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import unicodedata
 from collections import Counter, defaultdict
-from speech_engine.tokenizer import normalize_text
+from linguaforge.speech.tokenizer import normalize_text
 
 
 def load_metadata(path):

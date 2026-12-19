@@ -24,9 +24,9 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from speech_engine.bleu import bleu_detail, sentence_bleu
-from speech_engine.bpe import BPEVocab
-from speech_engine.nmt import Seq2SeqNMT, load_checkpoint
+from linguaforge.translation.bleu import bleu_detail, sentence_bleu
+from linguaforge.translation.bpe import BPEVocab
+from linguaforge.translation.nmt import Seq2SeqNMT, load_checkpoint
 
 LANG_TOKENS = {"es": "<ES>", "fr": "<FR>", "de": "<DE>"}
 

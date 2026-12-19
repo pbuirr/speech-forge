@@ -22,13 +22,13 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from speech_engine.audio import normalize_amplitude, preprocess, resample
-from speech_engine.features import (
+from linguaforge.speech.audio import normalize_amplitude, preprocess, resample
+from linguaforge.speech.features import (
     MAX_FRAMES,
     SAMPLE_RATE,
     log_mel_spectrogram,
 )
-from speech_engine.tokenizer import PAD_ID, CharTokenizer, normalize_text
+from linguaforge.speech.tokenizer import PAD_ID, CharTokenizer, normalize_text
 
 
 # Core dataset
@@ -111,7 +111,7 @@ class ASRDataset(Dataset):
             raise ValueError(
                 "Transcript contains characters absent from the trained tokenizer; do not silently alter supervision or evaluation references"
             )
-        from speech_engine.corpus import lexical_normalization_loss
+        from linguaforge.speech.corpus import lexical_normalization_loss
 
         if lexical_normalization_loss(transcript, self.tokenizer):
             raise ValueError(

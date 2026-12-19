@@ -12,9 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from speech_engine.corpus import lexical_normalization_loss, load_metadata, validate_partitions
-from speech_engine.tokenizer import CharTokenizer, normalize_text
-from speech_engine.dataset import load_manifest
+from linguaforge.speech.corpus import lexical_normalization_loss, load_metadata, validate_partitions
+from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
+from linguaforge.speech.dataset import load_manifest
 
 
 def main():

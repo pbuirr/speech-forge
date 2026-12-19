@@ -4,13 +4,13 @@ import torch
 from scripts.translation.prepare_news_adaptation import article_partitions
 from scripts.translation.train_local_translation import canonical
 from scripts.speech.prepare_real_speech import validate_disjoint
-from speech_engine.dataset import ASRDataset, collate_fn
-from speech_engine.tokenizer import CharTokenizer
+from linguaforge.speech.dataset import ASRDataset, collate_fn
+from linguaforge.speech.tokenizer import CharTokenizer
 
 
 def test_ctc_training_normalization_excludes_extra_right_padding():
     import copy
-    from speech_engine.model_ctc import CTCModel
+    from linguaforge.speech.model_ctc import CTCModel
 
     torch.manual_seed(19)
     model = CTCModel(
@@ -101,8 +101,8 @@ def test_speech_dataset_keeps_true_lengths_and_rejects_unaligned_truncation(monk
 
 
 def test_speech_evaluation_does_not_decode_padded_frames():
-    from speech_engine.evaluate import evaluate_dataset
-    from speech_engine.decode import greedy_decode
+    from linguaforge.speech.evaluate import evaluate_dataset
+    from linguaforge.speech.decode import greedy_decode
 
     tokenizer = CharTokenizer()
     a, b = tokenizer.encode("ab")
@@ -131,7 +131,7 @@ def test_speech_evaluation_does_not_decode_padded_frames():
 
 
 def test_ctc_predictions_are_invariant_to_right_padding_when_lengths_supplied():
-    from speech_engine.model_ctc import CTCModel
+    from linguaforge.speech.model_ctc import CTCModel
 
     model = CTCModel(33, cnn_channels=(4, 4, 4), hidden_size=8, num_lstm_layers=1, dropout=0).eval()
     mel = torch.randn(1, 80, 43)
@@ -142,7 +142,7 @@ def test_ctc_predictions_are_invariant_to_right_padding_when_lengths_supplied():
 
 
 def test_ctc_alignment_accounts_for_repeated_characters_and_ignores_padding():
-    from speech_engine.train import validate_ctc_alignment
+    from linguaforge.speech.train import validate_ctc_alignment
 
     tokens = torch.tensor([[4, 4, 1, 1], [5, 6, 6, 7]])
     lengths = torch.tensor([2, 4])
@@ -180,7 +180,7 @@ def test_speech_feature_cache_distinguishes_same_filename_and_changed_audio(tmp_
 
 def test_transformer_speech_encoder_preserves_valid_frames_under_padding():
     import torch
-    from speech_engine.model_transformer import TransformerASR
+    from linguaforge.speech.model_transformer import TransformerASR
 
     torch.manual_seed(48)
     model = TransformerASR(
@@ -203,7 +203,7 @@ def test_transformer_speech_encoder_preserves_valid_frames_under_padding():
 def test_ctc_beam_matches_exhaustive_paths_and_optional_fusion():
     import itertools
     from collections import defaultdict
-    from speech_engine.decode import prefix_beam_search, beam_decode
+    from linguaforge.speech.decode import prefix_beam_search, beam_decode
 
     tokenizer = CharTokenizer()
     blank = tokenizer.blank_id
@@ -249,7 +249,7 @@ def test_real_speech_warm_start_binds_data_and_preserves_tokenizer(tmp_path, mon
     import hashlib, json, sys
     import soundfile as sf
     from scripts.speech import train_real_speech as driver
-    from speech_engine.model_ctc import CTCModel
+    from linguaforge.speech.model_ctc import CTCModel
 
     data = tmp_path / "data"
     data.mkdir()

@@ -8,10 +8,10 @@ import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from speech_engine.linguistic_resources import read_conllu, normalized_form
-from speech_engine.morphology import MorphologyEngine
-from speech_engine.understanding import morphology_payload
-from speech_engine.uncertainty_evaluation import sentence_fingerprint, sentence_fingerprints
+from linguaforge.linguistics.resources import read_conllu, normalized_form
+from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.linguistics.understanding import morphology_payload
+from linguaforge.linguistics.uncertainty_evaluation import sentence_fingerprint, sentence_fingerprints
 
 
 def main():

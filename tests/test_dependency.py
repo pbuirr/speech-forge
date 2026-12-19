@@ -1,5 +1,5 @@
 import pytest
-from speech_engine.dependency import DependencyParser, read_dependencies, projective
+from linguaforge.linguistics.dependency import DependencyParser, read_dependencies, projective
 
 
 def tree_text():
@@ -50,12 +50,12 @@ def test_decoder_outputs_single_root_without_cycles():
 
 
 def test_syntax_pipeline_respects_offsets_sentence_limits_and_learning(tmp_path):
-    from speech_engine.morphology import MorphologyEngine
-    from speech_engine.grammar import GrammarChecker
-    from speech_engine.language_detector import LanguageDetector
-    from speech_engine.understanding import LinguisticPipeline
-    from speech_engine.flashcard import FlashcardDeck
-    from speech_engine.dependency import syntax_payload
+    from linguaforge.linguistics.morphology import MorphologyEngine
+    from linguaforge.linguistics.grammar import GrammarChecker
+    from linguaforge.linguistics.language_detector import LanguageDetector
+    from linguaforge.linguistics.understanding import LinguisticPipeline
+    from linguaforge.learning.flashcard import FlashcardDeck
+    from linguaforge.linguistics.dependency import syntax_payload
 
     path = tmp_path / "train.conllu"
     path.write_text(tree_text())
@@ -131,7 +131,7 @@ def test_production_training_command_binds_shared_analyzer(tmp_path, monkeypatch
     import json
     import sys
     from scripts.analysis.train_dependency import main
-    from speech_engine.linguistic_resources import CorpusLexicon
+    from linguaforge.linguistics.resources import CorpusLexicon
 
     path = tmp_path / "train.conllu"
     path.write_text(tree_text())
@@ -172,9 +172,9 @@ def test_production_training_command_binds_shared_analyzer(tmp_path, monkeypatch
 
 def test_syntax_resource_binding_and_http_integration(tmp_path, monkeypatch):
     from hashlib import sha256
-    from speech_engine.linguistic_resources import CorpusLexicon
-    from speech_engine.morphology import MorphologyEngine
-    from speech_engine.dependency import load_dependency_models
+    from linguaforge.linguistics.resources import CorpusLexicon
+    from linguaforge.linguistics.morphology import MorphologyEngine
+    from linguaforge.linguistics.dependency import load_dependency_models
     from webapp import server
     from test_morphology_integration import http_json
 

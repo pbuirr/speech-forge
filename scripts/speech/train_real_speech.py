@@ -12,14 +12,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import soundfile as sf
 import torch
-from speech_engine.dataset import load_manifest, build_dataloader
-from speech_engine.tokenizer import CharTokenizer
-from speech_engine.model_ctc import CTCModel
-from speech_engine.train import TrainConfig, train, load_checkpoint
-from speech_engine.decode import greedy_decode
-from speech_engine.evaluate import evaluate_dataset
+from linguaforge.speech.dataset import load_manifest, build_dataloader
+from linguaforge.speech.tokenizer import CharTokenizer
+from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.train import TrainConfig, train, load_checkpoint
+from linguaforge.speech.decode import greedy_decode
+from linguaforge.speech.evaluate import evaluate_dataset
 from scripts.speech.prepare_real_speech import validate_disjoint
-from speech_engine.corpus import (
+from linguaforge.speech.corpus import (
     load_metadata,
     validate_partitions,
     record_for,

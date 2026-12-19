@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.translation.evaluate_local_translation import character_f2
-from speech_engine.bleu import bleu_detail
-from speech_engine.preprocessing import postprocess_en_output
+from linguaforge.translation.bleu import bleu_detail
+from linguaforge.translation.preprocessing import postprocess_en_output
 
 
 def main():

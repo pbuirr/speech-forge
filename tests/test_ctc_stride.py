@@ -1,6 +1,6 @@
 import pytest
 import torch
-from speech_engine.model_ctc import CTCModel
+from linguaforge.speech.model_ctc import CTCModel
 
 
 @pytest.mark.parametrize("reduction", [2, 4])
@@ -36,7 +36,7 @@ def test_invalid_stride_rejected():
 
 
 def test_same_shaped_weights_cannot_silently_restore_the_wrong_stride(tmp_path):
-    from speech_engine.train import load_checkpoint
+    from linguaforge.speech.train import load_checkpoint
 
     checkpoint = tmp_path / "model.pt"
     model = CTCModel(29, cnn_channels=(2, 2, 2), hidden_size=4, num_lstm_layers=1, time_reduction=4)

@@ -3,14 +3,14 @@ import shutil
 import numpy as np
 import torch
 
-from speech_engine.dataset import ASRDataset, build_dataloader
-from speech_engine.model_ctc import CTCModel
-from speech_engine.tokenizer import CharTokenizer
-from speech_engine.train import TrainConfig
+from linguaforge.speech.dataset import ASRDataset, build_dataloader
+from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.tokenizer import CharTokenizer
+from linguaforge.speech.train import TrainConfig
 
 
 def test_resumed_training_preserves_sampling_and_dropout(tmp_path, monkeypatch):
-    from speech_engine import train as training
+    from linguaforge.speech import train as training
 
     monkeypatch.setattr(
         ASRDataset,

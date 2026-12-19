@@ -2,7 +2,7 @@
 
 import math
 from collections import Counter, defaultdict
-from speech_engine.linguistic_resources import normalized_form
+from linguaforge.linguistics.resources import normalized_form
 
 
 class UnknownWordModel:

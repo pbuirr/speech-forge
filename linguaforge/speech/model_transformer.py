@@ -16,10 +16,10 @@ from typing import Optional
 import torch
 import torch.nn as nn
 
-from speech_engine.attention import MultiHeadAttention
-from speech_engine.model_ctc import ConvEncoder
-from speech_engine.positional_encoding import LearnedPositionalEmbedding, SinusoidalEncoding
-from speech_engine.tokenizer import BOS_ID, EOS_ID, PAD_ID
+from linguaforge.speech.attention import MultiHeadAttention
+from linguaforge.speech.model_ctc import ConvEncoder
+from linguaforge.speech.positional_encoding import LearnedPositionalEmbedding, SinusoidalEncoding
+from linguaforge.speech.tokenizer import BOS_ID, EOS_ID, PAD_ID
 
 
 # Mask helpers

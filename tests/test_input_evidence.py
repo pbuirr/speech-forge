@@ -1,7 +1,7 @@
 import pytest
-from speech_engine.input_evidence import input_evidence
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.understanding import LinguisticPipeline
+from linguaforge.core.input_evidence import input_evidence
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.understanding import LinguisticPipeline
 
 
 def test_generated_input_cannot_be_upgraded_by_a_confidence_flag():

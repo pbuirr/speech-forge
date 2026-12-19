@@ -9,10 +9,10 @@ import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from speech_engine.linguistic_resources import CorpusLexicon, read_conllu, normalized_form
-from speech_engine.morphology import MorphologyEngine, POSTagger, CLOSED_CLASS
-from speech_engine.pos_uncertainty import POSCalibration
-from speech_engine.uncertainty_evaluation import (
+from linguaforge.linguistics.resources import CorpusLexicon, read_conllu, normalized_form
+from linguaforge.linguistics.morphology import MorphologyEngine, POSTagger, CLOSED_CLASS
+from linguaforge.linguistics.pos_uncertainty import POSCalibration
+from linguaforge.linguistics.uncertainty_evaluation import (
     sentence_fingerprints,
     sentence_fingerprint,
     reliability_metrics,

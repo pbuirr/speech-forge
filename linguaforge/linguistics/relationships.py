@@ -1,6 +1,6 @@
 """Links tokens in a sentence that share a lemma and POS, and notes which features differ."""
 
-from speech_engine.linguistic_resources import normalized_form
+from linguaforge.linguistics.resources import normalized_form
 
 
 FEATURE_NOTES = {

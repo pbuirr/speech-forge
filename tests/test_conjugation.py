@@ -1,6 +1,6 @@
 import pytest
 
-from speech_engine.conjugation import PREDICTED_LABEL, conjugate, known_verbs, lookup_form
+from linguaforge.linguistics.conjugation import PREDICTED_LABEL, conjugate, known_verbs, lookup_form
 
 
 def forms(verb, tense):

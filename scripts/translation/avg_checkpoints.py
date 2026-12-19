@@ -20,7 +20,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from speech_engine.nmt import load_checkpoint
+from linguaforge.translation.nmt import load_checkpoint
 
 
 def average_checkpoints(paths: list[Path], out: Path) -> None:

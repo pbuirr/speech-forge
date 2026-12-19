@@ -1,9 +1,9 @@
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.morphology import MorphologyEngine
-from speech_engine.grammar import GrammarChecker
-from speech_engine.language_detector import LanguageDetector
-from speech_engine.understanding import LinguisticPipeline
-from speech_engine.exercise import generate_fill_in_blank
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.linguistics.grammar import GrammarChecker
+from linguaforge.linguistics.language_detector import LanguageDetector
+from linguaforge.linguistics.understanding import LinguisticPipeline
+from linguaforge.learning.exercise import generate_fill_in_blank
 
 
 def test_distinct_uses_and_occurrences_survive_learning_roundtrip(tmp_path):

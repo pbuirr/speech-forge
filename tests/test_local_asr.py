@@ -4,7 +4,7 @@ import wave
 import numpy as np
 import pytest
 
-from speech_engine.local_asr import LocalCTCRecognizer, read_pcm_wav
+from linguaforge.speech.local_asr import LocalCTCRecognizer, read_pcm_wav
 
 
 def wav_bytes(samples=1600, rate=16000, channels=1):
@@ -29,8 +29,8 @@ def test_wav_validation_and_training_normalization():
 def test_original_ctc_checkpoint_inference_roundtrip(tmp_path, monkeypatch):
     # Synthetic weights verify serialization/inference, NOT speech accuracy.
     import torch
-    from speech_engine.model_ctc import CTCModel
-    from speech_engine.tokenizer import CharTokenizer
+    from linguaforge.speech.model_ctc import CTCModel
+    from linguaforge.speech.tokenizer import CharTokenizer
 
     tokenizer = CharTokenizer()
     tokenizer_path = tmp_path / "tokenizer.json"
@@ -80,7 +80,7 @@ def test_original_ctc_checkpoint_inference_roundtrip(tmp_path, monkeypatch):
         calls.append(options)
         return ["a"]
 
-    monkeypatch.setattr("speech_engine.decode.beam_decode", beam)
+    monkeypatch.setattr("linguaforge.speech.decode.beam_decode", beam)
     assert (
         LocalCTCRecognizer(path, tokenizer_path, "en").transcribe(read_pcm_wav(wav_bytes())) == "a"
     )
@@ -141,7 +141,7 @@ def test_ctc_rejects_same_size_tokenizer_with_different_character_assignments(tm
     import hashlib
     import json
     import torch
-    from speech_engine.tokenizer import CharTokenizer
+    from linguaforge.speech.tokenizer import CharTokenizer
 
     tokenizer_path = tmp_path / "tokenizer.json"
     CharTokenizer().save(tokenizer_path)

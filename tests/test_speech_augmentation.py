@@ -1,7 +1,7 @@
 import random
 import torch
 import pytest
-from speech_engine.augment import mask_features
+from linguaforge.speech.augment import mask_features
 
 
 def test_masks_preserve_padding_cache_and_lengths():
@@ -39,8 +39,8 @@ def test_ctc_prefix_search_matches_exhaustive_path_sum():
     import itertools
     import numpy as np
     from collections import defaultdict
-    from speech_engine.tokenizer import CharTokenizer
-    from speech_engine.decode import prefix_beam_search
+    from linguaforge.speech.tokenizer import CharTokenizer
+    from linguaforge.speech.decode import prefix_beam_search
 
     tok = CharTokenizer()
     ids = [tok.blank_id, tok._char_to_id["a"], tok._char_to_id[" "]]

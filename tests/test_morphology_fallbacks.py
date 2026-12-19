@@ -1,6 +1,6 @@
 import pytest
 
-from speech_engine.morphology import (
+from linguaforge.linguistics.morphology import (
     AGGLUTINATIVE,
     FUSIONAL,
     ISOLATING,

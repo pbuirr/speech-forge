@@ -24,9 +24,9 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from speech_engine.corpus import lexical_normalization_loss
-from speech_engine.audio import normalize_amplitude
-from speech_engine.tokenizer import CharTokenizer, normalize_text
+from linguaforge.speech.corpus import lexical_normalization_loss
+from linguaforge.speech.audio import normalize_amplitude
+from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
 
 BASE = "https://dl.fbaipublicfiles.com/voxpopuli"
 SOURCE = "https://github.com/facebookresearch/voxpopuli"

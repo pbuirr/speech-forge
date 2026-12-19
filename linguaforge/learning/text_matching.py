@@ -6,7 +6,7 @@ differences significant.
 
 import unicodedata
 
-from speech_engine.linguistic_resources import language_code
+from linguaforge.core.languages import language_code
 
 
 def answer_key(text: str, lang: str = "en", *, case_sensitive: bool = False) -> str:

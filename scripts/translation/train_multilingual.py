@@ -25,8 +25,8 @@ import torch.nn as nn
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from speech_engine.bpe import BPEVocab, PAD_ID
-from speech_engine.nmt import Seq2SeqNMT, collate_pairs, nmt_loss, save_checkpoint, load_checkpoint
+from linguaforge.translation.bpe import BPEVocab, PAD_ID
+from linguaforge.translation.nmt import Seq2SeqNMT, collate_pairs, nmt_loss, save_checkpoint, load_checkpoint
 
 # Language token constants
 

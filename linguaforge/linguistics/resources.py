@@ -16,18 +16,13 @@ import re
 import unicodedata
 from typing import Iterator
 
+from linguaforge.core.languages import language_code
+
 UPOS = frozenset(
     "ADJ ADP ADV AUX CCONJ DET INTJ NOUN NUM PART PRON PROPN PUNCT SCONJ SYM VERB X".split()
 )
 _FEATURE_NAME = re.compile(r"[A-Z][A-Za-z0-9]*(?:\[[a-z0-9]+\])?\Z")
 _FEATURE_VALUE = re.compile(r"[A-Z0-9][A-Za-z0-9]*\Z")
-
-
-def language_code(lang: str) -> str:
-    """Normalize a base language code; dialect-specific resources remain future work."""
-    if not isinstance(lang, str) or not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", lang):
-        raise ValueError(f"Invalid language tag: {lang!r}")
-    return lang.lower().split("-")[0]
 
 
 def normalized_form(form: str) -> str:

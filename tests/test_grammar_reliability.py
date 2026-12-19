@@ -1,7 +1,7 @@
 import pytest
 
-from speech_engine.grammar import ArticleChoiceRule, GrammarChecker, GrammarError, GrammarRule
-from speech_engine.understanding import grammar_payload
+from linguaforge.linguistics.grammar import ArticleChoiceRule, GrammarChecker, GrammarError, GrammarRule
+from linguaforge.linguistics.understanding import grammar_payload
 from test_morphology_integration import http_json
 from webapp import server
 

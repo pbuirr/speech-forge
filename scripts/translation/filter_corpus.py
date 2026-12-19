@@ -81,8 +81,8 @@ def score_pairs_by_loss(
     Lower loss = pair is easy/well-aligned for this model.
     Higher loss = pair is hard/noisy/misaligned.
     """
-    from speech_engine.bpe import PAD_ID
-    from speech_engine.nmt import collate_pairs, load_checkpoint
+    from linguaforge.translation.bpe import PAD_ID
+    from linguaforge.translation.nmt import collate_pairs, load_checkpoint
 
     print(f"  Loading checkpoint: {checkpoint}")
     model, src_vocab, tgt_vocab, _ = load_checkpoint(checkpoint)

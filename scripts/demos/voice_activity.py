@@ -18,7 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from speech_engine.vad import VADState, VoiceActivityDetector
+from linguaforge.speech.vad import VADState, VoiceActivityDetector
 
 
 # Synthetic audio generator

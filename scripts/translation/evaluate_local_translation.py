@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import numpy as np
 import torch
-from speech_engine.bleu import bleu_detail
-from speech_engine.nmt import load_checkpoint
-from speech_engine.preprocessing import (
+from linguaforge.translation.bleu import bleu_detail
+from linguaforge.translation.nmt import load_checkpoint
+from linguaforge.translation.preprocessing import (
     normalize_es_input,
     postprocess_en_output,
     detect_translation_failure,

@@ -7,9 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import torch
-from speech_engine.nmt import load_checkpoint
+from linguaforge.translation.nmt import load_checkpoint
 from scripts.translation.prepare_translation_quality import losses
-from speech_engine.preprocessing import normalize_es_input, postprocess_en_output
+from linguaforge.translation.preprocessing import normalize_es_input, postprocess_en_output
 
 
 def main():

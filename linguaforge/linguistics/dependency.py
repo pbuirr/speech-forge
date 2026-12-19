@@ -6,8 +6,8 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
-from speech_engine.linguistic_resources import read_conllu, language_code
-from speech_engine.sentence_boundaries import sentence_ranges
+from linguaforge.linguistics.resources import read_conllu, language_code
+from linguaforge.linguistics.sentence_boundaries import sentence_ranges
 
 
 @dataclass

@@ -18,10 +18,10 @@ from typing import Optional
 import unicodedata
 import math
 
-from speech_engine.linguistic_resources import CorpusLexicon, language_code, normalized_form
-from speech_engine.unknown_words import UnknownWordModel
-from speech_engine.sentence_boundaries import sentence_ranges, validate_ranges
-from speech_engine.pos_uncertainty import (
+from linguaforge.linguistics.resources import CorpusLexicon, language_code, normalized_form
+from linguaforge.linguistics.unknown_words import UnknownWordModel
+from linguaforge.linguistics.sentence_boundaries import sentence_ranges, validate_ranges
+from linguaforge.linguistics.pos_uncertainty import (
     forward_backward,
     POSCalibration,
     pos_review_recommended,

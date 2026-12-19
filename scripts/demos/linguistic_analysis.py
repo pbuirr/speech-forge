@@ -15,9 +15,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from speech_engine.grammar import GrammarChecker, Severity
-from speech_engine.language_detector import LANG_DB, LanguageDetector
-from speech_engine.morphology import BPESegmenter, MorphologyEngine, morphological_typology
+from linguaforge.linguistics.grammar import GrammarChecker, Severity
+from linguaforge.linguistics.language_detector import LANG_DB, LanguageDetector
+from linguaforge.linguistics.morphology import BPESegmenter, MorphologyEngine, morphological_typology
 
 # ANSI colours
 _G = "\033[92m"

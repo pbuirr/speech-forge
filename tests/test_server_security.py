@@ -8,7 +8,7 @@ from io import BytesIO
 
 from test_local_asr import wav_bytes
 from webapp import server
-from speech_engine.local_asr import LocalCTCRecognizer, MAX_WAV_BYTES
+from linguaforge.speech.local_asr import LocalCTCRecognizer, MAX_WAV_BYTES
 
 HOST = f"127.0.0.1:{server.PORT}"
 

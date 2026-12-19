@@ -2,11 +2,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.grammar import GrammarChecker
-from speech_engine.language_detector import LanguageDetector
-from speech_engine.morphology import MorphologyEngine
-from speech_engine.understanding import LinguisticPipeline
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.grammar import GrammarChecker
+from linguaforge.linguistics.language_detector import LanguageDetector
+from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.linguistics.understanding import LinguisticPipeline
 from test_morphology_integration import http_json
 
 

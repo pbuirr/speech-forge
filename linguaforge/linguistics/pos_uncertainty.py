@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from hashlib import sha256
 
-from speech_engine.linguistic_resources import language_code
+from linguaforge.core.languages import language_code
 
 SCORING_VERSION = "hmm_shared_sentence_boundaries_v4"
 

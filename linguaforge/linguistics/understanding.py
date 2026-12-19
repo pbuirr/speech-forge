@@ -6,10 +6,10 @@ results line up.
 
 from dataclasses import dataclass
 
-from speech_engine.linguistic_resources import language_code
-from speech_engine.morphology import typology_note
-from speech_engine.linguistic_relationships import form_relationships
-from speech_engine.dependency import syntax_payload
+from linguaforge.core.languages import language_code
+from linguaforge.linguistics.morphology import typology_note
+from linguaforge.linguistics.relationships import form_relationships
+from linguaforge.linguistics.dependency import syntax_payload
 
 
 def detection_payload(result, evidence=None):
@@ -186,7 +186,7 @@ class LinguisticPipeline:
         self.detector = detector
 
     def analyze(self, text, lang=None, input_evidence=None):
-        from speech_engine.input_evidence import input_evidence as canonical_evidence
+        from linguaforge.core.input_evidence import input_evidence as canonical_evidence
 
         evidence = canonical_evidence(input_evidence)
         if not isinstance(text, str):

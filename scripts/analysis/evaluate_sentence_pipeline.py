@@ -9,9 +9,9 @@ import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from speech_engine import morphology
-from speech_engine.dependency import read_dependencies, load_dependency_models, syntax_payload
-from speech_engine.uncertainty_evaluation import sentence_fingerprint, sentence_fingerprints
+from linguaforge.linguistics import morphology
+from linguaforge.linguistics.dependency import read_dependencies, load_dependency_models, syntax_payload
+from linguaforge.linguistics.uncertainty_evaluation import sentence_fingerprint, sentence_fingerprints
 
 
 def old_ranges(tokens, *args, **kwargs):
@@ -50,7 +50,7 @@ def main():
     engine = morphology.MorphologyEngine()
     engine.load_resources(args.resources)
     load_dependency_models(engine, args.syntax_resources or Path(args.resources) / "syntax")
-    from speech_engine.linguistic_resources import language_code
+    from linguaforge.core.languages import language_code
 
     model = engine.dependency_parsers.get(language_code(args.lang))
     if (

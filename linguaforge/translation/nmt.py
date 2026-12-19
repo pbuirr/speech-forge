@@ -16,8 +16,8 @@ from typing import Optional
 import torch
 import torch.nn as nn
 
-from speech_engine.bpe import BPEVocab, BOS_ID, EOS_ID, PAD_ID
-from speech_engine.model_transformer import (
+from linguaforge.translation.bpe import BPEVocab, BOS_ID, EOS_ID, PAD_ID
+from linguaforge.speech.model_transformer import (
     TransformerDecoder,
     TransformerEncoder,
     make_causal_mask,

@@ -2,13 +2,13 @@
 
 What the app shows about a sentence: language, each word's lemma, part of speech and features, the sentence's dependency structure, and grammar notes. Everything works offline from resources built out of Universal Dependencies (UD) treebanks.
 
-`speech_engine/understanding.py` runs these components over one shared text record, so their results all point at the same character offsets in the original text.
+`linguaforge/linguistics/understanding.py` runs these components over one shared text record, so their results all point at the same character offsets in the original text.
 
 ## Components
 
 **Language detection** (`language_detector.py`). Unicode script first (Thai, Hangul, Georgian and similar scripts decide the language on their own), then distinctive characters and frequent n-grams within the script, then dialect markers (colour/color, vosotros/ustedes). This is hand-written rules and it's the weakest part of the pipeline: on short text or recognition output it's often wrong. Generated text is never routed automatically; the user picks or confirms the language.
 
-**Lexicon** (`linguistic_resources.py`). Compiled from a treebank's training split. For each word form it stores every attested lemma, UPOS tag and feature set, plus where it came from. CoNLL-U has no morpheme boundaries, so the lexicon doesn't invent any. BPE subwords are shown separately and aren't presented as morphemes.
+**Lexicon** (`resources.py`). Compiled from a treebank's training split. For each word form it stores every attested lemma, UPOS tag and feature set, plus where it came from. CoNLL-U has no morpheme boundaries, so the lexicon doesn't invent any. BPE subwords are shown separately and aren't presented as morphemes.
 
 **POS tagging** (`morphology.py`, `unknown_words.py`, `pos_uncertainty.py`). A bigram HMM over the lexicon's candidate tags. Unknown words get tag evidence from case variants, suffixes and word shape. Forward–backward marginals give a confidence score per tag, and isotonic calibration fitted on the dev split turns that score into an estimated accuracy, with separate curves for seen and unseen words.
 

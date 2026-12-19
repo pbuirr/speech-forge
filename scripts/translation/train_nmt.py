@@ -21,8 +21,8 @@ import torch.nn as nn
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from speech_engine.bpe import BPEVocab
-from speech_engine.nmt import Seq2SeqNMT, collate_pairs, load_checkpoint, nmt_loss, save_checkpoint
+from linguaforge.translation.bpe import BPEVocab
+from linguaforge.translation.nmt import Seq2SeqNMT, collate_pairs, load_checkpoint, nmt_loss, save_checkpoint
 
 # Corpus
 
@@ -159,7 +159,7 @@ def run_bleu_eval(
     Translate the held-out test set and compute corpus BLEU.
     Returns the full bleu_detail dict plus sample translations.
     """
-    from speech_engine.bleu import bleu_detail, sentence_bleu
+    from linguaforge.translation.bleu import bleu_detail, sentence_bleu
 
     sources = [s for s, _ in test_pairs]
     references = [r for _, r in test_pairs]
@@ -342,7 +342,7 @@ def train(
                     n_micro = math.ceil(len(batch) / micro_size)
                     loss = nmt_loss(logits, tgt_out, pad_id=0) / n_micro
                     if source_contrast_weight > 0 and len(micro) > 1:
-                        from speech_engine.model_objectives import conditional_contrast_loss
+                        from linguaforge.translation.objectives import conditional_contrast_loss
 
                         shift = contrast_rng.randrange(1, len(micro))
                         indices = torch.arange(len(micro), device=device).roll(shift)

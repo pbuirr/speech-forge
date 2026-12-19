@@ -9,7 +9,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from speech_engine.evaluate import align_units, edit_counts, char_error_rate, word_error_rate
+from linguaforge.speech.evaluate import align_units, edit_counts, char_error_rate, word_error_rate
 
 PROBES = {
     "negation_forms": set(

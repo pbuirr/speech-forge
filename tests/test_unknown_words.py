@@ -1,7 +1,7 @@
 from collections import Counter
 import math
-from speech_engine.unknown_words import UnknownWordModel
-from speech_engine.morphology import POSTagger
+from linguaforge.linguistics.unknown_words import UnknownWordModel
+from linguaforge.linguistics.morphology import POSTagger
 
 
 def test_learned_suffixes_and_case_without_language_rules():
@@ -50,7 +50,7 @@ def test_case_evidence_is_soft_and_preserves_turkic_distinctions():
 
 
 def test_alphanumeric_and_joiner_initial_words_keep_model_predictions():
-    from speech_engine.morphology import MorphologyEngine
+    from linguaforge.linguistics.morphology import MorphologyEngine
 
     engine = MorphologyEngine()
     engine.tagger.fit([[("2cats", "NOUN"), ("\u200dname", "PROPN")]], "en")

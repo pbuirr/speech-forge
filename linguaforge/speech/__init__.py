@@ -1,10 +1,10 @@
-"""Speech, translation, linguistic analysis and learning components for LinguaForge.
+"""Speech recognition: audio, features, CTC and Transformer models, training, decoding.
 
 Only the audio and feature helpers are re-exported here; import the other
-modules directly (e.g. ``speech_engine.model_ctc``).
+modules directly (e.g. ``linguaforge.speech.model_ctc``).
 """
 
-from speech_engine.audio import (
+from linguaforge.speech.audio import (
     AudioMetadata,
     load_audio,
     to_mono,
@@ -14,7 +14,7 @@ from speech_engine.audio import (
     get_metadata,
     preprocess,
 )
-from speech_engine.features import (
+from linguaforge.speech.features import (
     log_mel_spectrogram,
     visualize_spectrogram,
     pad_or_truncate,

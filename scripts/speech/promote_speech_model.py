@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from speech_engine.promotion import current_model, decide, load_history, record, scores_from_reports
+from linguaforge.speech.promotion import current_model, decide, load_history, record, scores_from_reports
 
 
 def named_reports(values, parser):

@@ -3,9 +3,9 @@ from io import BytesIO
 
 import pytest
 
-from speech_engine.exercise import generate_fill_in_blank
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.morphology import BPESegmenter, MorphologyEngine, POS
+from linguaforge.learning.exercise import generate_fill_in_blank
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.morphology import BPESegmenter, MorphologyEngine, POS
 from webapp import server
 
 

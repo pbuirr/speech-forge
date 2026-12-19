@@ -15,8 +15,8 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from speech_engine.lm import NgramLM
-from speech_engine.morphology import CLOSED_CLASS, INFLECTION_SUFFIXES, POS
+from linguaforge.core.lm import NgramLM
+from linguaforge.linguistics.morphology import CLOSED_CLASS, INFLECTION_SUFFIXES, POS
 
 
 # Curated verb fallback (ES→EN)
@@ -891,7 +891,7 @@ def _corpus_signature(paths: list, version: str = "ibm2-v1") -> str:
 
 
 def _cache_path(src_lang: str, tgt_lang: str, sig: str) -> Path:
-    root = Path(__file__).resolve().parent.parent / "data" / "corpora" / ".lex_cache"
+    root = Path(__file__).resolve().parents[2] / "data" / "corpora" / ".lex_cache"
     return root / f"ibm1_{src_lang}_{tgt_lang}_{sig}.pkl"
 
 

@@ -24,11 +24,11 @@ By default the app loads the speech model installed at `checkpoints/best.pt` (se
 
 After a local transcription, **Save transcript for training** stores the WAV and whatever is in the text box, corrected or not, in `data/speech_corrections/`. That folder stays on the computer; git ignores it. Write numbers and symbols as words ("three", not "3"), like the training text. Corrections that don't are skipped at training time.
 
-Text that came from a model (a transcript or a translation) carries a marker through every step (`speech_engine/input_evidence.py`). The UI labels it, and it's never used as the answer key for an exercise.
+Text that came from a model (a transcript or a translation) carries a marker through every step (`linguaforge/core/input_evidence.py`). The UI labels it, and it's never used as the answer key for an exercise.
 
 ## Learning
 
-- **Flashcards** (`flashcard.py`). Cards can be added by hand or extracted from analysed text: content words become cards, and each card keeps its original sentence and character offsets. Without a translation, the back of an extracted card shows the word's analysis instead of a gloss.
+- **Flashcards** (`linguaforge/learning/flashcard.py`). Cards can be added by hand or extracted from analysed text: content words become cards, and each card keeps its original sentence and character offsets. Without a translation, the back of an extracted card shows the word's analysis instead of a gloss.
 - **Scheduling** (`srs.py`). SM-2: grades below 3 reset a card; otherwise the interval goes 1 day, 6 days, then multiplies by the ease factor.
 - **Exercises** (`exercise.py`). Fill-in-the-blank uses the stored offsets rather than splitting on spaces, so it works for punctuation-heavy text and for authored spans in Chinese and Japanese. Multiple choice picks same-POS distractors from the deck. Word order rebuilds the one reference sentence.
 - **Answer matching** (`text_matching.py`). Unicode-equivalent spellings count as the same answer, but accents and spelling differences still count as wrong.

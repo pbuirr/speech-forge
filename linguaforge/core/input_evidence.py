@@ -4,7 +4,7 @@ The marker travels through analysis, translation and learning, so generated
 text is never used as an answer key.
 """
 
-from speech_engine.linguistic_resources import language_code
+from linguaforge.core.languages import language_code
 
 
 def input_evidence(value, *, _include_origin=True):

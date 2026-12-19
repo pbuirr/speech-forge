@@ -18,12 +18,12 @@ from pathlib import Path
 
 import numpy as np
 
-# Add the project root to sys.path so we can import speech_engine without
+# Add the project root to sys.path so we can import linguaforge without
 # installing the package (useful during early development).
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from speech_engine.audio import (
+from linguaforge.speech.audio import (
     get_metadata,
     load_audio,
     normalize_amplitude,
@@ -31,7 +31,7 @@ from speech_engine.audio import (
     save_audio,
     to_mono,
 )
-from speech_engine.features import (
+from linguaforge.speech.features import (
     HOP_LENGTH,
     MAX_FRAMES,
     N_FFT,

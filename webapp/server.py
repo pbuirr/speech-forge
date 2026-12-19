@@ -20,34 +20,34 @@ from urllib.parse import urlparse
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from speech_engine.exercise import (
+from linguaforge.learning.exercise import (
     generate_fill_in_blank,
     generate_multiple_choice,
     generate_word_order,
 )
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.grammar import GrammarChecker
-from speech_engine.language_detector import LanguageDetector
-from speech_engine.morphology import MorphologyEngine
-from speech_engine.understanding import LinguisticPipeline, morphology_payload, grammar_payload
-from speech_engine.conjugation import (
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.grammar import GrammarChecker
+from linguaforge.linguistics.language_detector import LanguageDetector
+from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.linguistics.understanding import LinguisticPipeline, morphology_payload, grammar_payload
+from linguaforge.linguistics.conjugation import (
     conjugate,
     lookup_form,
     TENSE_NAMES,
     PERSONS,
     EN_PERSONS,
 )
-from speech_engine.nmt import load_checkpoint
-from speech_engine.preprocessing import (
+from linguaforge.translation.nmt import load_checkpoint
+from linguaforge.translation.preprocessing import (
     normalize_es_input,
     postprocess_en_output,
     detect_translation_failure,
 )
-from speech_engine.lexical_fallback import LexicalFallback
-from speech_engine.vad import VoiceActivityDetector
-from speech_engine.local_asr import LocalCTCRecognizer, read_pcm_wav, MAX_WAV_BYTES
-from speech_engine.input_evidence import input_evidence
-from speech_engine.corrections import count as count_corrections, save_correction
+from linguaforge.translation.lexical_fallback import LexicalFallback
+from linguaforge.speech.vad import VoiceActivityDetector
+from linguaforge.speech.local_asr import LocalCTCRecognizer, read_pcm_wav, MAX_WAV_BYTES
+from linguaforge.core.input_evidence import input_evidence
+from linguaforge.speech.corrections import count as count_corrections, save_correction
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DECK_PATH = PROJECT_ROOT / "data" / "decks" / "web.json"
@@ -302,7 +302,7 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError, ValueError) as error:
                 return self._send_json({"error": f"Deck unavailable: {error}"}, 500)
         if path == "/api/languages":
-            from speech_engine.language_detector import LANG_DB
+            from linguaforge.linguistics.language_detector import LANG_DB
 
             _GRAMMAR = {"en", "es", "fr"}
             directions = _available_nmt_directions()
@@ -695,7 +695,7 @@ def _translate(self: Handler, data: dict) -> None:
         and parts[0].strip()
         and parts[0].strip().lower() == parts[1].strip().lower()
     ):
-        from speech_engine.linguistic_resources import language_code
+        from linguaforge.core.languages import language_code
 
         try:
             language_code(parts[0].strip())
@@ -928,7 +928,7 @@ def main() -> None:
         print(f"Loaded {resource['language']}: {resource['forms']} corpus-attested forms")
     for language in morph.tagger.load_calibrations(args.linguistic_resources / "calibration"):
         print(f"Loaded development POS calibration: {language}")
-    from speech_engine.dependency import load_dependency_models
+    from linguaforge.linguistics.dependency import load_dependency_models
 
     for language in load_dependency_models(morph, args.linguistic_resources / "syntax"):
         print(f"Loaded experimental local dependency parser: {language}")

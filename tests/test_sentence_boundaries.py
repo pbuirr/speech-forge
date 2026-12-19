@@ -1,6 +1,6 @@
 import pytest
-from speech_engine.sentence_boundaries import validate_ranges
-from speech_engine.morphology import MorphologyEngine
+from linguaforge.linguistics.sentence_boundaries import validate_ranges
+from linguaforge.linguistics.morphology import MorphologyEngine
 
 
 @pytest.mark.parametrize(
@@ -42,7 +42,7 @@ def test_corpus_abbreviation_hints_and_supplied_boundaries(tmp_path):
 
 
 def test_pos_and_syntax_use_same_ranges():
-    from speech_engine.dependency import DependencyParser, syntax_payload
+    from linguaforge.linguistics.dependency import DependencyParser, syntax_payload
     from unittest.mock import Mock
 
     engine = MorphologyEngine()
@@ -66,10 +66,10 @@ def test_pos_and_syntax_use_same_ranges():
 
 
 def test_sentence_evidence_survives_http_and_card_persistence(tmp_path, monkeypatch):
-    from speech_engine.understanding import LinguisticPipeline
-    from speech_engine.grammar import GrammarChecker
-    from speech_engine.language_detector import LanguageDetector
-    from speech_engine.flashcard import FlashcardDeck
+    from linguaforge.linguistics.understanding import LinguisticPipeline
+    from linguaforge.linguistics.grammar import GrammarChecker
+    from linguaforge.linguistics.language_detector import LanguageDetector
+    from linguaforge.learning.flashcard import FlashcardDeck
     from webapp import server
     from test_morphology_integration import http_json
 

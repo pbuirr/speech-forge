@@ -25,8 +25,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 import torch
 import torch.optim as optim
 
-from speech_engine.bpe import BPEVocab
-from speech_engine.nmt import Seq2SeqNMT, collate_pairs, load_checkpoint, nmt_loss, save_checkpoint
+from linguaforge.translation.bpe import BPEVocab
+from linguaforge.translation.nmt import Seq2SeqNMT, collate_pairs, load_checkpoint, nmt_loss, save_checkpoint
 
 CHECKPOINT_PATH = PROJECT_ROOT / "data" / "models" / "nmt_es_en.pt"
 

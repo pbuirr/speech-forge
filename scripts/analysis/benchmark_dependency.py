@@ -9,9 +9,9 @@ import sys
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from speech_engine.dependency import DependencyParser, read_dependencies
-from speech_engine.morphology import MorphologyEngine
-from speech_engine.uncertainty_evaluation import sentence_fingerprint, sentence_fingerprints
+from linguaforge.linguistics.dependency import DependencyParser, read_dependencies
+from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.linguistics.uncertainty_evaluation import sentence_fingerprint, sentence_fingerprints
 
 
 def main():

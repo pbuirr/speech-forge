@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine.linguistic_evaluation import evaluate_lexicon, evaluate_context
-from speech_engine.linguistic_resources import CorpusLexicon, read_conllu
-from speech_engine.morphology import MorphologyEngine, POSTagger
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.linguistics.evaluation import evaluate_lexicon, evaluate_context
+from linguaforge.linguistics.resources import CorpusLexicon, read_conllu
+from linguaforge.linguistics.morphology import MorphologyEngine, POSTagger
 from webapp import server
 from test_morphology_integration import http_json
 
@@ -39,7 +39,7 @@ def test_internal_script_joiners_are_not_punctuation():
 
 
 def test_raw_text_evaluation_penalizes_boundaries_and_reports_exclusions(tmp_path):
-    from speech_engine.linguistic_evaluation import evaluate_raw_text
+    from linguaforge.linguistics.evaluation import evaluate_raw_text
 
     lexicon = compile_resource(tmp_path, row(1, "e-mail", "e-mail") + "\n")
     test = tmp_path / "test.conllu"

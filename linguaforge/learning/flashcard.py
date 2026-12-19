@@ -14,8 +14,8 @@ from datetime import date
 from pathlib import Path
 from typing import Optional
 
-from speech_engine.srs import CardState, Grade, sm2_update
-from speech_engine.text_matching import answer_key
+from linguaforge.learning.srs import CardState, Grade, sm2_update
+from linguaforge.learning.text_matching import answer_key
 
 # Content (= "open class") POS tags worth turning into vocabulary cards.
 # Function words (DET/PREP/CONJ/PRON/AUX/PART/PUNCT) are skipped — they're
@@ -123,7 +123,7 @@ class FlashcardDeck:
     ) -> list[Flashcard]:
         """Turn the content words of `text` into draft flashcards.
 
-        `morph_engine` is a `speech_engine.morphology.MorphologyEngine`
+        `morph_engine` is a `linguaforge.linguistics.morphology.MorphologyEngine`
         instance (not imported at module level to avoid a hard dependency
         for callers who only want manual decks).
         """

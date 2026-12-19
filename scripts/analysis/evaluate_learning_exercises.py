@@ -14,8 +14,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from speech_engine.flashcard import FlashcardDeck
-from speech_engine import exercise
+from linguaforge.learning.flashcard import FlashcardDeck
+from linguaforge.learning import exercise
 
 
 def main():
@@ -88,7 +88,7 @@ def main():
     if args.baseline_module:
         report["baseline_module_sha256"] = sha256(args.baseline_module.read_bytes()).hexdigest()
     if args.grammar_corpus:
-        from speech_engine.grammar import GrammarChecker
+        from linguaforge.linguistics.grammar import GrammarChecker
 
         checker = GrammarChecker()
         completed = Counter()

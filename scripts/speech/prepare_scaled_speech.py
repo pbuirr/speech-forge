@@ -10,9 +10,9 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from speech_engine.dataset import load_librispeech, load_manifest
-from speech_engine.corpus import load_metadata, validate_partitions, lexical_normalization_loss
-from speech_engine.tokenizer import CharTokenizer, normalize_text
+from linguaforge.speech.dataset import load_librispeech, load_manifest
+from linguaforge.speech.corpus import load_metadata, validate_partitions, lexical_normalization_loss
+from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
 
 
 def main():

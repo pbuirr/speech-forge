@@ -24,16 +24,16 @@ import torch.nn as nn
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from speech_engine.dataset import build_dataloader
-from speech_engine.decode import beam_decode, greedy_decode
-from speech_engine.evaluate import (
+from linguaforge.speech.dataset import build_dataloader
+from linguaforge.speech.decode import beam_decode, greedy_decode
+from linguaforge.speech.evaluate import (
     char_error_rate,
     levenshtein,
     word_error_rate,
 )
-from speech_engine.model_ctc import CTCModel
-from speech_engine.tokenizer import BLANK_ID, CharTokenizer
-from speech_engine.train import TrainConfig, resolve_device, train
+from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.tokenizer import BLANK_ID, CharTokenizer
+from linguaforge.speech.train import TrainConfig, resolve_device, train
 
 # Reuse toy dataset generator from phase2_demo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -273,8 +273,8 @@ def demo_decode(
 
     for audio_path, ref_text in examples[:5]:
         # Load and process audio
-        from speech_engine.audio import preprocess
-        from speech_engine.features import log_mel_spectrogram, pad_or_truncate, MAX_FRAMES
+        from linguaforge.speech.audio import preprocess
+        from linguaforge.speech.features import log_mel_spectrogram, pad_or_truncate, MAX_FRAMES
         import torch
 
         waveform, _ = preprocess(audio_path)
@@ -332,12 +332,12 @@ def main() -> None:
     # Dataset
     _sec("Dataset")
     if args.manifest:
-        from speech_engine.dataset import load_manifest
+        from linguaforge.speech.dataset import load_manifest
 
         examples = load_manifest(args.manifest)
         print(f"  Loaded {len(examples)} examples from {args.manifest}")
     elif args.librispeech:
-        from speech_engine.dataset import load_librispeech
+        from linguaforge.speech.dataset import load_librispeech
 
         examples = load_librispeech(args.librispeech, args.split)
         print(f"  Loaded {len(examples)} LibriSpeech ({args.split}) examples")

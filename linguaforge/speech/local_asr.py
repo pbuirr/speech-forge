@@ -65,11 +65,11 @@ class LocalCTCRecognizer:
         }
 
     def transcribe(self, samples: np.ndarray) -> str:
-        from speech_engine.model_ctc import CTCModel
-        from speech_engine.tokenizer import CharTokenizer
-        from speech_engine.features import log_mel_spectrogram
-        from speech_engine.decode import greedy_decode
-        from speech_engine.decode import beam_decode
+        from linguaforge.speech.model_ctc import CTCModel
+        from linguaforge.speech.tokenizer import CharTokenizer
+        from linguaforge.speech.features import log_mel_spectrogram
+        from linguaforge.speech.decode import greedy_decode
+        from linguaforge.speech.decode import beam_decode
         import torch
 
         with self._lock:
@@ -103,9 +103,9 @@ class LocalCTCRecognizer:
                 decoder = config.get("asr_decoder", {})
                 lm = None
                 if decoder:
-                    from speech_engine.dataset import load_manifest
-                    from speech_engine.lm import NgramLM
-                    from speech_engine.tokenizer import normalize_text
+                    from linguaforge.speech.dataset import load_manifest
+                    from linguaforge.core.lm import NgramLM
+                    from linguaforge.speech.tokenizer import normalize_text
 
                     # Installed models keep this file beside the checkpoint; older
                     # installs stored an absolute path, which still works here.

@@ -1,5 +1,5 @@
 import itertools
-from speech_engine.evaluate import edit_counts, levenshtein
+from linguaforge.speech.evaluate import edit_counts, levenshtein
 
 
 def test_edit_counts_match_distance_and_preserve_reference_and_hypothesis_lengths():
