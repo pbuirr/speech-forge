@@ -1,11 +1,19 @@
 """Spanish verb conjugation tables for the learning features.
 
-Covers six tenses and six persons. About 200 frequent verbs have explicit
-entries; other -ar/-er/-ir verbs follow the regular pattern, with detection of
-the common e→ie, o→ue and e→i stem changes.
+Covers six tenses and six persons. Verbs in the built-in list (see
+known_verbs()) have checked tables: regular verbs, verbs with spelling
+changes, common stem-changing verbs and hand-written irregular verbs.
+
+Other -ar/-er/-ir words get a predicted table. The prediction applies the
+regular endings and the spelling rules that follow from the infinitive alone
+(c->qu, g->gu, z->c before e; g->j, c->z/zc before a/o; gu->gü; i->y in
+leer-type and -uir verbs). It cannot know stem changes (e->ie, o->ue, e->i),
+written accents like envío, or irregular forms, because those are properties
+of each verb. Predicted tables say so in verb_class and notes.
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 
 #  Data structures
@@ -22,6 +30,8 @@ TENSE_NAMES = {
     "subjunctive": "Present subjunctive (Subjuntivo presente)",
 }
 
+PREDICTED_LABEL = "predicted (not in the verified list)"
+
 
 @dataclass
 class ConjugationTable:
@@ -31,183 +41,358 @@ class ConjugationTable:
     gerund_en: str
     participle_es: str
     participle_en: str
-    tenses: dict[str, list[str]]  # tense → [6 forms]
+    tenses: dict[str, list[str]]  # tense -> [6 forms]
     is_regular: bool
-    verb_class: str  # "-ar", "-er", "-ir", or "irregular"
+    verb_class: str  # "-ar", "-er", "-ir", "stem-changing", "irregular", or a predicted label
     notes: list[str] = field(default_factory=list)
+    predicted: bool = False
 
 
-#  Explicit verb table  (infinitive → conjugation data)
+#  Built-in verb table  (infinitive -> conjugation data)
 
 # Each entry: (en_inf, gerund_es, gerund_en, participle_es, participle_en,
 #              {tense: [6 forms]}, is_regular, notes)
 _VERB_DB: dict[str, tuple] = {}
-
-
-def _reg(en, ger_es, ger_en, part_es, part_en, tenses, notes=""):
-    return (en, ger_es, ger_en, part_es, part_en, tenses, True, [notes] if notes else [])
+# Class shown for generated entries. Hand-written entries default to "irregular".
+_VERB_CLASS: dict[str, str] = {}
 
 
 def _irr(en, ger_es, ger_en, part_es, part_en, tenses, notes=""):
     return (en, ger_es, ger_en, part_es, part_en, tenses, False, [notes] if notes else [])
 
 
-# Regular -ar (hablar template)
-def _ar(stem: str, en: str, gerund_en: str, past_en: str, part_es: str | None = None) -> tuple:
-    p = stem
-    ge = p + "ando"
-    pa = part_es or p + "ado"
-    return _reg(
+#  Pattern generator
+
+_ENDINGS = {
+    "ar": {
+        "present": ["o", "as", "a", "amos", "áis", "an"],
+        "preterite": ["é", "aste", "ó", "amos", "asteis", "aron"],
+        "imperfect": ["aba", "abas", "aba", "ábamos", "abais", "aban"],
+        "subjunctive": ["e", "es", "e", "emos", "éis", "en"],
+        "gerund": "ando",
+        "participle": "ado",
+    },
+    "er": {
+        "present": ["o", "es", "e", "emos", "éis", "en"],
+        "preterite": ["í", "iste", "ió", "imos", "isteis", "ieron"],
+        "imperfect": ["ía", "ías", "ía", "íamos", "íais", "ían"],
+        "subjunctive": ["a", "as", "a", "amos", "áis", "an"],
+        "gerund": "iendo",
+        "participle": "ido",
+    },
+    "ir": {
+        "present": ["o", "es", "e", "imos", "ís", "en"],
+        "preterite": ["í", "iste", "ió", "imos", "isteis", "ieron"],
+        "imperfect": ["ía", "ías", "ía", "íamos", "íais", "ían"],
+        "subjunctive": ["a", "as", "a", "amos", "áis", "an"],
+        "gerund": "iendo",
+        "participle": "ido",
+    },
+}
+_FUTURE = ["é", "ás", "á", "emos", "éis", "án"]
+_CONDITIONAL = ["ía", "ías", "ía", "íamos", "íais", "ían"]
+_STRONG = {0, 1, 2, 5}  # persons that take the stressed stem in the present
+_VOWELS = "aeiouáéíóú"
+_ACCENT = {"i": "í", "u": "ú"}
+
+
+def _change_last(stem: str, old: str, new: str) -> str:
+    i = stem.rfind(old)
+    return stem if i < 0 else stem[:i] + new + stem[i + 1 :]
+
+
+def _strong_stem(stem: str, change: str | None) -> str:
+    if change == "ie":
+        return _change_last(stem, "e", "ie")
+    if change == "ue":
+        # jugar is the one u->ue verb
+        return _change_last(stem, "o", "ue") if "o" in stem else _change_last(stem, "u", "ue")
+    if change == "i":
+        return _change_last(stem, "e", "i")
+    if change == "accent":  # enviar -> envío, continuar -> continúo, reunir -> reúno
+        for i in range(len(stem) - 1, -1, -1):
+            if stem[i] in _ACCENT:
+                return stem[:i] + _ACCENT[stem[i]] + stem[i + 1 :]
+    return stem
+
+
+def _weak_stem(stem: str, change: str | None) -> str:
+    """Raised stem used by -ir stem changers (sintió, durmiendo, pidamos)."""
+    if change in ("ie", "i"):
+        return _change_last(stem, "e", "i")
+    if change == "ue":
+        return _change_last(stem, "o", "u")
+    return stem
+
+
+def _join(stem: str, ending: str, inf: str) -> str:
+    """Attach an ending and apply the spelling rules that keep the stem sound."""
+    first = ending[:1]
+    front = first in ("e", "é")
+    back = first in ("a", "o", "á", "ó")
+    cls = inf[-2:]
+    if cls == "ar" and front:
+        if inf.endswith("guar"):
+            return stem[:-2] + "gü" + ending
+        if stem.endswith("c"):
+            return stem[:-1] + "qu" + ending
+        if stem.endswith("g"):
+            return stem + "u" + ending
+        if stem.endswith("z"):
+            return stem[:-1] + "c" + ending
+    if cls in ("er", "ir") and back:
+        if stem.endswith("gu") and inf.endswith("guir"):
+            return stem[:-1] + ending
+        if stem.endswith("qu") and inf.endswith("quir"):
+            return stem[:-2] + "c" + ending
+        if stem.endswith("g"):
+            return stem[:-1] + "j" + ending
+        if stem.endswith("c"):
+            before = stem[-2:-1]
+            return stem[:-1] + ("zc" if before and before in _VOWELS else "z") + ending
+    return stem + ending
+
+
+def _uir(inf: str) -> bool:
+    return inf.endswith("uir") and not inf.endswith(("guir", "quir"))
+
+
+def _vowel_stem(inf: str) -> bool:
+    """leer, creer, poseer: stem ends in a vowel other than u."""
+    return inf[-2:] in ("er", "ir") and len(inf) > 2 and inf[-3] in "aeo"
+
+
+def _generate(inf: str, change: str | None = None) -> dict:
+    """Build forms for a verb from its infinitive and (optional) stem change."""
+    cls = inf[-2:]
+    stem = inf[:-2]
+    end = _ENDINGS[cls]
+    strong = _strong_stem(stem, change)
+    weak = _weak_stem(stem, change) if cls == "ir" else stem
+    uir = _uir(inf)
+    vowel = _vowel_stem(inf)
+
+    def form(s: str, e: str) -> str:
+        if uir and e[:1] in ("a", "o", "e", "á", "é", "ó"):
+            return s + "y" + e  # huyo, construye, huya
+        if (uir or vowel) and e in ("ió", "ieron", "iendo"):
+            return s + "y" + e[1:]  # leyó, construyeron, leyendo
+        if vowel and e in ("iste", "imos", "isteis", "ido"):
+            return s + "í" + e[1:]  # leíste, leímos, leído
+        return _join(s, e, inf)
+
+    tenses: dict[str, list[str]] = {}
+    tenses["present"] = [
+        form(strong if i in _STRONG else stem, e) for i, e in enumerate(end["present"])
+    ]
+    pret = []
+    for i, e in enumerate(end["preterite"]):
+        s = weak if i in (2, 5) else stem
+        pret.append(form(s, e))
+    if inf.endswith("ducir"):  # conducir -> conduje, condujo, condujeron
+        js = stem[:-1] + "j"
+        pret = [js + e for e in ("e", "iste", "o", "imos", "isteis", "eron")]
+    tenses["preterite"] = pret
+    tenses["imperfect"] = [form(stem, e) for e in end["imperfect"]]
+    tenses["future"] = [inf + e for e in _FUTURE]
+    tenses["conditional"] = [inf + e for e in _CONDITIONAL]
+    tenses["subjunctive"] = [
+        form(strong if i in _STRONG else weak, e) for i, e in enumerate(end["subjunctive"])
+    ]
+    return {
+        "tenses": tenses,
+        "gerund": form(weak, end["gerund"]),
+        "participle": form(stem, end["participle"]),
+    }
+
+
+_CHANGE_NAMES = {"ie": "e→ie", "ue": "o→ue", "i": "e→i", "accent": "written accent"}
+
+
+def _add(
+    inf: str,
+    en: str,
+    ger_en: str,
+    part_en: str,
+    change: str | None = None,
+    note: str = "",
+    participle: str | None = None,
+    patch: dict[str, list[str]] | None = None,
+) -> None:
+    g = _generate(inf, change)
+    tenses = g["tenses"]
+    for tense, forms in (patch or {}).items():
+        tenses[tense] = list(forms)
+    regular = change is None and not patch and participle is None
+    notes = [note] if note else []
+    if change in ("ie", "ue", "i"):
+        if inf == "jugar":
+            label = "u→ue"
+        else:
+            label = _CHANGE_NAMES[change]
+        _VERB_CLASS[inf] = f"stem-changing ({label})"
+        if not note:
+            where = "present and present subjunctive, except nosotros/vosotros"
+            if inf.endswith("ir"):
+                weak = "e→i" if change in ("ie", "i") else "o→u"
+                where += f"; {weak} in the 3rd-person preterite, the gerund and nosotros/vosotros subjunctive"
+            notes.append(f"Stem change {label} in the {where}")
+    elif change == "accent":
+        _VERB_CLASS[inf] = f"-{inf[-2:]} with written accent"
+    elif participle is not None and not patch:
+        _VERB_CLASS[inf] = f"-{inf[-2:]}, irregular participle"
+    elif not regular:
+        _VERB_CLASS[inf] = "irregular"
+    else:
+        _VERB_CLASS[inf] = "-" + inf[-2:]
+    _VERB_DB[inf] = (
         en,
-        ge,
-        gerund_en + "ing",
-        pa,
-        past_en,
-        {
-            "present": [p + "o", p + "as", p + "a", p + "amos", p + "áis", p + "an"],
-            "preterite": [p + "é", p + "aste", p + "ó", p + "amos", p + "asteis", p + "aron"],
-            "imperfect": [p + "aba", p + "abas", p + "aba", p + "ábamos", p + "abais", p + "aban"],
-            "future": [p + "ar", p + "ar", p + "ar", p + "ar", p + "ar", p + "ar"],
-            "conditional": [p + "ar", p + "ar", p + "ar", p + "ar", p + "ar", p + "ar"],
-            "subjunctive": [p + "e", p + "es", p + "e", p + "emos", p + "éis", p + "en"],
-        },
+        g["gerund"],
+        ger_en,
+        participle or g["participle"],
+        part_en,
+        tenses,
+        regular,
+        notes,
     )
 
 
-# Regular -er (comer template)
-def _er(stem: str, en: str, gerund_en: str, past_en: str) -> tuple:
-    p = stem
-    return _reg(
-        en,
-        p + "iendo",
-        gerund_en + "ing",
-        p + "ido",
-        past_en,
-        {
-            "present": [p + "o", p + "es", p + "e", p + "emos", p + "éis", p + "en"],
-            "preterite": [p + "í", p + "iste", p + "ió", p + "imos", p + "isteis", p + "ieron"],
-            "imperfect": [p + "ía", p + "ías", p + "ía", p + "íamos", p + "íais", p + "ían"],
-            "future": [p + "er", p + "er", p + "er", p + "er", p + "er", p + "er"],
-            "conditional": [p + "er", p + "er", p + "er", p + "er", p + "er", p + "er"],
-            "subjunctive": [p + "a", p + "as", p + "a", p + "amos", p + "áis", p + "an"],
-        },
-    )
+#  Regular verbs (some with spelling changes that follow from the infinitive)
 
-
-# Regular -ir (vivir template)
-def _ir(stem: str, en: str, gerund_en: str, past_en: str) -> tuple:
-    p = stem
-    return _reg(
-        en,
-        p + "iendo",
-        gerund_en + "ing",
-        p + "ido",
-        past_en,
-        {
-            "present": [p + "o", p + "es", p + "e", p + "imos", p + "ís", p + "en"],
-            "preterite": [p + "í", p + "iste", p + "ió", p + "imos", p + "isteis", p + "ieron"],
-            "imperfect": [p + "ía", p + "ías", p + "ía", p + "íamos", p + "íais", p + "ían"],
-            "future": [p + "ir", p + "ir", p + "ir", p + "ir", p + "ir", p + "ir"],
-            "conditional": [p + "ir", p + "ir", p + "ir", p + "ir", p + "ir", p + "ir"],
-            "subjunctive": [p + "a", p + "as", p + "a", p + "amos", p + "áis", p + "an"],
-        },
-    )
-
-
-# Post-process future/conditional: append endings
-def _fix_fc(tenses: dict) -> dict:
-    fc_ends = ["é", "ás", "á", "emos", "éis", "án"]
-    cond_ends = ["ía", "ías", "ía", "íamos", "íais", "ían"]
-    base_f = tenses["future"][0]
-    base_c = tenses["conditional"][0]
-    tenses["future"] = [base_f + e for e in fc_ends]
-    tenses["conditional"] = [base_c + e for e in cond_ends]
-    return tenses
-
-
-def _make_ar(stem, en, gen_en, past_en, part_es=None):
-    entry = _ar(stem, en, gen_en, past_en, part_es)
-    t = {k: list(v) for k, v in entry[5].items()}
-    entry = entry[:5] + (_fix_fc(t),) + entry[6:]
-    return entry
-
-
-def _make_er(stem, en, gen_en, past_en):
-    entry = _er(stem, en, gen_en, past_en)
-    t = {k: list(v) for k, v in entry[5].items()}
-    entry = entry[:5] + (_fix_fc(t),) + entry[6:]
-    return entry
-
-
-def _make_ir(stem, en, gen_en, past_en):
-    entry = _ir(stem, en, gen_en, past_en)
-    t = {k: list(v) for k, v in entry[5].items()}
-    entry = entry[:5] + (_fix_fc(t),) + entry[6:]
-    return entry
-
-
-# Regular verbs
-for _inf, _stem, _en, _gen_en, _past_en in [
-    ("hablar", "habl", "speak", "speak", "spoken"),
-    ("escuchar", "escuch", "listen", "listen", "listened"),
-    ("trabajar", "trabaj", "work", "work", "worked"),
-    ("estudiar", "estudi", "study", "study", "studied"),
-    ("comprar", "compr", "buy", "buy", "bought"),
-    ("vender", "vend", "sell", "sell", "sold"),  # -er but common
-    ("cocinar", "cocin", "cook", "cook", "cooked"),
-    ("caminar", "camin", "walk", "walk", "walked"),
-    ("llamar", "llam", "call", "call", "called"),
-    ("preguntar", "pregun", "ask", "ask", "asked"),
-    ("explicar", "explic", "explain", "explain", "explained"),
-    ("necesitar", "necesi", "need", "need", "needed"),
-    ("usar", "us", "use", "use", "used"),
-    ("terminar", "termin", "finish", "finish", "finished"),
-    ("empezar", "empez", "start", "start", "started"),
-    ("ayudar", "ayud", "help", "help", "helped"),
-    ("llegar", "lleg", "arrive", "arriv", "arrived"),
-    ("entrar", "entr", "enter", "enter", "entered"),
-    ("esperar", "esper", "wait", "wait", "waited"),
-    ("visitar", "visit", "visit", "visit", "visited"),
-    ("contestar", "contest", "answer", "answer", "answered"),
-    ("preparar", "prepar", "prepare", "prepar", "prepared"),
-    ("guardar", "guard", "save", "sav", "saved"),
-    ("usar", "us", "use", "us", "used"),
-    ("diseñar", "diseñ", "design", "design", "designed"),
-    ("enviar", "enví", "send", "send", "sent"),
-    ("pagar", "pag", "pay", "pay", "paid"),
-    ("ganar", "gan", "earn", "earn", "earned"),
-    ("descansar", "descans", "rest", "rest", "rested"),
-    ("olvidar", "olvid", "forget", "forget", "forgotten"),
-    ("recordar", "record", "remember", "remember", "remembered"),
-    ("pasar", "pas", "pass", "pass", "passed"),
-    ("quedar", "qued", "stay", "stay", "stayed"),
-    ("mejorar", "mejor", "improve", "improv", "improved"),
-    ("practicar", "practic", "practice", "practic", "practiced"),
-    ("aceptar", "acept", "accept", "accept", "accepted"),
-    ("cambiar", "cambi", "change", "chang", "changed"),
+for _inf, _en, _ger, _part in [
+    ("hablar", "speak", "speaking", "spoken"),
+    ("escuchar", "listen", "listening", "listened"),
+    ("trabajar", "work", "working", "worked"),
+    ("estudiar", "study", "studying", "studied"),
+    ("comprar", "buy", "buying", "bought"),
+    ("cocinar", "cook", "cooking", "cooked"),
+    ("caminar", "walk", "walking", "walked"),
+    ("llamar", "call", "calling", "called"),
+    ("preguntar", "ask", "asking", "asked"),
+    ("explicar", "explain", "explaining", "explained"),
+    ("necesitar", "need", "needing", "needed"),
+    ("usar", "use", "using", "used"),
+    ("terminar", "finish", "finishing", "finished"),
+    ("ayudar", "help", "helping", "helped"),
+    ("llegar", "arrive", "arriving", "arrived"),
+    ("entrar", "enter", "entering", "entered"),
+    ("esperar", "wait/hope", "waiting", "waited"),
+    ("visitar", "visit", "visiting", "visited"),
+    ("contestar", "answer", "answering", "answered"),
+    ("preparar", "prepare", "preparing", "prepared"),
+    ("guardar", "keep/save", "keeping", "kept"),
+    ("diseñar", "design", "designing", "designed"),
+    ("pagar", "pay", "paying", "paid"),
+    ("ganar", "earn/win", "earning", "earned"),
+    ("descansar", "rest", "resting", "rested"),
+    ("olvidar", "forget", "forgetting", "forgotten"),
+    ("pasar", "pass/spend", "passing", "passed"),
+    ("quedar", "stay/remain", "staying", "stayed"),
+    ("mejorar", "improve", "improving", "improved"),
+    ("practicar", "practice", "practicing", "practiced"),
+    ("aceptar", "accept", "accepting", "accepted"),
+    ("cambiar", "change", "changing", "changed"),
+    ("buscar", "look for", "looking for", "looked for"),
+    ("tocar", "touch/play", "touching", "touched"),
+    ("sacar", "take out", "taking out", "taken out"),
+    ("organizar", "organize", "organizing", "organized"),
+    ("realizar", "carry out", "carrying out", "carried out"),
+    ("averiguar", "find out", "finding out", "found out"),
+    ("vender", "sell", "selling", "sold"),
+    ("comer", "eat", "eating", "eaten"),
+    ("beber", "drink", "drinking", "drunk"),
+    ("correr", "run", "running", "run"),
+    ("aprender", "learn", "learning", "learned"),
+    ("comprender", "understand", "understanding", "understood"),
+    ("leer", "read", "reading", "read"),
+    ("creer", "believe", "believing", "believed"),
+    ("coger", "take/catch", "taking", "taken"),
+    ("escoger", "choose", "choosing", "chosen"),
+    ("proteger", "protect", "protecting", "protected"),
+    ("vencer", "defeat", "defeating", "defeated"),
+    ("conocer", "know (be familiar with)", "knowing", "known"),
+    ("parecer", "seem", "seeming", "seemed"),
+    ("ofrecer", "offer", "offering", "offered"),
+    ("crecer", "grow", "growing", "grown"),
+    ("vivir", "live", "living", "lived"),
+    ("subir", "go up", "going up", "gone up"),
+    ("recibir", "receive", "receiving", "received"),
+    ("decidir", "decide", "deciding", "decided"),
+    ("compartir", "share", "sharing", "shared"),
+    ("dirigir", "direct", "directing", "directed"),
+    ("construir", "build", "building", "built"),
+    ("incluir", "include", "including", "included"),
+    ("destruir", "destroy", "destroying", "destroyed"),
+    ("conducir", "drive", "driving", "driven"),
+    ("traducir", "translate", "translating", "translated"),
+    ("producir", "produce", "producing", "produced"),
 ]:
-    _VERB_DB[_inf] = _make_ar(_stem, _en, _gen_en, _past_en)
+    _add(_inf, _en, _ger, _part)
 
-for _inf, _stem, _en, _gen_en, _past_en in [
-    ("comer", "com", "eat", "eat", "eaten"),
-    ("beber", "beb", "drink", "drink", "drunk"),
-    ("correr", "corr", "run", "run", "run"),
-    ("aprender", "aprend", "learn", "learn", "learned"),
-    ("entender", "entend", "understand", "understand", "understood"),
-    ("vender", "vend", "sell", "sell", "sold"),
-    ("leer", "le", "read", "read", "read"),
-    ("traer", "tra", "bring", "bring", "brought"),
-]:
-    _VERB_DB[_inf] = _make_er(_stem, _en, _gen_en, _past_en)
+# Regular stems with an irregular participle only
+_add("escribir", "write", "writing", "written", participle="escrito")
+_add("abrir", "open", "opening", "opened", participle="abierto")
+_add("cubrir", "cover", "covering", "covered", participle="cubierto")
+_add("romper", "break", "breaking", "broken", participle="roto")
+# -ducir verbs are irregular in the preterite
+for _inf in ("conducir", "traducir", "producir"):
+    _VERB_CLASS[_inf] = "irregular preterite (-ducir)"
+    _VERB_DB[_inf] = _VERB_DB[_inf][:6] + (False, ["Preterite uses -duj-: conduje, condujo"])
 
-for _inf, _stem, _en, _gen_en, _past_en in [
-    ("vivir", "viv", "live", "liv", "lived"),
-    ("escribir", "escrib", "write", "writ", "written"),
-    ("abrir", "abr", "open", "open", "opened"),
-    ("subir", "sub", "go up", "go", "went up"),
-    ("recibir", "recib", "receive", "receiv", "received"),
+# Written accent on the stem vowel in the stressed forms
+_add("enviar", "send", "sending", "sent", change="accent")
+_add("continuar", "continue", "continuing", "continued", change="accent")
+_add("reunir", "gather", "gathering", "gathered", change="accent")
+
+#  Common stem-changing verbs (the change is a property of each verb)
+
+for _inf, _change, _en, _ger, _part in [
+    ("empezar", "ie", "start", "starting", "started"),
+    ("comenzar", "ie", "begin", "beginning", "begun"),
+    ("despertar", "ie", "wake up", "waking up", "woken up"),
+    ("sentar", "ie", "seat", "seating", "seated"),
+    ("entender", "ie", "understand", "understanding", "understood"),
+    ("querer", "ie", "want", "wanting", "wanted"),
+    ("sentir", "ie", "feel", "feeling", "felt"),
+    ("preferir", "ie", "prefer", "preferring", "preferred"),
+    ("mentir", "ie", "lie", "lying", "lied"),
+    ("divertir", "ie", "amuse", "amusing", "amused"),
+    ("contar", "ue", "count/tell", "counting", "counted"),
+    ("recordar", "ue", "remember", "remembering", "remembered"),
+    ("mostrar", "ue", "show", "showing", "shown"),
+    ("costar", "ue", "cost", "costing", "cost"),
+    ("almorzar", "ue", "have lunch", "having lunch", "had lunch"),
+    ("probar", "ue", "try/taste", "trying", "tried"),
+    ("soñar", "ue", "dream", "dreaming", "dreamed"),
+    ("volar", "ue", "fly", "flying", "flown"),
+    ("jugar", "ue", "play", "playing", "played"),
+    ("mover", "ue", "move", "moving", "moved"),
+    ("llover", "ue", "rain", "raining", "rained"),
+    ("servir", "i", "serve", "serving", "served"),
+    ("repetir", "i", "repeat", "repeating", "repeated"),
+    ("vestir", "i", "dress", "dressing", "dressed"),
+    ("medir", "i", "measure", "measuring", "measured"),
+    ("elegir", "i", "choose", "choosing", "chosen"),
+    ("corregir", "i", "correct", "correcting", "corrected"),
 ]:
-    _VERB_DB[_inf] = _make_ir(_stem, _en, _gen_en, _past_en)
+    if _inf != "querer":  # querer is hand-written below (irregular preterite and future)
+        _add(_inf, _en, _ger, _part, change=_change)
+
+_add("morir", "die", "dying", "died", change="ue", participle="muerto")
+_add("devolver", "give back", "giving back", "given back", change="ue", participle="devuelto")
+_add("resolver", "solve", "solving", "solved", change="ue", participle="resuelto")
+_add(
+    "huir",
+    "flee",
+    "fleeing",
+    "fled",
+    patch={
+        "present": ["huyo", "huyes", "huye", "huimos", "huis", "huyen"],
+        "preterite": ["hui", "huiste", "huyó", "huimos", "huisteis", "huyeron"],
+    },
+    note="Adds y before a, e, o (huyo, huyó); hui and huis have no written accent",
+)
+_VERB_CLASS["huir"] = "-ir with y (like construir)"
 
 # Highly irregular verbs (hand-coded)
 _VERB_DB["ser"] = _irr(
@@ -652,7 +837,7 @@ _VERB_DB["llevar"] = _irr(
             "llevaríais",
             "llevarían",
         ],
-        "subjunctive": ["lleve", "lleves", "lleve", "llevemos", "lleváis", "lleven"],
+        "subjunctive": ["lleve", "lleves", "lleve", "llevemos", "llevéis", "lleven"],
     },
 )
 
@@ -680,51 +865,99 @@ _VERB_DB["perder"] = _irr(
     "Stem change e→ie in present (except nosotros/vosotros)",
 )
 
-#  Regular pattern inference for unknown verbs
+
+_VERB_DB["traer"] = _irr(
+    "bring",
+    "trayendo",
+    "bringing",
+    "traído",
+    "brought",
+    {
+        "present": ["traigo", "traes", "trae", "traemos", "traéis", "traen"],
+        "preterite": ["traje", "trajiste", "trajo", "trajimos", "trajisteis", "trajeron"],
+        "imperfect": ["traía", "traías", "traía", "traíamos", "traíais", "traían"],
+        "future": ["traeré", "traerás", "traerá", "traeremos", "traeréis", "traerán"],
+        "conditional": ["traería", "traerías", "traería", "traeríamos", "traeríais", "traerían"],
+        "subjunctive": ["traiga", "traigas", "traiga", "traigamos", "traigáis", "traigan"],
+    },
+)
+
+_VERB_DB["caer"] = _irr(
+    "fall",
+    "cayendo",
+    "falling",
+    "caído",
+    "fallen",
+    {
+        "present": ["caigo", "caes", "cae", "caemos", "caéis", "caen"],
+        "preterite": ["caí", "caíste", "cayó", "caímos", "caísteis", "cayeron"],
+        "imperfect": ["caía", "caías", "caía", "caíamos", "caíais", "caían"],
+        "future": ["caeré", "caerás", "caerá", "caeremos", "caeréis", "caerán"],
+        "conditional": ["caería", "caerías", "caería", "caeríamos", "caeríais", "caerían"],
+        "subjunctive": ["caiga", "caigas", "caiga", "caigamos", "caigáis", "caigan"],
+    },
+)
+
+_VERB_DB["oír"] = _irr(
+    "hear",
+    "oyendo",
+    "hearing",
+    "oído",
+    "heard",
+    {
+        "present": ["oigo", "oyes", "oye", "oímos", "oís", "oyen"],
+        "preterite": ["oí", "oíste", "oyó", "oímos", "oísteis", "oyeron"],
+        "imperfect": ["oía", "oías", "oía", "oíamos", "oíais", "oían"],
+        "future": ["oiré", "oirás", "oirá", "oiremos", "oiréis", "oirán"],
+        "conditional": ["oiría", "oirías", "oiría", "oiríamos", "oiríais", "oirían"],
+        "subjunctive": ["oiga", "oigas", "oiga", "oigamos", "oigáis", "oigan"],
+    },
+)
+
+#  Predicted tables for verbs outside the built-in list
+
+# Common words that end in -ar/-er/-ir but are not verbs.
+_NOT_VERBS = {
+    "mujer", "lugar", "hogar", "mar", "bar", "par", "altar", "collar", "pilar",
+    "ayer", "taller", "alquiler", "bienestar", "militar", "popular", "similar",
+    "familiar", "particular", "singular", "nuclear", "escolar", "solar", "lunar",
+    "polar", "celular", "elixir", "nadir", "tapir", "zafir",
+}  # fmt: skip
+
+_PREDICTED_NOTE = (
+    "This verb is not in the verified list. The table is predicted from the "
+    "regular endings and spelling rules. It can miss stem changes "
+    "(pensar → pienso, contar → cuento, pedir → pido), written accents "
+    "(enviar → envío) and irregular forms."
+)
+
+
+def _looks_like_infinitive(word: str) -> bool:
+    if word in _NOT_VERBS or len(word) < 4 or not word.isalpha():
+        return False
+    if not word.endswith(("ar", "er", "ir")):
+        return False
+    # Infinitives are stressed on the ending, so a written accent earlier in
+    # the word (azúcar, cáncer, líder, mártir) rules out a verb.
+    return not any(ch in "áéíóú" for ch in word[:-2])
 
 
 def _infer_regular(infinitive: str) -> ConjugationTable | None:
-    if infinitive.endswith("ar"):
-        stem = infinitive[:-2]
-        entry = _make_ar(
-            stem,
-            infinitive.replace("ar", ""),
-            infinitive.replace("ar", ""),
-            infinitive.replace("ar", "") + "ed",
-        )
-    elif infinitive.endswith("er"):
-        stem = infinitive[:-2]
-        entry = _make_er(
-            stem,
-            infinitive.replace("er", ""),
-            infinitive.replace("er", ""),
-            infinitive.replace("er", "") + "ed",
-        )
-    elif infinitive.endswith("ir"):
-        stem = infinitive[:-2]
-        entry = _make_ir(
-            stem,
-            infinitive.replace("ir", ""),
-            infinitive.replace("ir", ""),
-            infinitive.replace("ir", "") + "ed",
-        )
-    else:
+    if not _looks_like_infinitive(infinitive):
         return None
-
-    en, ger_es, ger_en, part_es, part_en, tenses, is_reg, notes = entry
+    g = _generate(infinitive)
     return ConjugationTable(
         infinitive=infinitive,
-        english=f"({infinitive})",
-        gerund_es=ger_es,
-        gerund_en=ger_en,
-        participle_es=part_es,
-        participle_en=part_en,
-        tenses=tenses,
+        english="no translation in the verb list",
+        gerund_es=g["gerund"],
+        gerund_en="no gloss",
+        participle_es=g["participle"],
+        participle_en="no gloss",
+        tenses=g["tenses"],
         is_regular=True,
-        verb_class=(
-            "-ar" if infinitive.endswith("ar") else "-er" if infinitive.endswith("er") else "-ir"
-        ),
-        notes=["Regular verb — follows standard pattern"],
+        verb_class=f"-{infinitive[-2:]}, {PREDICTED_LABEL}",
+        notes=[_PREDICTED_NOTE],
+        predicted=True,
     )
 
 
@@ -732,15 +965,15 @@ def _infer_regular(infinitive: str) -> ConjugationTable | None:
 
 
 def conjugate(infinitive: str) -> ConjugationTable | None:
-    """Return a full conjugation table for the given Spanish infinitive."""
+    """Return a conjugation table for a Spanish infinitive.
+
+    Built-in verbs get their checked table. Other -ar/-er/-ir words get a
+    table marked predicted=True. Returns None for words that cannot be
+    infinitives.
+    """
     key = infinitive.lower().strip()
     if key in _VERB_DB:
         en, ger_es, ger_en, part_es, part_en, tenses, is_reg, notes = _VERB_DB[key]
-        vc = (
-            "irregular"
-            if not is_reg
-            else ("-ar" if key.endswith("ar") else "-er" if key.endswith("er") else "-ir")
-        )
         return ConjugationTable(
             infinitive=key,
             english=en,
@@ -748,16 +981,19 @@ def conjugate(infinitive: str) -> ConjugationTable | None:
             gerund_en=ger_en,
             participle_es=part_es,
             participle_en=part_en,
-            tenses=tenses,
+            tenses={t: list(f) for t, f in tenses.items()},
             is_regular=is_reg,
-            verb_class=vc,
-            notes=notes,
+            verb_class=_VERB_CLASS.get(key, "irregular"),
+            notes=list(notes),
         )
     return _infer_regular(key)
 
 
 def lookup_form(form: str) -> list[dict]:
-    """Given any conjugated form, return matching (infinitive, tense, person) entries."""
+    """Given a conjugated form, return matching (infinitive, tense, person) entries.
+
+    Only searches the built-in list.
+    """
     form = form.lower().strip()
     matches = []
     for inf, entry in _VERB_DB.items():
