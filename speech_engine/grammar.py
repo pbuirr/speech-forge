@@ -118,75 +118,63 @@ class GrammarRule(ABC):
 
 
 class ArticleChoiceRule(GrammarRule):
-    """'a' vs 'an': 'a' before consonant sounds, 'an' before vowel sounds."""
+    """'a' vs 'an': 'a' before consonant sounds, 'an' before vowel sounds.
+
+    The choice goes by sound, not spelling: "a European", "a university",
+    "an hour", "an MRI". When the sound can't be told from the spelling,
+    the rule says nothing.
+    """
 
     rule_id = "EN_ARTICLE_AN"
-    category = "agreement"
+    category = "article"
     languages = ["en"]
 
-    # Words that start with a vowel letter but consonant sound
-    _consonant_sound_words = frozenset(
-        [
-            "one",
-            "once",
-            "unit",
-            "uniform",
-            "unicorn",
-            "university",
-            "union",
-            "unique",
-            "used",
-            "usual",
-            "user",
-            "university",
-            "useful",
-            "usage",
-            "utopia",
-            "utter",
-        ]
-    )
-    # Words that start with a consonant letter but vowel sound
-    _vowel_sound_words = frozenset(
-        [
-            "hour",
-            "honest",
-            "honour",
-            "honor",
-            "herb",
-            "heir",
-            "mba",
-            "nba",
-            "fbi",
-            "nfl",
-        ]
-    )
-    _a_before_vowel = re.compile(r"\ba\s+([aeiouAEIOU]\w*)", re.IGNORECASE)
-    _an_before_cons = re.compile(
-        r"\ban\s+([bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]\w*)", re.IGNORECASE
-    )
+    _pattern = re.compile(r"\b(a|an)\s+([A-Za-z][\w'-]*)", re.IGNORECASE)
+
+    # Vowel letter, but a 'y' or 'w' sound: "a European", "a unit", "a one-off".
+    _you_sound = re.compile(r"^(eu|ewe|use|usu|usa|uti|ubiq|unanim|uni(?![nmd])|one\b|once\b)")
+    # Silent h: "an hour", "an honest man". "herb" is said both ways.
+    _silent_h = re.compile(r"^(hour|honest|honor|honour|heir)")
+    # Letters whose name starts with a vowel sound: "an F", "an MRI".
+    _vowel_letter_names = set("AEFHILMNORSX")
+    _vowel_letters = set("AEIOU")
+
+    def _wants_an(self, word: str, text_has_lowercase: bool) -> Optional[bool]:
+        """True if the word takes 'an', False if 'a', None if unsure."""
+        if text_has_lowercase and word.isupper() and word.isalpha() and len(word) <= 5:
+            # Initialism. Read letter by letter it goes by the letter name,
+            # read as a word (NATO, NASA) it goes by the first letter.
+            by_letter = word[0] in self._vowel_letter_names
+            if not any(c in self._vowel_letters for c in word):
+                return by_letter  # can't be read as a word: "an NFL", "a BBC"
+            by_word = word[0] in self._vowel_letters
+            return by_letter if by_letter == by_word else None
+        lower = word.lower()
+        if self._you_sound.match(lower):
+            return False
+        if self._silent_h.match(lower):
+            return True
+        if lower.startswith("herb"):
+            return None
+        return lower[0] in "aeiou"
 
     def check(self, text: str) -> list[GrammarError]:
         errors: list[GrammarError] = []
-        for m in self._a_before_vowel.finditer(text):
-            word = m.group(1).lower()
-            if word in self._consonant_sound_words:
-                continue  # "a university" is correct
+        has_lower = any(c.islower() for c in text)
+        for m in self._pattern.finditer(text):
+            article, word = m.group(1), m.group(2)
+            wants_an = self._wants_an(word, has_lower)
+            if wants_an is None or wants_an == (article.lower() == "an"):
+                continue
+            fixed = "an" if wants_an else "a"
+            if article[0].isupper():
+                fixed = fixed.capitalize()
+            sound = "vowel" if wants_an else "consonant"
             errors.append(
                 self._make_error(
-                    f"Use 'an' before words starting with a vowel sound: 'an {m.group(1)}'",
+                    f"Use '{fixed.lower()}' before a {sound} sound: '{fixed} {word}'",
                     (m.start(), m.end()),
-                    suggestion=f"an {m.group(1)}",
-                )
-            )
-        for m in self._an_before_cons.finditer(text):
-            word = m.group(1).lower()
-            if word in self._vowel_sound_words:
-                continue  # "an hour" is correct
-            errors.append(
-                self._make_error(
-                    f"Use 'a' before words starting with a consonant sound: 'a {m.group(1)}'",
-                    (m.start(), m.end()),
-                    suggestion=f"a {m.group(1)}",
+                    suggestion=f"{fixed} {word}",
                 )
             )
         return errors
@@ -273,12 +261,41 @@ class SubjectVerbAgreementRule(GrammarRule):
         "bid",
     }
 
+    # Mandative subjunctive: a bare verb is correct in a 'that' clause after
+    # these words ("I insist that he go", "it is vital that she have it").
+    _mandative_that = re.compile(
+        r"\b(insist|demand|suggest|recommend|requir|request|propos|urg|ask"
+        r"|important|essential|necessary|vital|crucial|imperative)\w*"
+        r"(?:\s+\w+){0,2}\s+that\s*$",
+        re.I,
+    )
+    _bare_verbs = {"have", "go", "do", "run", "make", "want"}
+
     def check(self, text: str) -> list[GrammarError]:
         errors: list[GrammarError] = []
         for pattern, desc, suggestion in self._patterns:
             for m in pattern.finditer(text):
-                before = re.findall(r"[\w']+", text[: m.start()].lower())
+                before_text = text[: m.start()]
+                before = re.findall(r"[\w']+", before_text.lower())
                 if before and before[-1] in self._licensing:
+                    continue
+                verb = m.group(2).lower() if pattern.groups >= 2 else ""
+                if verb in self._bare_verbs:
+                    clause = re.split(r"[.!?;]", before_text)[-1]
+                    if self._mandative_that.search(clause):
+                        continue
+                if desc.startswith("there is"):
+                    # "There is bread and butter" is common and accepted
+                    # when the first item is singular.
+                    errors.append(
+                        self._make_error(
+                            f"Agreement: '{m.group()}' has a joined subject; "
+                            "formal writing often uses 'there are'",
+                            (m.start(), m.end()),
+                            suggestion=suggestion,
+                            severity=Severity.WARNING,
+                        )
+                    )
                     continue
                 errors.append(
                     self._make_error(
@@ -294,14 +311,16 @@ class DoubleNegativeRule(GrammarRule):
     """Double negatives in English (nonstandard)."""
 
     rule_id = "EN_DOUBLE_NEG"
-    category = "agreement"
+    category = "negation"
     languages = ["en"]
 
+    # The second negative must be in the same clause. "nor" isn't listed:
+    # "I don't eat meat, nor does she" is standard.
     _pattern = re.compile(
         r"\b(don't|doesn't|didn't|can't|won't|wouldn't|shouldn't|couldn't|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't)\b"
-        r".{0,30}"
-        r"\b(nothing|nobody|nowhere|no one|no\s+\w+|never|neither|nor)\b",
-        re.IGNORECASE | re.DOTALL,
+        r"[^,;:.!?]{0,30}?"
+        r"\b(nothing|nobody|nowhere|no one|no\s+\w+|never|neither)\b",
+        re.IGNORECASE,
     )
 
     def check(self, text: str) -> list[GrammarError]:
@@ -339,9 +358,15 @@ class CommonConfusionsRule(GrammarRule):
         # your / you're
         (
             re.compile(
-                r"\byour\s+(going|coming|welcome|right|wrong|sure|kidding|joking|lying|saying)\b",
+                r"\byour\s+(going|coming|welcome|sure|kidding|joking|lying|saying)\b",
                 re.I,
             ),
+            "Did you mean 'you're' (you are)?",
+        ),
+        # "your right hand" and "your wrong answer" are fine; only flag the
+        # adjective use at the end of a clause or before 'about'.
+        (
+            re.compile(r"\byour\s+(right|wrong)\b(?=\s*(?:[.,!?;:]|$|about\b))", re.I),
             "Did you mean 'you're' (you are)?",
         ),
         (
@@ -355,7 +380,9 @@ class CommonConfusionsRule(GrammarRule):
         ),
         (
             re.compile(
-                r"\bit's\s+(\w+\s+)?(tail|body|head|color|shape|surface|name|size|weight)\b", re.I
+                r"\bit's\s+(?!(?:a|an|the|this|that|my|your|his|her|our|their|its|one|no|another)\b)"
+                r"(\w+\s+)?(tail|body|head|color|shape|surface|name|size|weight)\b",
+                re.I,
             ),
             "Did you mean 'its' (possessive)?",
         ),
@@ -539,10 +566,8 @@ class PunctuationRule(GrammarRule):
 
     _double_space = re.compile(r"  +")
     _multiple_excl = re.compile(r"!{3,}")
-    _multiple_quest = re.compile(r"\?{3,}")
     _space_before_punct = re.compile(r"\s([,;:!?.])")
     _missing_space_after = re.compile(r"([,;!?])([A-Za-z])")
-    _comma_splice = re.compile(r"[a-z],\s+[A-Z][a-z]")
 
     def check(self, text: str) -> list[GrammarError]:
         errors = []
@@ -593,7 +618,6 @@ class SpellingPatternRule(GrammarRule):
     languages = ["en"]
 
     _misspellings: list[tuple[re.Pattern, str, str]] = [
-        (re.compile(r"\baccommodation\b", re.I), "", ""),  # placeholder — correct
         (re.compile(r"\baccommodatoin\b", re.I), "accomodatoin", "accommodation"),
         (re.compile(r"\brecieve\b", re.I), "recieve", "receive"),
         (re.compile(r"\bwierd\b", re.I), "wierd", "weird"),
@@ -603,32 +627,24 @@ class SpellingPatternRule(GrammarRule):
         (re.compile(r"\bneccessary\b", re.I), "neccessary", "necessary"),
         (re.compile(r"\bexistance\b", re.I), "existance", "existence"),
         (re.compile(r"\bcommittment\b", re.I), "committment", "commitment"),
-        (re.compile(r"\boccasionally\b", re.I), "", ""),  # correct
         (re.compile(r"\boccasionly\b", re.I), "occasionly", "occasionally"),
-        (re.compile(r"\bperseverance\b", re.I), "", ""),  # correct
         (re.compile(r"\bperserverance\b", re.I), "perserverance", "perseverance"),
-        (re.compile(r"\buntil\b", re.I), "", ""),  # correct
         (re.compile(r"\buntill\b", re.I), "untill", "until"),
         (re.compile(r"\bwether\b", re.I), "wether", "whether"),
         (re.compile(r"\bbeggining\b", re.I), "beggining", "beginning"),
         (re.compile(r"\bproffesional\b", re.I), "proffesional", "professional"),
         (re.compile(r"\bprivelege\b", re.I), "privelege", "privilege"),
         (re.compile(r"\bgoverment\b", re.I), "goverment", "government"),
-        (re.compile(r"\bjudgement\b", re.I), "", ""),  # both spellings valid
         (re.compile(r"\baccomodate\b", re.I), "accomodate", "accommodate"),
         (re.compile(r"\benviroment\b", re.I), "enviroment", "environment"),
         (re.compile(r"\bgrammer\b", re.I), "grammer", "grammar"),
         (re.compile(r"\bliason\b", re.I), "liason", "liaison"),
-        (re.compile(r"\bnucleus\b", re.I), "", ""),  # correct
-        (re.compile(r"\bnoticeable\b", re.I), "", ""),  # correct
         (re.compile(r"\bnoticiable\b", re.I), "noticiable", "noticeable"),
     ]
 
     def check(self, text: str) -> list[GrammarError]:
         errors = []
-        for pattern, wrong, correct in self._misspellings:
-            if not wrong:
-                continue  # skip placeholder "correct" entries
+        for pattern, _wrong, correct in self._misspellings:
             for m in pattern.finditer(text):
                 errors.append(
                     self._make_error(
@@ -648,18 +664,59 @@ class PassiveVoiceRule(GrammarRule):
     category = "style"
     languages = ["en"]
 
+    # An optional adverb may sit between the verb and the participle:
+    # "was quickly eaten".
     _passive = re.compile(
         r"\b(is|are|was|were|been|being|be)\s+"
-        r"([\w]+ed|written|done|made|given|taken|found|known|seen|said|"
+        r"(?:(?:\w+ly|not|never|also|already|just|indeed|often|always|still|soon|then)\s+)?"
+        r"(\w+ed|written|done|made|given|taken|found|known|seen|said|"
         r"told|shown|built|sent|brought|bought|sold|kept|held|left|lost|"
         r"broken|stolen|chosen|driven|eaten|fallen|forgotten|frozen|"
         r"grown|hidden|ridden|risen|run|spoken|thrown|worn)\b",
         re.IGNORECASE,
     )
 
+    # Words ending in -ed that aren't past participles.
+    _not_participles = {
+        "indeed",
+        "need",
+        "seed",
+        "feed",
+        "speed",
+        "bed",
+        "red",
+        "shed",
+        "sacred",
+        "naked",
+        "wicked",
+        "hundred",
+        "kindred",
+        "rugged",
+        "ragged",
+        "crooked",
+        "wretched",
+        "jagged",
+        "dogged",
+        "steed",
+        "weed",
+        "creed",
+        "greed",
+        "deed",
+        "breed",
+        "bleed",
+        "proceed",
+        "exceed",
+        "succeed",
+        "embed",
+        "sled",
+        "wed",
+    }
+
     def check(self, text: str) -> list[GrammarError]:
         errors = []
         for m in self._passive.finditer(text):
+            if m.group(2).lower() in self._not_participles:
+                continue
             errors.append(
                 self._make_error(
                     f"Passive voice: '{m.group()}' — consider active voice for clarity",
@@ -759,7 +816,7 @@ class FrenchNegationRule(GrammarRule):
     """Ne ... pas negation — missing 'ne' in formal register."""
 
     rule_id = "FR_NEGATION"
-    category = "agreement"
+    category = "negation"
     languages = ["fr"]
 
     # Subject pronoun + verb + pas, with no ne/n' before the verb ("je sais pas").
