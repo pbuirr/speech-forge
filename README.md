@@ -49,7 +49,7 @@ A few results changed how I worked:
 
 ```
 linguaforge/          the library, split by area:
-  core/               shared helpers (language tags, n-gram LM, input provenance)
+  core/               shared helpers (language tags, n-gram LM, input provenance, annotation record)
   speech/             audio, features, CTC and Transformer models, training, decoding
   translation/        BPE, Transformer NMT, lexical fallback, NER placeholders, BLEU
   linguistics/        morphology, POS, dependency parsing, grammar, language detection
