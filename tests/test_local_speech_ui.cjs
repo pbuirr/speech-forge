@@ -6,7 +6,7 @@ async function fixture(available, response, changeInput = false) {
   const elements = new Map();
   const document = {getElementById(id) {
     if (!elements.has(id)) elements.set(id, {textContent: '', value: 'original', files: [{size: 100}],
-      classList: {add() {}}, addEventListener(event, callback) {this.click = callback;}});
+      classList: {add() {}, remove() {}}, addEventListener(event, callback) {this.click = callback;}});
     return elements.get(id);
   }};
   let requests = 0;
