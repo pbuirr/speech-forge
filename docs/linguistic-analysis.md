@@ -20,15 +20,17 @@ What the app shows about a sentence: language, each word's lemma, part of speech
 
 | Task | Data | Result |
 | --- | --- | --- |
-| POS, gold tokens | UD English-EWT test | 90.2% (68.5% with the earlier rule-based tagger) |
+| POS, gold tokens | UD English-EWT test, sentences also in train/dev removed | 91.9% (69.3% on words not in the lexicon) |
+| POS, gold tokens, earlier versions | UD English-EWT test, all tokens | 90.2% before the unknown-word model, 68.5% with the rule-based tagger |
 | POS, raw text | UD English-EWT test | 87.8% accuracy, 92.9% token F1 |
 | Parsing LAS, predicted POS/features | EWT / PUD / Turkish-BOUN | 72.5 / 70.5 / 45.3 |
 | Parsing LAS, gold POS/features | EWT / PUD / Turkish-BOUN | 79.0 / 77.6 / 57.9 |
-| Grammar false alarms | 29,211 published sentences | 184 flagged (was 347) |
+| Parsing from raw text, labelled attachment F1 | EWT / PUD / Turkish-BOUN, first 400 test sentences | 68.2 / 68.4 / 41.4 |
+| Grammar false alarms | 29,211 published sentences | 184 with an error- or warning-level flag (was 347) |
 
-PUD is a different domain from EWT and was never used for training or tuning. Punctuation is excluded from parser scores, and test sentences that also appear in training or dev were removed.
+PUD is a different domain from EWT and was never used for training or tuning. The LAS rows use gold tokenisation and sentence boundaries, leave punctuation out of the score, and drop test sentences that also appear in training or dev, so they aren't comparable with published CoNLL 2018 shared-task scores, which start from raw text. The raw-text row is closer to that setting: my own tokeniser and sentence splitter run first, the sentences are joined in pairs so the splitter has work to do, and an arc only counts if the dependent, head and relation all match.
 
-**Grammar precision.** Running every rule over published book text, where almost any flag is a false alarm, showed 347 sentences with error- or warning-level flags. The main causes were agreement rules firing on contractions like "wasn't", confusion rules flagging correct uses of "to", "effect" and "might of", French spacing before punctuation, and Spanish accent rules firing on statements like "creo que sí". After fixing those and turning passive voice and sentence length into style hints, it's 184. Most of what's left is old spelling in older books ("an hysterical") and dialect in dialogue. Each fix has a regression test in `tests/test_grammar_precision_probes.py`. Recall on real learner errors hasn't been measured yet.
+**Grammar precision.** Running every rule over published book text, where almost any flag is a false alarm, showed 347 sentences with error- or warning-level flags. The main causes were agreement rules firing on contractions like "wasn't", confusion rules flagging correct uses of "to", "effect" and "might of", French spacing before punctuation, and Spanish accent rules firing on statements like "creo que sí". After fixing those and turning passive voice and sentence length into style hints, it's 184. The fixes were made against these same sentences, so this shows the rules now behave on that text, not how they'd do on new text. Most of what's left is old spelling in older books ("an hysterical") and dialect in dialogue. Each fix has a regression test in `tests/test_grammar_precision_probes.py`. Recall on real learner errors hasn't been measured yet.
 
 ## Limitations
 

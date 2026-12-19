@@ -19,7 +19,7 @@ The older, larger model is clearly better, but it isn't installed yet: on short 
 ## Evaluation
 
 - **BLEU** here is lowercase, whitespace-tokenised, single-reference corpus BLEU from `speech_engine/bleu.py`. **char-F2** is character 6-gram F-score with spaces removed. Neither is directly comparable with published sacreBLEU numbers.
-- **Overlap audit.** Before comparing the two models, `check_bitext_overlap.py` checked every test set against the older model's 965k training pairs (exact match after normalisation, plus word 8-gram near-duplicates). The older model had seen 1,984 of the 1,993 sentences in my Tatoeba test, so Tatoeba can't be used to compare it at all. News had 2 overlapping pairs out of 1,040 and News Commentary 63 out of 45,829; those were removed, and 400 sentences were sampled from what was left.
+- **Overlap audit.** Before comparing the two models, `check_bitext_overlap.py` checked every test set against the older model's training files (exact match after normalisation, plus word 8-gram near-duplicates). The older model had seen 1,984 of the 1,993 sentences in my Tatoeba test, so Tatoeba can't be used to compare it at all. News had 2 overlapping pairs out of 1,040 and News Commentary 63 out of 45,829; those were removed, and 400 sentences were sampled from what was left. The installed model's own training data wasn't part of this check.
 - Decoding settings are chosen on news dev. Test sets are only used for the final comparison.
 
 ## Limitations

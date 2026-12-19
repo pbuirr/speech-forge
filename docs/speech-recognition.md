@@ -1,6 +1,6 @@
 # Speech recognition
 
-English speech-to-text with a CNN + BiLSTM acoustic model trained with CTC, decoded with prefix beam search and a character n-gram language model. Everything is trained locally from the data below.
+English speech-to-text with a CNN + BiLSTM acoustic model trained with CTC, decoded with prefix beam search, a character n-gram language model and a word n-gram language model. Everything is trained locally from the data below.
 
 ## Model
 
@@ -14,16 +14,16 @@ audio (16 kHz) → log-Mel (80 × T, 10 ms frames)
 - Code: `speech_engine/features.py`, `model_ctc.py`, `train.py`, `decode.py`, `lm.py`.
 - Sizes: `compact` (0.8M parameters), `wide` (3.0M) and `full` (4.8M). The selected model is `full`.
 - Output units are characters (a–z, space, apostrophe, hyphen), so there's no fixed word vocabulary.
-- Decoding: beam width 10, character 5-gram stupid-backoff LM built from the training transcripts only, LM weight 0.2, per-character reward 0.2. On dev this beats greedy decoding by about 6 WER points (54.0% → 48.2%).
-- Word-level option: a word 3-gram model built from the same training transcripts, added each time the beam completes a word, with a small reward per word so it doesn't just favour fewer words (`evaluate_speech_decoding.py --mode word` tries several weights on dev). With weight 0.3 and a word bonus of 2 it lowers test WER from 14.1% to 12.3%; higher weights override the audio and make things worse.
+- Decoding: beam width 10, character 5-gram stupid-backoff LM built from the training transcripts only, LM weight 0.2, per-character reward 0.2. With the current model this beats greedy decoding by about 5 WER points on dev (43.5% → 38.4%) and on test (18.7% → 14.1%).
+- Word-level option: a word 3-gram model built from the same training transcripts, added each time the beam completes a word, with a small reward per word so it doesn't just favour fewer words (`evaluate_speech_decoding.py --mode word` tries several weights on dev). With weight 0.3 and a word bonus of 2 it lowers test WER from 14.1% to 12.3%. Higher weights make things much worse because of a flaw in how the word score is added: it only counts when a space completes a word, so the beam learns to avoid spaces and glues words together ("foftendegreeswelightrain…" for "fifteen degrees with light rain" at weight 0.8). The planned fix is to score the partial word while it's being spelled.
 
 ## Data
 
 | Use | Data | Notes |
 | --- | --- | --- |
-| Training | LibriSpeech train-clean-100 + train-clean-360, Mini LibriSpeech, SLR83 dialect recordings | 133,192 recordings, 465 h; audiobook speech plus a small amount of UK/Irish regional speech |
+| Training | LibriSpeech train-clean-100 + train-clean-360, Mini LibriSpeech, SLR83 dialect recordings | 133,192 recordings, 465 h; audiobook speech plus 1.25 h of UK/Irish regional speech |
 | Dev (choosing) | 80 Mini LibriSpeech + 95 SLR83 recordings | 175 recordings; speakers never in training |
-| Test (reporting) | 160 LibriSpeech test-clean recordings, 4 each from 40 speakers | frozen by hash before any candidate was scored |
+| Test (reporting) | 160 LibriSpeech test-clean recordings, 4 each from 40 speakers | frozen by hash before any candidate was scored; leaves out clips under 1 s or over 18 s and text with digits or symbols, so not comparable with published full test-clean WER |
 | Challenge only | LibriSpeech test-other sample, 26 VoxPopuli parliamentary clips | never used for training or choosing |
 
 Every split is speaker-disjoint. The test sample was picked by hashing file names, not by looking at model output, and its manifest hash is recorded in each report.
@@ -45,13 +45,14 @@ The selected run: 384 cycles × 4,166 utterances (about 1.6M draws, roughly 12 p
 1. **Training length.** The first model's dev loss was still dropping when the learning-rate schedule ended. Training the same model 4× longer took test WER from 47.6% to 30.3%.
 2. **Augmentation needs capacity.** SpecAugment and speed perturbation made the 3.0M model worse on dev (55.8% → 58.1%) but helped the 4.8M model (54.5%). The smaller model was already short on capacity.
 3. **More data.** Adding train-clean-360 (102 h → 465 h) with the 4.8M model gave 48.2% dev and 22.5% test WER.
-4. **Training length, again.** That model was also stopped early. Training it 4× longer took dev WER to 38.4% and test WER to 14.1% (24.0% for a rerun of the shorter schedule on the same machine).
+4. **Training length, again.** That model was also stopped early. On the Swan cluster, a rerun of the 96-cycle recipe scored 24.0% test WER (1.4 points worse than the October run: one seed, mixed precision, a different GPU). Training 4× longer on the same machine took that to 14.1%, and dev WER to 38.4%.
+5. **Word decoding.** A word 3-gram model in the decoder took test WER to 12.3% with no retraining.
 
 The full table is in [RESULTS.md](../RESULTS.md).
 
 ## Limitations
 
-- English read speech only. On regional speech the dev WER is 50% (Scottish), 66% (Northern English) and 78% (Irish). Each of those comes from a single speaker code, so they're really per-speaker numbers.
+- English read speech only. On regional speech the current model's dev WER is 33.7% (Scottish), 50.7% (Northern English) and 70.6% (Irish) with word decoding. All three regions' dev recordings share one anonymous speaker code in SLR83, so each number rests on very few voices. Only 1.25 h of the 465 h of training audio is regional.
 - Noisy, spontaneous and conversational speech hasn't been tested on real recordings.
 - Every result comes from one training seed.
 - The dev set is mostly regional speech, so dev WER runs much higher than test WER. It's for comparing models, not for reporting accuracy.
@@ -65,25 +66,44 @@ python scripts/speech/download_speech_dialects.py
 python scripts/speech/prepare_scaled_speech.py --splits train-clean-100 train-clean-360 --output data/speech_scale/460h
 python scripts/speech/prepare_fresh_speech_test.py
 
+# the selected run: 384 cycles, mixed precision (about 3.5 h on one L40S)
 python scripts/speech/train_real_speech.py --data data/speech_scale/460h \
-    --metadata data/speech_scale/460h/metadata.jsonl --output data/training/asr_460_full_aug \
-    --architecture full --epochs 96 --samples-per-epoch 4166 --batch-size 16 \
+    --metadata data/speech_scale/460h/metadata.jsonl --output data/training/asr_swan_460_x4 \
+    --architecture full --epochs 384 --samples-per-epoch 4166 --batch-size 16 \
     --train-limit 200000 --eval-limit 200 --train-max-duration 18 --eval-max-duration 18 \
-    --bucket-batches --spec-augment --speed-perturb --device cuda --skip-test
+    --bucket-batches --spec-augment --speed-perturb --amp --device cuda --skip-test
 
-# choose decoding on dev, then score the frozen test set once
-python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_460_full_aug \
-    --split dev --lm-order 5 --mode compare --output results/asr_460_full_aug_dev_lm5.json
-python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_460_full_aug \
+# choose decoding on dev: character LM settings, then the word model sweep
+python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_swan_460_x4 \
+    --split dev --limit 175 --lm-order 5 --mode compare --output results/asr_swan_460_x4_dev_lm5.json
+python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_swan_460_x4 \
+    --split dev --limit 175 --lm-order 5 --mode word \
+    --word-weights 0.3 0.5 0.8 --word-bonuses 0.5 1 2 --output results/asr_swan_460_x4_dev_word.json
+python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_swan_460_x4 \
+    --split dev --limit 175 --lm-order 5 --mode word \
+    --word-weights 0.1 0.2 0.3 --word-bonuses 2 3 4 --output results/asr_swan_460_x4_dev_word2.json
+
+# score the frozen test set with the chosen settings
+python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_swan_460_x4 \
     --manifest data/speech_scale/fresh_test/test.tsv --metadata data/speech_scale/fresh_test/metadata.jsonl \
-    --lm-order 5 --mode lm02 --output results/asr_460_full_aug_fresh160.json
+    --limit 160 --lm-order 5 --mode word --word-weights 0.3 --word-bonuses 2 \
+    --output results/asr_swan_460_x4_fresh160_word.json
+
+# promote and install (see "Improving the model over time" below)
+python scripts/speech/promote_speech_model.py --candidate data/training/asr_swan_460_x4 \
+    --mode word_w0.3_b2 --report clean=results/asr_swan_460_x4_fresh160_word.json \
+    --report other=results/asr_swan_460_x4_other_word.json --note "word 3-gram decoding"
+python scripts/speech/install_local_speech.py --directory data/training/asr_swan_460_x4 \
+    --development-report results/asr_swan_460_x4_dev_word2.json \
+    --test-report results/asr_swan_460_x4_fresh160_word.json \
+    --mode word_w0.3_b2 --output checkpoints/best.pt
 ```
 
 Run any script with `--help` for the full option list.
 
 ## Improving the model over time
 
-A new model only replaces the one the app uses if it does better on the same fixed test sets. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.
+A new model only replaces the one the app uses if it does better on the same fixed test sets. Because this check runs on the test sets, they get scored more than once over time; I plan to move it to a separate dev promotion set and keep the test sets for final reporting. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.
 
 1. **Train a candidate** in a new folder. To build on the current model instead of starting from scratch, pass `--warm-start <current folder>/best.pt`.
 2. **Score it** on each test set with `evaluate_speech_decoding.py` (the frozen test sample, the test-other challenge and the regional dev recordings, for example), using the same decoding mode as the app.
