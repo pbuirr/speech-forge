@@ -24,6 +24,8 @@ def fallback_tag(word, lang):
         ("comer", "es", "VERB"),
         ("rápidamente", "es", "ADV"),
         ("famoso", "es", "ADJ"),
+        ("popular", "es", "ADJ"),
+        ("similar", "es", "ADJ"),
         ("rapidement", "fr", "ADV"),
         ("lentement", "fr", "ADV"),
         ("vraiment", "fr", "ADV"),

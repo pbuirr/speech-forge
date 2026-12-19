@@ -872,6 +872,16 @@ SUFFIX_RULES: list[tuple[re.Pattern, str, dict, Optional[str]]] = [
     # Spanish
     (re.compile(r"ción$|sión$|miento$|dad$|tad$|eza$|ura$"), POS.NOUN, {}, "es"),
     (re.compile(r"mente$"), POS.ADV, {"derivation": "adverb-forming"}, "es"),
+    # Common -ar adjectives, so the infinitive rule below doesn't take them.
+    (
+        re.compile(
+            r"^(popular|familiar|particular|similar|regular|singular|peculiar|"
+            r"solar|lunar|militar|escolar|nuclear|muscular|polar|vulgar|celular)$"
+        ),
+        POS.ADJ,
+        {},
+        "es",
+    ),
     # Infinitives before the adjective rule so "hablar" is not read as ADJ.
     (re.compile(r"ar$|er$|ir$"), POS.VERB, {"verb_form": "Inf"}, "es"),
     (re.compile(r"oso$|osa$|able$|ible$|al$"), POS.ADJ, {}, "es"),

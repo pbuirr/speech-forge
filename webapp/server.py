@@ -654,6 +654,7 @@ def _conjugate(self: Handler, data: dict) -> None:
             "participle_en": table.participle_en,
             "verb_class": table.verb_class,
             "is_regular": table.is_regular,
+            "predicted": getattr(table, "predicted", False),
             "notes": table.notes,
             "tenses": tenses_out,
         }
