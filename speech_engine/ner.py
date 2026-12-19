@@ -3,12 +3,14 @@
 Entities are replaced with placeholders (NE_0, NE_1, ...) before translation
 and restored afterwards:
 
-    "Tesla verkauft Autos in Berlin" → "NE_0 verkauft Autos in NE_1"
-    → "NE_0 sells cars in NE_1" → "Tesla sells cars in Berlin"
+    "I met Anna in Berlin in 2003." -> "I met NE_0 in NE_1 in NE_2."
+    -> "Conocí a NE_0 en NE_1 en NE_2." -> "Conocí a Anna en Berlin en 2003."
 
-Rules, in priority order: URLs/emails/paths, acronyms, tokens with digits,
-@handles and #hashtags, and capitalised words not at sentence start. For
-German source, common capitalised nouns are excluded from the last rule.
+Rules, in priority order: URLs/emails, @handles and #hashtags, tokens with
+digits, acronyms, and capitalised words that don't start a sentence. German
+capitalises every noun, so for German source a plain capitalised word is
+never taken as a name. Only the other rules and mixed-case words like
+"iPhone" or "McDonald" apply there.
 """
 
 from __future__ import annotations
@@ -25,68 +27,12 @@ _HANDLE_RE = re.compile(r"[@#]\w+")
 _DIGIT_RE = re.compile(r"\S*\d\S*")  # any token containing a digit
 _ALLCAPS_RE = re.compile(r"^[A-Z][A-Z0-9\-]{1,}$")  # ≥2 uppercase (acronym)
 
-# High-frequency German common nouns that should NOT be protected as NEs.
-# Without this, NER would protect "Ich", "Das", "Die" etc. in German text.
-_DE_COMMON_CAPS = frozenset(
-    {
-        "Ich",
-        "Er",
-        "Sie",
-        "Es",
-        "Wir",
-        "Ihr",
-        "Der",
-        "Die",
-        "Das",
-        "Den",
-        "Dem",
-        "Des",
-        "Ein",
-        "Eine",
-        "Einen",
-        "Einem",
-        "Einer",
-        "Eines",
-        "Kein",
-        "Keine",
-        "Nicht",
-        "Und",
-        "Oder",
-        "Aber",
-        "Auch",
-        "Noch",
-        "Sehr",
-        "Dann",
-        "Wenn",
-        "Weil",
-        "Dass",
-        "Mit",
-        "Von",
-        "Aus",
-        "Bei",
-        "Auf",
-        "Für",
-        "Durch",
-        "Nach",
-        "Über",
-        "Unter",
-        "Vor",
-        "Hinter",
-        "Kann",
-        "Muss",
-        "Soll",
-        "Will",
-        "Mag",
-        "Darf",
-        "Haben",
-        "Sein",
-        "Werden",
-        "Werden",
-        "Gehen",
-        "Kommen",
-        "Sehen",
-        "Wissen",
-    }
+# Mixed case inside a word: "iPhone", "McDonald", "YouTube".
+_INNER_CAPS_RE = re.compile(r"^[A-Za-z]+[A-Z][a-z]+$")
+
+# Abbreviations whose period doesn't end a sentence.
+_ABBREVIATIONS = frozenset(
+    {"mr.", "mrs.", "ms.", "dr.", "st.", "prof.", "hr.", "fr.", "sr.", "jr."}
 )
 
 
@@ -98,16 +44,19 @@ class EntityProtector:
 
     Usage::
 
-        ep = EntityProtector(src_lang="de")
-        masked, entities = ep.mask("Tesla verkauft Autos in Berlin")
-        # masked   = "NE_0 verkauft Autos in NE_1"
-        # entities = ["Tesla", "Berlin"]
+        ep = EntityProtector(src_lang="en")
+        masked, entities = ep.mask("I met Anna in Berlin in 2003.")
+        # masked   = "I met NE_0 in NE_1 in NE_2."
+        # entities = ["Anna", "Berlin", "2003"]
 
         translated = model.translate(masked)
-        # translated = "NE_0 sells cars in NE_1"
+        # translated = "Conocí a NE_0 en NE_1 en NE_2."
 
         result = ep.restore(translated, entities)
-        # result = "Tesla sells cars in Berlin"
+        # result = "Conocí a Anna en Berlin en 2003."
+
+        EntityProtector(src_lang="de").mask("Ich habe 2003 bei BMW in München gearbeitet")
+        # ("Ich habe NE_0 bei NE_1 in München gearbeitet", ["2003", "BMW"])
     """
 
     src_lang: str = "?"
@@ -136,14 +85,26 @@ class EntityProtector:
         if _ALLCAPS_RE.match(token):
             return True
 
-        # Rule 5: capitalized token not at sentence start
-        if not is_sentence_start and token[0].isupper() and token.isalpha():
-            # For German: skip common capitalized common nouns
-            if self.src_lang == "de" and token in _DE_COMMON_CAPS:
-                return False
+        # Rule 5: mixed-case words are names in any language
+        if _INNER_CAPS_RE.match(token):
+            return True
+
+        # Rule 6: capitalised word not at sentence start. German nouns are all
+        # capitalised, so this rule is off for German.
+        if self.src_lang.split("-")[0].lower() == "de":
+            return False
+        if not is_sentence_start and len(token) > 1 and token[0].isupper() and token.isalpha():
             return True
 
         return False
+
+    @staticmethod
+    def _ends_sentence(token: str) -> bool:
+        """True if the token closes a sentence, so the next word starts one."""
+        stripped = token.rstrip("\"'”’)]»")
+        if not stripped or stripped[-1] not in ".!?":
+            return False
+        return stripped.lower() not in _ABBREVIATIONS
 
     def mask(self, text: str) -> tuple[str, list[str]]:
         """
@@ -159,7 +120,7 @@ class EntityProtector:
         placeholder_to_entity: dict[str, str] = {}
 
         for i, tok in enumerate(tokens):
-            is_start = i == 0
+            is_start = i == 0 or self._ends_sentence(tokens[i - 1])
             # Strip trailing punctuation for the check but keep it in output
             clean = tok.rstrip(".,;:!?\"'")
             suffix = tok[len(clean) :]
