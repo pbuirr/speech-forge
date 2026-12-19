@@ -11,6 +11,15 @@ function escHtml(s) {
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
+// One badge style for where a piece of content comes from.
+// kind: "checked" (attested or rule-checked), "predicted" (model output), "guess" (heuristic).
+// The detail text is already escaped HTML and opens on click.
+function evBadge(kind, label, detailHtml) {
+  const k = ["checked", "predicted", "guess"].includes(kind) ? kind : "predicted";
+  if (!detailHtml) return `<span class="ev ev-${k}"><span class="ev-label">${escHtml(label)}</span></span>`;
+  return `<details class="ev ev-${k}"><summary><span class="ev-label">${escHtml(label)}</span></summary><div class="ev-detail">${detailHtml}</div></details>`;
+}
+
 async function api(url, body) {
   const opts = body
     ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
@@ -51,7 +60,6 @@ function LangPicker({ btnId, dropdownId, nameId, allowAuto, onChange }) {
 
   function setLabel(code, n) {
     name.textContent = n;
-    if (nameId === "src-name") document.getElementById("src-icon").textContent = code ? "🌐" : "🔍";
     onChange(code, n);
   }
 
@@ -60,7 +68,7 @@ function LangPicker({ btnId, dropdownId, nameId, allowAuto, onChange }) {
     const q = query.toLowerCase();
     const shown = _allLangs.filter(l => !q || l.code.includes(q) || l.name.toLowerCase().includes(q) || l.script.toLowerCase().includes(q));
     if (!shown.length) {
-      list.appendChild(el("div", null, `<span style="padding:0.75rem 0.9rem;display:block;color:var(--text-3);font-size:0.83rem">No match</span>`));
+      list.appendChild(el("div", "lp-empty", "No match"));
       return;
     }
     if (q) {
@@ -78,7 +86,7 @@ function LangPicker({ btnId, dropdownId, nameId, allowAuto, onChange }) {
   function makeRow(l) {
     const b = el("button", "lp-item");
     b.type = "button";
-    b.innerHTML = `<span class="lp-item-code">${l.code}</span><span class="lp-item-name">${l.name}</span>${l.caps?.morphology ? '<span class="lp-item-deep">⚙</span>' : ""}`;
+    b.innerHTML = `<span class="lp-item-code">${escHtml(l.code)}</span><span class="lp-item-name">${escHtml(l.name)}</span>${l.caps?.morphology ? '<span class="lp-item-deep" title="Morphology evidence available">morph</span>' : ""}`;
     b.addEventListener("click", () => { close(); setLabel(l.code, l.name); });
     return b;
   }
@@ -100,10 +108,12 @@ function LangPicker({ btnId, dropdownId, nameId, allowAuto, onChange }) {
     sw.appendChild(si); dd.appendChild(sw);
 
     const list = el("div", "lp-list"); dd.appendChild(list);
-    dd.appendChild(el("div", "lp-footer", "⚙ marks available morphology evidence. Coverage varies; it does not indicate translation support."));
+    dd.appendChild(el("div", "lp-footer", "<i>morph</i> marks languages with morphology evidence. It does not indicate translation support."));
 
     fillList(list, "");
+    si.setAttribute("aria-label", "Search languages");
     si.addEventListener("input", () => fillList(list, si.value));
+    si.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 
     dd.classList.remove("hidden");
     requestAnimationFrame(() => si.focus());
@@ -157,7 +167,7 @@ document.getElementById("swap-btn").addEventListener("click", () => {
     }
     cardLanguages.value = "en";
   } catch {
-    document.getElementById("src-name").textContent = "Language list unavailable — reload";
+    document.getElementById("src-name").textContent = "Language list unavailable. Reload the page.";
   }
 })();
 
@@ -216,7 +226,7 @@ async function runTranslate() {
     if (JSON.stringify(_speechSource)!==JSON.stringify(sourceEvidence)) return;
     renderDetect(detectResult, effectiveSrc, sourceEvidence);
     const speechNote = speechEvidenceNote();
-    if (speechNote) document.getElementById('detect-card').innerHTML += `<p class="low-conf-warn">${escHtml(speechNote)}</p>`;
+    if (speechNote) document.getElementById('detect-card').innerHTML += `<div class="det-input">${evBadge('predicted', sourceEvidence?.method==='local_translation' ? 'model-generated input' : 'transcribed input', escHtml(speechNote))}</div>`;
     renderTranslation(trans, effectiveSrc);
     renderWords(morph, effectiveSrc);
     renderGrammar(gram, effectiveSrc);
@@ -239,11 +249,11 @@ async function runTranslate() {
       document.getElementById(id).innerHTML = "";
     }
     for (const id of ["badge-words","badge-grammar","badge-vocab"]) setBadge(id, "");
-    document.getElementById("detect-card").innerHTML = `<div class="low-conf-warn">⚠ ${escHtml(e.message)}</div>`;
+    document.getElementById("detect-card").innerHTML = `<div class="low-conf-warn">${escHtml(e.message)}</div>`;
     document.getElementById("results").classList.remove("hidden");
   } finally {
     goBtn.disabled = false;
-    goLabel.innerHTML = "Translate &amp; Explain";
+    goLabel.textContent = "Analyze";
     goSpinner.classList.add("hidden");
   }
 }
@@ -252,36 +262,30 @@ function setBadge(id, text, color) {
   const b = document.getElementById(id);
   if (!b) return;
   b.textContent = text;
-  if (color) { b.style.color = color; b.style.background = `${color}18`; }
+  b.classList?.toggle("is-alert", !!color);
 }
 
 // ── Render: language detection ────────────────────────────────────────────────
 function renderDetect(r, analysisLang, sourceEvidence) {
   const generated = !!sourceEvidence || r.evidence_scope === 'generated_text';
   const pct = Math.round(r.confidence * 100);
-  const cls = r.confidence < 0.3 ? "low" : r.confidence < 0.65 ? "med" : "";
   const disagrees = analysisLang && analysisLang.split('-')[0] !== r.language.split('-')[0];
+  const used = escHtml(analysisLang || r.language);
+  const score = generated
+    ? evBadge('predicted', 'Transcript/text hypothesis',
+        `Language detection examines generated text, not the original audio. Its ranking cannot verify the spoken language. Analysis language: ${used}.`)
+    : evBadge(r.confidence < 0.3 ? 'guess' : 'predicted', `detected, score ${pct}%`,
+        `Detection score ${pct}% (uncalibrated). Detection scores do not measure linguistic correctness. Analysis language: ${used}.`);
 
   document.getElementById("detect-card").innerHTML = `
     <div class="det-row">
-      <div class="det-lang-badge">
-        <span class="det-code">${escHtml(r.language)}</span>
-        <span class="det-name">${generated ? 'Transcript/text hypothesis' : 'Detected'}: ${escHtml(r.name)}</span>
-      </div>
-      <div class="det-meta">
-        <span>Script: <b>${escHtml(r.script)}</b></span>
-        ${r.dialect ? `<span class="det-dialect-tag">🗺 ${escHtml(r.dialect)}</span>` : ""}
-        ${r.is_mixed ? `<span style="color:var(--yellow)">⚠ Mixed script</span>` : ""}
-      </div>
+      <span class="det-code">${escHtml(r.language)}</span>
+      <span class="det-name">${escHtml(r.name)}</span>
+      <span class="det-meta">${escHtml(r.script)} script${r.dialect ? `, ${escHtml(r.dialect)}` : ""}${r.is_mixed ? `, <span class="det-mixed">mixed script</span>` : ""}</span>
+      ${score}
     </div>
-    ${generated ? '<p class="muted-sm">Language detection examines generated text, not the original audio. Its ranking cannot verify the spoken language.</p>' : `<div class="conf-row">
-      <span class="conf-label">Detection score (uncalibrated)</span>
-      <div class="conf-track"><div class="conf-fill ${cls}" style="width:${pct}%"></div></div>
-      <span class="conf-pct">${pct}%</span>
-    </div>`}
-    <p class="muted-sm">Analysis language: ${escHtml(analysisLang || r.language)}. Detection scores do not measure linguistic correctness.</p>
-    ${disagrees ? '<div class="low-conf-warn">Automatic detection disagrees with your selected source language. Analysis uses your selection; check that it matches the text.</div>' : ''}
-    ${r.confidence < 0.3 ? `<div class="low-conf-warn" style="margin-top:0.65rem">⚠ Weak detection evidence — check the source language.</div>` : ""}`;
+    ${disagrees ? `<div class="low-conf-warn">Automatic detection says ${escHtml(r.language)}, but you selected ${used}. Analysis uses your selection; check that it matches the text.</div>` : ''}
+    ${!generated && r.confidence < 0.3 ? `<div class="low-conf-warn">Weak detection evidence. Check the source language.</div>` : ""}`;
 }
 
 // ── Render: translation ───────────────────────────────────────────────────────
@@ -293,30 +297,34 @@ function renderTranslation(r, srcLang) {
   if (r.error) {
     const noModel = r.error.includes("No trained model") || r.error.includes("no such endpoint");
     card.innerHTML = `
-      <div class="trans-header"><span class="trans-dir-label">Translation → ${_tgtName}</span></div>
+      <div class="trans-header"><span class="trans-dir-label">Translation into ${escHtml(_tgtName)}</span></div>
       <div class="trans-unavail">
         ${noModel
-          ? `Translation <b>${srcLang} → ${_tgtCode}</b> isn't available yet for this pair.<br>
-             <span style="color:var(--text-3);font-size:0.8rem">${escHtml(r.error)}</span>`
-          : escHtml(r.error)
+          ? `<p>No translation model is installed for <b>${escHtml(srcLang)}</b> to <b>${escHtml(_tgtCode)}</b>.</p>
+             <p class="muted-sm">${escHtml(r.error)}</p>`
+          : `<p>${escHtml(r.error)}</p>`
         }
       </div>`;
     return;
   }
 
+  const identity = r.method === "identity";
+  const status = escHtml(r.model_status || 'Local Transformer; quality unverified.');
+  const badge = identity
+    ? evBadge('checked', 'your text', status)
+    : r.low_confidence
+      ? evBadge('guess', 'review recommended', `${status} The review flag is a heuristic signal, not a calibrated probability of correctness.`)
+      : evBadge('predicted', 'model translation', status);
+
   const normalizedNote = r.normalized_input
-    ? `<div class="trans-normalized">Normalized: <em>${escHtml(r.normalized_input)}</em></div>`
+    ? `<p class="trans-normalized">Normalized input: <em>${escHtml(r.normalized_input)}</em></p>`
     : "";
 
   const literalBlock = r.literal_fallback
     ? `<div class="trans-literal">
          <span class="trans-literal-label">Unverified word-by-word alternative (not a correction):</span>
-         ${escHtml(r.literal_fallback)}
+         <span class="trans-literal-text">${escHtml(r.literal_fallback)}</span>
        </div>`
-    : "";
-
-  const confidenceFlag = r.low_confidence
-    ? `<span class="trans-low-conf" title="Heuristic review signal; not a calibrated probability of correctness">⚠ review recommended</span>`
     : "";
 
   const coverageNote = r.coverage_warnings?.length
@@ -325,17 +333,14 @@ function renderTranslation(r, srcLang) {
 
   card.innerHTML = `
     <div class="trans-header">
-      <span class="trans-dir-label">${r.method === "identity" ? `Original text · ${escHtml(srcLang)}` : `Translation · ${escHtml(srcLang)} → ${escHtml(_tgtCode)}`}</span>
-      ${confidenceFlag}
-      <button class="tts-btn" id="tts-btn" type="button">🔊 Play</button>
+      <span class="trans-dir-label">${identity ? `Original text, ${escHtml(srcLang)}` : `Translation, ${escHtml(srcLang)} to ${escHtml(_tgtCode)}`}</span>
+      ${badge}
+      <button class="tts-btn" id="tts-btn" type="button">Listen</button>
     </div>
     ${normalizedNote}
-    <div class="trans-text">${r.translation ? escHtml(r.translation) : "<em style='color:var(--text-3)'>No output</em>"}</div>
+    ${r.translation ? `<p class="trans-text">${escHtml(r.translation)}</p>` : `<p class="trans-empty">No output</p>`}
     ${coverageNote}
-    ${literalBlock}
-    <div class="trans-model-note">${escHtml(r.model_status || 'Local Transformer; quality unverified.')} · <a href="#" id="open-fc-note">Open flashcards ↗</a></div>`;
-
-  document.getElementById("open-fc-note")?.addEventListener("click", e => { e.preventDefault(); openFlashcards(); });
+    ${literalBlock}`;
 
   const ttsBtn = document.getElementById("tts-btn");
   if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
@@ -345,14 +350,14 @@ function renderTranslation(r, srcLang) {
   ttsBtn.addEventListener("click", () => {
     if (window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
-      ttsBtn.classList.remove("playing"); ttsBtn.innerHTML = "🔊 Play";
+      ttsBtn.classList.remove("playing"); ttsBtn.textContent = "Listen";
       return;
     }
     const u = new SpeechSynthesisUtterance(r.translation || "");
     u.lang = SPEECH_TAGS[_tgtCode] || _tgtCode;
-    u.onstart = () => { ttsBtn.classList.add("playing"); ttsBtn.innerHTML = "⏹ Stop"; };
-    u.onend   = () => { ttsBtn.classList.remove("playing"); ttsBtn.innerHTML = "🔊 Play"; };
-    u.onerror = () => { ttsBtn.classList.remove("playing"); ttsBtn.textContent = "Audio unavailable — retry"; };
+    u.onstart = () => { ttsBtn.classList.add("playing"); ttsBtn.textContent = "Stop"; };
+    u.onend   = () => { ttsBtn.classList.remove("playing"); ttsBtn.textContent = "Listen"; };
+    u.onerror = () => { ttsBtn.classList.remove("playing"); ttsBtn.textContent = "Audio unavailable. Retry"; };
     window.speechSynthesis.speak(u);
   });
 }
@@ -405,64 +410,81 @@ function renderEvidence(t) {
   return `<details><summary>${t.candidates.length} attested interpretation${t.candidates.length === 1 ? "" : "s"}</summary><ul>${entries}</ul></details>`;
 }
 
+// Visible text is kept short; the full label is read by screen readers and shown on hover.
+function glossMark(cls, mark, full, shown) {
+  return `<span class="${cls} mk-${mark}" title="${escHtml(full)}"><span class="sr">${escHtml(full)}</span><span aria-hidden="true">${escHtml(shown)}</span></span>`;
+}
+
 function renderWords(r, lang) {
   const body = document.getElementById("body-words");
   if (!r) { body.innerHTML = `<div class="unavail-note">Word breakdown unavailable.</div>`; return; }
 
   const tokens = (r.tokens || []).filter(t => t.pos !== "PUNCT" && t.surface.trim());
 
-  let html = `<div class="word-grid">`;
+  let html = `<div class="gloss${r.limited ? " is-limited" : ""}">`;
   for (const t of tokens) {
     const isContent = CONTENT_POS.has(t.pos);
     const posLabel  = POS_PLAIN[t.pos];
     const posCls    = POS_CSS[t.pos] || "other";
-    const chipCls   = r.limited ? "word-chip is-limited" : isContent ? "word-chip is-content" : "word-chip is-function";
     const ft        = feats(t.features || {});
     const showRoot  = t.root && ["heuristic", "corpus_attested", "predicted"].includes(t.root_status) && t.root !== t.surface;
     const isVerb    = (t.pos === "VERB" || t.pos === "AUX") && lang.split("-")[0] === "es";
     const verbForm  = isVerb ? (t.root || t.surface) : null;
+    const tag       = isVerb ? "button" : "div";
+    const rootMark  = t.root_status === "corpus_attested" ? "checked" : t.root_status === "predicted" ? "predicted" : "guess";
+    const rootName  = t.root_status === "corpus_attested" ? "Corpus lemma" : t.root_status === "predicted" ? "Predicted lemma" : "Heuristic stem";
+    const posMark   = t.pos_status === "corpus_attested" ? "checked" : t.pos_status === "predicted" ? "predicted" : "guess";
+    const flags = [];
+    if (t.method === "corpus_ambiguous") flags.push(glossMark("g-flag", "guess", `${t.candidates.length} possible analyses`, `${t.candidates.length} readings`));
+    if (t.grammar_issue_indices?.length) flags.push(glossMark("g-flag is-rule", "checked", "Rule finding · see grammar notes", "rule finding"));
+    if (t.pos_review_recommended) flags.push(glossMark("g-flag", "guess", "POS needs extra review", "check tag"));
+    if (isVerb) flags.push(`<span class="g-flag wc-conj-hint">conjugate</span>`);
 
-    html += `<div class="${chipCls}${isVerb ? ' is-verb-clickable' : ''}" ${isVerb ? `data-verb="${escHtml(verbForm)}" title="Click to see full conjugation table"` : ""}>
-      <span class="wc-surface">${escHtml(t.surface)}</span>
-      ${showRoot  ? `<span class="wc-root">${t.root_status === "corpus_attested" ? "Corpus lemma" : t.root_status === "predicted" ? "Predicted lemma" : "Heuristic stem"}: ${escHtml(t.root)}</span>` : ""}
-      ${posLabel ? `<span class="wc-pos ${posCls}">${t.pos_status === "corpus_attested" ? "Attested" : "Predicted"} ${posLabel}</span>` : ""}
-      ${t.method === "corpus_ambiguous" ? `<span class="wc-pos">${t.candidates.length} possible analyses</span>` : ""}
-      ${ft && !r.limited       ? `<span class="wc-feats">${ft}</span>` : ""}
-      ${t.grammar_issue_indices?.length ? `<span class="wc-feats">Rule finding · see grammar notes</span>` : ""}
-      ${t.pos_review_recommended ? `<span class="wc-feats">POS needs extra review</span>` : ""}
-      ${isVerb ? `<span class="wc-conj-hint">conjugation ↓</span>` : ""}
-    </div>`;
+    html += `<${tag} class="g-word ${isContent ? "is-content" : "is-function"}${isVerb ? ' is-verb-clickable' : ''}"${isVerb ? ` type="button" data-verb="${escHtml(verbForm)}" aria-expanded="false" title="Show the conjugation table"` : ""}>
+      <span class="g-surface">${escHtml(t.surface)}</span>
+      ${showRoot ? glossMark("g-lemma", rootMark, `${rootName}: ${t.root}`, t.root) : `<span class="g-lemma g-empty" aria-hidden="true"></span>`}
+      ${posLabel ? glossMark(`g-pos pos-${posCls}`, posMark, `${t.pos_status === "corpus_attested" ? "Attested" : "Predicted"} ${posLabel}`, posLabel) : `<span class="g-pos g-empty" aria-hidden="true"></span>`}
+      ${ft && !r.limited ? `<span class="g-feats">${escHtml(ft)}</span>` : ""}
+      ${flags.join("")}
+    </${tag}>`;
   }
   html += `</div>`;
 
-  if (r.limited) {
-    html += `<div class="limited-note">
-      ${escHtml(r.limited_note || "Linguistic morphology is unavailable for this language.")}
-    </div>`;
-  }
-
-  html += `<div class="limited-note">${escHtml(r.analysis_note || "Analyses are heuristic and need review.")}</div>`;
+  const notes = [r.limited ? escHtml(r.limited_note || "Linguistic morphology is unavailable for this language.") : "",
+    escHtml(r.analysis_note || "Analyses are heuristic and need review.")].filter(Boolean).join(" ");
+  const typology = r.typology
+    ? evBadge("checked", `${r.typology} morphology`, r.typology_note ? escHtml(r.typology_note) : "")
+    : "";
+  html += `<div class="gloss-key">
+    ${typology}
+    <span class="mk-sample mk-checked">attested</span>
+    <span class="mk-sample mk-predicted">predicted</span>
+    <span class="mk-sample mk-guess">heuristic</span>
+    ${evBadge(r.limited ? "guess" : "predicted", r.limited ? "limited coverage" : "how to read this", notes)}
+  </div>`;
   html += `<div id="conj-panel" class="conj-panel" style="display:none"></div>`;
   body.innerHTML = html;
 
-  // Wire up verb chip clicks to show conjugation table
+  // Verb columns open the conjugation table below the gloss.
   body.querySelectorAll(".is-verb-clickable").forEach(chip => {
     chip.addEventListener("click", async () => {
       const verb = chip.dataset.verb;
       const panel = document.getElementById("conj-panel");
+      body.querySelectorAll(".is-verb-clickable").forEach(other => other.setAttribute("aria-expanded", "false"));
       if (panel.dataset.verb === verb && panel.style.display !== "none") {
         panel.style.display = "none";
         panel.dataset.verb = "";
         return;
       }
+      chip.setAttribute("aria-expanded", "true");
       panel.dataset.verb = verb;
       panel.style.display = "block";
-      panel.innerHTML = `<div class="conj-loading">Loading conjugation for <b>${verb}</b>…</div>`;
+      panel.innerHTML = `<div class="conj-loading">Loading conjugation for <b>${escHtml(verb)}</b>…</div>`;
       try {
         const d = await api("/api/conjugate", { verb });
         panel.innerHTML = renderConjugationTable(d);
       } catch (e) {
-        panel.innerHTML = `<div class="conj-error">${e.message}</div>`;
+        panel.innerHTML = `<div class="conj-error">${escHtml(e.message)}</div>`;
       }
     });
   });
@@ -470,23 +492,25 @@ function renderWords(r, lang) {
 
 function renderConjugationTable(d) {
   const TENSE_ORDER = ["present","preterite","imperfect","future","conditional","subjunctive"];
-  const badge = d.is_regular
-    ? `<span class="conj-badge regular">regular ${d.verb_class}</span>`
-    : `<span class="conj-badge irregular">irregular</span>`;
+  // Tables for verbs outside the verified list are generated from the regular pattern.
+  const badge = d.predicted
+    ? evBadge("predicted", "predicted forms", `${escHtml(d.verb_class || "predicted")}. These forms follow the regular pattern and have not been checked against a reference.`)
+    : d.is_regular
+      ? `<span class="conj-badge regular">regular ${escHtml(d.verb_class)}</span>`
+      : `<span class="conj-badge irregular">irregular</span>`;
 
   let html = `<div class="conj-header">
-    <span class="conj-inf">${d.infinitive}</span>
-    <span class="conj-en">— ${d.english}</span>
+    <span class="conj-inf">${escHtml(d.infinitive)}</span>
+    <span class="conj-en">${escHtml(d.english)}</span>
     ${badge}
   </div>
-  <div class="conj-forms-meta">
-    <span>Gerund: <b>${d.gerund_es}</b> (${d.gerund_en})</span>
-    &nbsp;·&nbsp;
-    <span>Past participle: <b>${d.participle_es}</b> (${d.participle_en})</span>
-  </div>`;
+  <dl class="conj-forms-meta">
+    <div><dt>Gerund</dt><dd><b>${escHtml(d.gerund_es)}</b> (${escHtml(d.gerund_en)})</dd></div>
+    <div><dt>Past participle</dt><dd><b>${escHtml(d.participle_es)}</b> (${escHtml(d.participle_en)})</dd></div>
+  </dl>`;
 
   if (d.notes && d.notes.length) {
-    html += `<div class="conj-notes">${d.notes.map(n => `ℹ ${n}`).join("<br>")}</div>`;
+    html += `<ul class="conj-notes">${d.notes.map(n => `<li>${escHtml(n)}</li>`).join("")}</ul>`;
   }
 
   html += `<div class="conj-tense-grid">`;
@@ -494,13 +518,13 @@ function renderConjugationTable(d) {
     const t = d.tenses[tk];
     if (!t) continue;
     html += `<div class="conj-tense">
-      <div class="conj-tense-name">${t.name}</div>
+      <div class="conj-tense-name">${escHtml(t.name)}</div>
       <table class="conj-table">`;
     for (const f of t.forms) {
       html += `<tr>
-        <td class="cp-es">${f.person_es}</td>
-        <td class="cp-en">(${f.person_en})</td>
-        <td class="cp-form">${f.form}</td>
+        <td class="cp-es">${escHtml(f.person_es)}</td>
+        <td class="cp-en">${escHtml(f.person_en)}</td>
+        <td class="cp-form">${escHtml(f.form)}</td>
       </tr>`;
     }
     html += `</table></div>`;
@@ -514,26 +538,25 @@ function renderGrammar(r, lang) {
   const body = document.getElementById("body-grammar");
 
   if (!r) {
-    body.innerHTML = `<div class="unavail-note" style="padding-top:0.85rem">Grammar checking is available for <b>English, Spanish, and French</b>. Detected: <b>${lang.toUpperCase()}</b>.</div>`;
+    body.innerHTML = `<p class="unavail-note">Grammar checking is available for <b>English, Spanish, and French</b>. Detected: <b>${escHtml(lang.toUpperCase())}</b>.</p>`;
     setBadge("badge-grammar", "");
     return;
   }
+  const footnote = `<p class="unavail-note">${escHtml(r.analysis_note || "Rule findings are heuristics.")}</p>`;
   if (!r.errors || !r.errors.length) {
-    body.innerHTML = `<p class="grammar-ok" style="padding-top:0.85rem">${r.limited ? escHtml(r.limited_note || "Limited grammar coverage.") : "No issues found by the available rules."}</p><p class="unavail-note">${escHtml(r.analysis_note || "Rule findings are heuristics.")}</p>`;
+    body.innerHTML = `<p class="grammar-ok">${r.limited ? escHtml(r.limited_note || "Limited grammar coverage.") : "No issues found by the available rules."}</p>${footnote}`;
     setBadge("badge-grammar", r.limited ? "Limited coverage" : "No rule findings");
     return;
   }
 
-  setBadge("badge-grammar", `${r.errors.length} issue${r.errors.length > 1 ? "s" : ""}`, "var(--red)");
-  body.innerHTML = r.errors.map(e => `
-    <div class="grammar-issue ${["error", "warning", "style"].includes(e.severity) ? e.severity : "warning"}" style="margin-top:0.5rem">
-      <span class="gi-sev">${escHtml(e.severity)}</span> · ${escHtml(e.category)}<br>
-      ${escHtml(e.message)}
-      ${e.suggestion ? `<br><span class="gi-fix">→ ${escHtml(e.suggestion)}</span>` : ""}
-    </div>`).join("");
-  body.innerHTML += `<p class="unavail-note">${escHtml(r.analysis_note || "Rule findings are heuristics.")}</p>`;
+  setBadge("badge-grammar", `${r.errors.length} issue${r.errors.length > 1 ? "s" : ""}`, "alert");
+  body.innerHTML = `<ol class="grammar-list">${r.errors.map(e => `
+    <li class="grammar-issue ${["error", "warning", "style"].includes(e.severity) ? e.severity : "warning"}">
+      <span class="gi-sev">${escHtml(e.severity)}</span> <span class="gi-cat">${escHtml(e.category)}</span>
+      <p>${escHtml(e.message)}</p>
+      ${e.suggestion ? `<p class="gi-fix">Suggestion: ${escHtml(e.suggestion)}</p>` : ""}
+    </li>`).join("")}</ol>${footnote}`;
   if (r.limited_note) body.innerHTML += `<p class="unavail-note">${escHtml(r.limited_note)}</p>`;
-  body.style.paddingTop = "0.5rem";
 }
 
 // ── Render: key vocabulary ────────────────────────────────────────────────────
@@ -564,16 +587,16 @@ function renderVocab(r, lang, analysis) {
   }
 
   if (!r || r.capabilities?.pos === "default_heuristic") {
-    body.innerHTML = `<div class="unavail-note" style="padding-top:0.85rem">
-      Suggested vocabulary needs language-specific POS rules. Add words manually for this language.<br>
-      <a href="#" id="open-fc-link">Open flashcards to add words manually →</a>
-    </div>`;
+    body.innerHTML = `<p class="unavail-note">
+      Suggested vocabulary needs language-specific POS rules. Add words manually for this language.
+      <a href="#" id="open-fc-link">Open flashcards</a>
+    </p>`;
     document.getElementById("open-fc-link")?.addEventListener("click", e => { e.preventDefault(); openFlashcards(); });
     return;
   }
 
   const words = (r.tokens || []).filter(t => CONTENT_POS.has(t.pos) && t.surface.trim().length > 1);
-  if (!words.length) { body.innerHTML = `<div class="unavail-note" style="padding-top:0.85rem">No content words found.</div>`; return; }
+  if (!words.length) { body.innerHTML = `<p class="unavail-note">No content words found.</p>`; return; }
 
   setBadge("badge-vocab", `${words.length} words`);
   let html = `<div class="vocab-grid">`;
@@ -585,10 +608,10 @@ function renderVocab(r, lang, analysis) {
     html += `<div class="vocab-row">
       <span class="vr-word">${escHtml(t.surface)}</span>
       <span class="vr-info">${escHtml(info)}${root}</span>
-      <button class="vr-save" type="button" data-surface="${escHtml(t.surface)}" data-info="${escHtml(info + rootInfo)}" data-lang="${escHtml(lang)}" data-analysis="${escHtml(JSON.stringify(vocabularyEvidence(t,r,analysis)))}">+ Save</button>
+      <button class="vr-save" type="button" data-surface="${escHtml(t.surface)}" data-info="${escHtml(info + rootInfo)}" data-lang="${escHtml(lang)}" data-analysis="${escHtml(JSON.stringify(vocabularyEvidence(t,r,analysis)))}" aria-label="Save ${escHtml(t.surface)} to flashcards">Save</button>
     </div>`;
   }
-  html += `</div><p style="margin-top:0.6rem;font-size:0.75rem;color:var(--text-3)">Saves analysis to your flashcard deck, not a verified translation. Open Flashcards to practice or review; add manual cards for meanings.</p>`;
+  html += `</div><p class="unavail-note">Saving stores this analysis on a flashcard, not a verified translation. Add meanings yourself in Flashcards.</p>`;
   body.innerHTML = html;
 
   body.querySelectorAll(".vr-save").forEach(b => {
@@ -598,9 +621,9 @@ function renderVocab(r, lang, analysis) {
       try {
         await api("/api/add_card", { front: b.dataset.surface, back: b.dataset.info, lang: b.dataset.lang,
           analysis: JSON.parse(b.dataset.analysis), example: r.text });
-        b.textContent = "✓ Saved"; b.classList.add("saved");
+        b.textContent = "Saved"; b.classList.add("saved");
       } catch (error) {
-        b.textContent = "Save failed — retry"; b.title = error.message;
+        b.textContent = "Save failed. Retry"; b.title = error.message;
       } finally { b.disabled = false; }
     });
   });
@@ -629,18 +652,18 @@ function renderSyntax(r) {
 
 function renderAdvanced(r, lang) {
   const body = document.getElementById("body-advanced");
-  if (!r) { body.innerHTML = `<div class="adv-limited" style="margin-top:0">No data.</div>`; return; }
+  if (!r) { body.innerHTML = `<p class="adv-limited">No data.</p>`; return; }
 
   const rows = (r.tokens || []).map(t => {
     const f = Object.entries(Object.keys(t.ud_features || {}).length ? t.ud_features : (t.features || {})).map(([k,v])=>`${k}=${v}`).join(", ");
     return `<tr>
-      <td><b>${escHtml(t.surface)}</b></td>
-      <td style="color:var(--text-2)">${["heuristic", "corpus_attested", "predicted"].includes(t.root_status) ? escHtml(t.root) : "—"}</td>
-      <td><span class="pos-pill pos-${t.pos}">${t.pos}</span></td>
-      <td style="font-family:'SF Mono',monospace;font-size:0.75rem;color:var(--text-2)">${escHtml((t.morphemes||[]).join(" + "))||"—"}</td>
-      <td style="color:var(--text-3);font-size:0.75rem">${escHtml(f)||"—"}</td>
-      <td>${escHtml((t.subwords||[]).join(" + "))||"—"}</td>
-      <td>${analysisLabel(t)}${renderPosUncertainty(t)}${renderEvidence(t)}</td>
+      <td class="at-surface">${escHtml(t.surface)}</td>
+      <td class="at-lemma">${["heuristic", "corpus_attested", "predicted"].includes(t.root_status) ? escHtml(t.root) : "—"}</td>
+      <td><span class="pos-pill pos-${escHtml(t.pos)}">${escHtml(t.pos)}</span></td>
+      <td class="at-code">${escHtml((t.morphemes||[]).join(" + "))||"—"}</td>
+      <td class="at-code">${escHtml(f)||"—"}</td>
+      <td class="at-code">${escHtml((t.subwords||[]).join(" + "))||"—"}</td>
+      <td class="at-evidence">${analysisLabel(t)}${renderPosUncertainty(t)}${renderEvidence(t)}</td>
     </tr>`;
   }).join("");
 
@@ -656,8 +679,8 @@ function renderAttention(attn) {
   const body   = document.getElementById("body-attention");
   const badge  = document.getElementById("attn-badge");
   if (!attn || !attn.matrix || attn.matrix.length === 0) {
-    body.innerHTML = `<div class="adv-limited" style="margin-top:0">No attention data — translate a sentence first.</div>`;
-    if (badge) badge.textContent = "Source → target alignment";
+    body.innerHTML = `<p class="adv-limited">No attention data. It appears after a model translation.</p>`;
+    if (badge) badge.textContent = "Source to output alignment";
     return;
   }
 
@@ -676,7 +699,7 @@ function renderAttention(attn) {
   const cellH = Math.max(18, Math.min(36, Math.floor(400 / T_out)));
   const labelW = 90;
   const headerH = 56;
-  const svgW = labelW + T_src * cellW + 4;
+  const svgW = labelW + T_src * cellW + 4 + headerH;
   const svgH = headerH + T_out * cellH + 4;
 
   // Build SVG heatmap
@@ -688,7 +711,7 @@ function renderAttention(attn) {
       const x = labelW + c * cellW;
       const y = headerH + r * cellH;
       cells += `<rect x="${x}" y="${y}" width="${cellW - 1}" height="${cellH - 1}"
-        fill="rgba(93,214,192,${alpha.toFixed(3)})" rx="2"/>`;
+        class="hm-cell" fill-opacity="${alpha.toFixed(3)}"/>`;
     }
   }
 
@@ -696,9 +719,9 @@ function renderAttention(attn) {
   let srcLabels = "";
   for (let c = 0; c < T_src; c++) {
     const x = labelW + c * cellW + cellW / 2;
-    srcLabels += `<text x="${x}" y="${headerH - 6}" text-anchor="end"
+    srcLabels += `<text x="${x}" y="${headerH - 6}" text-anchor="start"
       transform="rotate(-45 ${x} ${headerH - 6})"
-      font-size="10" fill="var(--text-3)" font-family="monospace">${escHtml(cleanSrc[c])}</text>`;
+      class="hm-src">${escHtml(cleanSrc[c])}</text>`;
   }
 
   // Target token labels (left side) + confidence bar
@@ -707,10 +730,10 @@ function renderAttention(attn) {
     const y = headerH + r * cellH + cellH / 2 + 4;
     const conf = entropy ? (1 - entropy[r]) : 1;
     const barW = Math.round(conf * 20);
-    const confColor = conf > 0.7 ? "var(--green)" : conf > 0.4 ? "var(--yellow)" : "var(--accent)";
     tgtLabels += `<text x="${labelW - 26}" y="${y}" text-anchor="end"
-      font-size="10" fill="var(--text-2)" font-family="monospace">${escHtml(cleanTgt[r])}</text>
-      <rect x="${labelW - 24}" y="${y - 8}" width="${barW}" height="7" rx="2" fill="${confColor}" opacity="0.7"/>`;
+      class="hm-tgt">${escHtml(cleanTgt[r])}</text>
+      <rect x="${labelW - 24}" y="${y - 7}" width="20" height="5" class="hm-bar-track"/>
+      <rect x="${labelW - 24}" y="${y - 7}" width="${barW}" height="5" class="hm-bar"/>`;
   }
 
   // Peak attention marker — brightest cell in each row gets a dot
@@ -720,7 +743,7 @@ function renderAttention(attn) {
     const peak = row.indexOf(Math.max(...row));
     const px = labelW + peak * cellW + cellW / 2;
     const py = headerH + r * cellH + cellH / 2;
-    peaks += `<circle cx="${px}" cy="${py}" r="2.5" fill="white" opacity="0.8"/>`;
+    peaks += `<circle cx="${px}" cy="${py}" r="2.5" class="hm-peak"/>`;
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg"
@@ -737,19 +760,19 @@ function renderAttention(attn) {
     : null;
 
   body.innerHTML = `
-    <div class="attn-explainer">
-      Each row = one output token. Each column = one source token.
-      Brightness = how much attention the model paid to that source position.
-      <b>White dot</b> = peak alignment. <b>Left bars</b> = attention concentration (green = more focused, yellow = more diffuse).
-      ${avgConf !== null ? `<b>Avg attention concentration: ${avgConf}%</b>` : ""}
-    </div>
+    <p class="attn-explainer">
+      Rows are output tokens and columns are source tokens. Darker cells got more of the model's attention.
+      The ringed cell in each row is its peak. The bar beside each output token shows how concentrated
+      its attention is (longer is more focused).
+      ${avgConf !== null ? `Average concentration: <b>${avgConf}%</b>.` : ""}
+    </p>
     <div class="attn-heatmap-wrap">
       ${svg}
     </div>
-    <div class="attn-note">
-      Cross-attention from the last decoder layer, averaged over ${4} heads.
+    <p class="attn-note">
+      Cross-attention from the last decoder layer, averaged over 4 heads.
       Attention patterns are model diagnostics, not verified word alignments or probabilities of correctness.
-    </div>`;
+    </p>`;
 }
 
 // ── Microphone (Web Speech API) ───────────────────────────────────────────────
@@ -792,7 +815,7 @@ if (localTranscribe && localSpeechStatus && localAudio) {
       _speechSource = result.input_evidence || {method:'local_ctc', language:result.language};
       srcPicker.setLabel(result.language, (_allLangs.find(lang => lang.code === result.language) || {}).name || result.language);
       document.getElementById('results').classList.add('hidden');
-      localSpeechStatus.textContent = `Local CTC transcript (audio: ${result.duration_s.toFixed(2)} s) using the ${result.language} model${result.checkpoint_name ? ' · '+result.checkpoint_name : ''}. Accuracy is unverified; review the text, then select Translate & Explain.`;
+      localSpeechStatus.textContent = `Local CTC transcript (audio: ${result.duration_s.toFixed(2)} s) using the ${result.language} model${result.checkpoint_name ? ' · '+result.checkpoint_name : ''}. Accuracy is unverified; review the text, then select Analyze.`;
       _lastLocalAudio = {file, transcript: result.transcript};
       saveCorrection?.classList.remove('hidden');
     } catch (error) {
@@ -829,7 +852,7 @@ let _micActive  = false;
 let _recognition = null;
 
 if (!("SpeechRecognition" in window || "webkitSpeechRecognition" in window)) {
-  micBtn.style.opacity = "0.4";
+  micBtn.classList.add("is-unsupported");
   micBtn.title = "Voice input needs Chrome or Edge";
   micBtn.addEventListener("click", () => alert("Voice input works in Chrome or Edge. Please open LinguaForge in one of those browsers."));
 } else {
@@ -848,7 +871,7 @@ if (!("SpeechRecognition" in window || "webkitSpeechRecognition" in window)) {
       document.getElementById('results').classList.add('hidden');
     };
     let speechError = false;
-    micStatus.textContent = "🔴 Listening… speak now";
+    micStatus.textContent = "Listening. Speak now.";
     _recognition.onerror  = e  => {
       if (e.error !== "aborted") {
         speechError = true; micStatus.textContent = `Browser speech input unavailable: ${e.error}`;
@@ -871,7 +894,7 @@ function openFlashcards() {
   document.getElementById("fc-drawer").classList.remove("hidden");
   document.getElementById("fc-overlay").classList.remove("hidden");
   refreshDeck().catch(error => {
-    document.getElementById("deck-stats-inline").textContent = `— unavailable: ${error.message}`;
+    document.getElementById("deck-stats-inline").textContent = `(unavailable: ${error.message})`;
     document.getElementById("review-area").textContent = `Cannot load cards: ${error.message}`;
   });
 }
@@ -896,7 +919,7 @@ document.getElementById("add-btn").addEventListener("click", async () => {
     document.getElementById("add-back").value  = "";
     button.textContent = "Add";
     await refreshDeck();
-  } catch (error) { button.textContent = "Save failed — retry"; button.title = error.message; }
+  } catch (error) { button.textContent = "Save failed. Retry"; button.title = error.message; }
   finally { button.disabled = false; }
 });
 
@@ -916,7 +939,7 @@ function renderCardContext(card) {
 async function refreshDeck(preserveReview = false) {
   const data = await api("/api/deck");
   const s    = data.stats;
-  document.getElementById("deck-stats-inline").textContent = `— ${s.cards} cards · ${s.due} due`;
+  document.getElementById("deck-stats-inline").textContent = `${s.cards} cards, ${s.due} due`;
 
   const tbody = document.querySelector("#deck-table tbody");
   tbody.innerHTML = "";
@@ -924,14 +947,14 @@ async function refreshDeck(preserveReview = false) {
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${escHtml(c.front)}</td>
-      <td style="color:var(--text-2)">${escHtml(c.back)}${renderCardContext(c)}</td>
-      <td style="color:var(--text-3)">${escHtml(c.lang)}</td>
-      <td>${c.is_due ? `<span class="due-pill">DUE</span>` : c.srs.due_date}</td>
-      <td style="color:var(--text-2)">${c.srs.ease_factor}</td>
-      <td style="color:var(--text-2)">${c.srs.interval}d</td>
+      <td>${escHtml(c.back)}${renderCardContext(c)}</td>
+      <td class="dim">${escHtml(c.lang)}</td>
+      <td>${c.is_due ? `<span class="due-pill">due</span>` : escHtml(c.srs.due_date)}</td>
+      <td class="num">${c.srs.ease_factor}</td>
+      <td class="num">${c.srs.interval}d</td>
       <td></td>`;
     const d = document.createElement("button");
-    d.className = "btn-del btn-small"; d.textContent = "✕";
+    d.className = "btn-del btn-small"; d.textContent = "Delete";
     d.setAttribute("aria-label", `Delete card: ${c.front}`);
     d.addEventListener("click", async () => { await api("/api/delete_card", { card_id: c.id }); refreshDeck(); });
     tr.querySelector("td:last-child").appendChild(d);
@@ -984,11 +1007,11 @@ document.getElementById("exercise-start")?.addEventListener("click", async () =>
 function renderReview() {
   const area = document.getElementById("review-area");
   if (!_reviewQ.length) {
-    area.innerHTML = `<p class="muted-sm">Nothing due — add cards or come back later.</p>`;
+    area.innerHTML = `<p class="muted-sm">Nothing is due. Add cards or come back later.</p>`;
     return;
   }
   if (_reviewIdx >= _reviewQ.length) {
-    area.innerHTML = `<p class="muted-sm">Session done ✓ — ${_reviewQ.length} card${_reviewQ.length>1?"s":""} reviewed.</p>`;
+    area.innerHTML = `<p class="muted-sm">Session done. ${_reviewQ.length} card${_reviewQ.length>1?"s":""} reviewed.</p>`;
     return;
   }
   const card = _reviewQ[_reviewIdx];
@@ -1018,11 +1041,11 @@ function renderReview() {
         try { await api("/api/review", { card_id: card.id, button: b.dataset.btn }); }
         catch (error) {
           buttons.forEach(button => { button.disabled = false; });
-          b.textContent = "Review failed — retry"; b.title = error.message; return;
+          b.textContent = "Review failed. Retry"; b.title = error.message; return;
         }
         _reviewIdx++; renderReview();
         refreshDeck(true).catch(error => {
-          document.getElementById("deck-stats-inline").textContent = `— refresh unavailable: ${error.message}`;
+          document.getElementById("deck-stats-inline").textContent = `(refresh unavailable: ${error.message})`;
         });
       });
     });
@@ -1030,5 +1053,5 @@ function renderReview() {
 }
 
 refreshDeck().catch(error => {
-  document.getElementById("deck-stats-inline").textContent = `— unavailable: ${error.message}`;
+  document.getElementById("deck-stats-inline").textContent = `(unavailable: ${error.message})`;
 });
