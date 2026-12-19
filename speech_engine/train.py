@@ -2,8 +2,8 @@
 
 Linear warmup then cosine decay of the learning rate, gradient clipping,
 optional SpecAugment and mixed precision (CUDA), and checkpoints
-(``latest.pt`` every epoch, ``best.pt`` on improved dev loss) that resume
-exactly, including sampler and RNG state.
+(``latest.pt`` every ``save_every`` epochs, ``best.pt`` on improved dev
+loss) that resume exactly, including sampler and RNG state.
 """
 
 from __future__ import annotations

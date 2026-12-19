@@ -28,7 +28,12 @@ def main():
     p.add_argument("--directory", type=Path, required=True)
     p.add_argument("--split", default="dev")
     p.add_argument("--manifest", type=Path)
-    p.add_argument("--limit", type=int, default=20)
+    p.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="score only the first N rows (default: the whole manifest)",
+    )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument(
         "--noise-snr",
@@ -69,7 +74,7 @@ def main():
     p.add_argument("--word-bonuses", type=float, nargs="+", default=[0.5, 1.0, 2.0])
     p.add_argument("--word-order", type=int, choices=(3, 4, 5), default=3)
     a = p.parse_args()
-    if a.limit < 1:
+    if a.limit is not None and a.limit < 1:
         p.error("--limit must be positive")
     if a.noise_snr is not None and not -5 <= a.noise_snr <= 40:
         p.error("Noise SNR must be within -5..40 dB")
@@ -289,7 +294,7 @@ def main():
             "seed": 127,
             "limits": "Controlled perturbation, not genuine environmental recordings",
         },
-        "limits": "CTC probabilities + optional training-only character backoff scores. No dictionary correction or pretrained weights. Decoding time excludes cached acoustic inference. Select settings on development only; limited English read-speech.",
+        "limits": "CTC probabilities + optional training-only character and word n-gram backoff scores. No dictionary correction or pretrained weights. Decoding time excludes cached acoustic inference. Select settings on development only; limited English read-speech.",
     }
     a.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
 

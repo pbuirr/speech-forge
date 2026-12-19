@@ -10,8 +10,6 @@ requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26.0",
     "soundfile>=0.12.1",
-    "matplotlib>=3.8.0",
-    "scipy>=1.12.0",
 ]
 
 # PyTorch install varies by platform (CPU / CUDA / MPS).
@@ -22,11 +20,12 @@ dependencies = [
 
 [project.optional-dependencies]
 record = ["sounddevice>=0.4.6"]
-dev    = ["pytest>=8.0", "ruff>=0.6", "jupyter>=1.0", "ipykernel>=6.0"]
+plots  = ["matplotlib>=3.8.0"]  # spectrogram and attention plots in the demos
+dev    = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["speech_engine*", "linguistic_engine*", "learning_engine*", "tts_engine*"]
+include = ["speech_engine*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
