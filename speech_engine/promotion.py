@@ -95,7 +95,7 @@ def load_history(path: Path) -> list[dict]:
 
 
 def current_model(history: list[dict]) -> dict | None:
-    """The most recently promoted entry, which is the model the app should be using."""
+    """The most recently promoted entry: the checkpoint and decoding mode the app should use."""
     promoted = [entry for entry in history if entry["promoted"]]
     return promoted[-1] if promoted else None
 

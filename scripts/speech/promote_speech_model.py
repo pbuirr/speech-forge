@@ -64,8 +64,12 @@ def main():
     if actual != checkpoint_sha:
         p.error("The reports were not made from this candidate's best.pt")
     history = load_history(a.history)
-    if any(entry["checkpoint_sha256"] == checkpoint_sha for entry in history):
-        p.error("This checkpoint has already been through the promotion check")
+    # A new decoding setup for the same checkpoint is a new candidate.
+    if any(
+        entry["checkpoint_sha256"] == checkpoint_sha and entry["mode"] == a.mode
+        for entry in history
+    ):
+        p.error("This checkpoint and decoding mode have already been through the check")
     champion = current_model(history)
     champion_scores = champion["scores"] if champion else None
     if a.champion_report:

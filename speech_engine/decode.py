@@ -3,7 +3,7 @@
 Greedy decoding takes the best token per frame, then removes repeats and
 blanks. Prefix beam search keeps the k best prefixes in log space and can add
 a character n-gram language model score (shallow fusion) with a per-token
-reward.
+reward, and a word n-gram score each time a word is completed.
 """
 
 from __future__ import annotations
@@ -66,6 +66,9 @@ def prefix_beam_search(
     lm=None,
     lm_weight: float = 0.0,
     token_reward: float = 0.0,
+    word_lm=None,
+    word_weight: float = 0.0,
+    word_bonus: float = 0.0,
 ) -> str:
     """CTC prefix beam search for a single sequence.
 
@@ -73,6 +76,12 @@ def prefix_beam_search(
         log_probs_1d: (T, vocab_size) log-probabilities for one example
         tokenizer:    CharTokenizer
         beam_width:   number of active hypotheses to maintain
+        word_lm:      optional word n-gram model (``score(word, context)``); its
+                      score is added when a space completes a word, and for
+                      the last word at the end
+        word_weight:  scale for the word score
+        word_bonus:   reward per completed word, so the word score doesn't
+                      simply favour fewer, longer words
 
     Returns:
         str — the most probable decoded text
@@ -103,11 +112,35 @@ def prefix_beam_search(
 
     After each time step, prune beam to top beam_width by log(Pb + Pn).
     """
-    if beam_width < 1 or lm_weight < 0:
-        raise ValueError("Beam width must be positive and LM weight nonnegative")
+    if beam_width < 1 or lm_weight < 0 or word_weight < 0:
+        raise ValueError("Beam width must be positive and LM weights nonnegative")
     # Optional training-only character n-gram shallow fusion. Backoff scores
     # are ranking scores, not calibrated probabilities or verified corrections.
     lm_scores = {(): 0.0}
+    use_words = word_lm is not None and word_weight > 0
+    space = tokenizer._char_to_id.get(" ")
+    # prefix -> (word score so far, completed words, current partial word)
+    word_state = {(): (0.0, (), "")}
+
+    def word_context(words):
+        size = getattr(word_lm, "context_size", 2)
+        return ["<s>"] * max(0, size - len(words)) + list(words[-size:])
+
+    def word_score(word, words):
+        return word_weight * word_lm.score(word, word_context(words)) + word_bonus
+
+    def words_for(prefix):
+        if prefix not in word_state:
+            total, words, partial = words_for(prefix[:-1])
+            if prefix[-1] == space:
+                if partial:
+                    total += word_score(partial, words)
+                    words = words + (partial,)
+                partial = ""
+            else:
+                partial += tokenizer._id_to_char.get(prefix[-1], "")
+            word_state[prefix] = (total, words, partial)
+        return word_state[prefix]
 
     def rank(key, probabilities):
         prefix = key[0]
@@ -123,7 +156,17 @@ def prefix_beam_search(
             bonus = lm_weight * lm_scores[prefix]
         else:
             bonus = 0.0
+        if use_words:
+            bonus += words_for(prefix)[0]
         return _logsumexp(*probabilities) + bonus + token_reward * len(prefix)
+
+    def final_rank(key, probabilities):
+        score = rank(key, probabilities)
+        if use_words:
+            _, words, partial = words_for(key[0])
+            if partial:
+                score += word_score(partial, words)
+        return score
 
     BLANK = tokenizer.blank_id
     # Skip tokens that should never appear in CTC output
@@ -183,9 +226,11 @@ def prefix_beam_search(
         if lm is not None and lm_weight:
             # Only surviving prefixes can become parents on the next frame.
             lm_scores = {key[0]: lm_scores[key[0]] for key in beam}
+        if use_words:
+            word_state = {key[0]: word_state[key[0]] for key in beam}
 
     # Return the best prefix (highest total log-probability)
-    best_key = max(beam, key=lambda k: rank(k, beam[k]))
+    best_key = max(beam, key=lambda k: final_rank(k, beam[k]))
     best_prefix_ids = list(best_key[0])
     return tokenizer.decode(best_prefix_ids, skip_special=True)
 
@@ -197,6 +242,9 @@ def beam_decode(
     lm=None,
     lm_weight: float = 0.0,
     token_reward: float = 0.0,
+    word_lm=None,
+    word_weight: float = 0.0,
+    word_bonus: float = 0.0,
 ) -> list[str]:
     """Run ``prefix_beam_search`` on each element of a batch.
 
@@ -224,6 +272,9 @@ def beam_decode(
             lm=lm,
             lm_weight=lm_weight,
             token_reward=token_reward,
+            word_lm=word_lm,
+            word_weight=word_weight,
+            word_bonus=word_bonus,
         )
         results.append(text)
 

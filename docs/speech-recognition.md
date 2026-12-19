@@ -15,6 +15,7 @@ audio (16 kHz) → log-Mel (80 × T, 10 ms frames)
 - Sizes: `compact` (0.8M parameters), `wide` (3.0M) and `full` (4.8M). The selected model is `full`.
 - Output units are characters (a–z, space, apostrophe, hyphen), so there's no fixed word vocabulary.
 - Decoding: beam width 10, character 5-gram stupid-backoff LM built from the training transcripts only, LM weight 0.2, per-character reward 0.2. On dev this beats greedy decoding by about 6 WER points (54.0% → 48.2%).
+- Word-level option: a word 3-gram model built from the same training transcripts, added each time the beam completes a word, with a small reward per word so it doesn't just favour fewer words (`evaluate_speech_decoding.py --mode word` tries several weights on dev).
 
 ## Data
 

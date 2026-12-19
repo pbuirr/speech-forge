@@ -76,14 +76,14 @@ def test_promote_script_end_to_end(tmp_path, monkeypatch):
 
     history = tmp_path / "history.jsonl"
 
-    def run(name, wer):
+    def run(name, wer, mode="lm02"):
         folder = tmp_path / name
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
         (folder / "best.pt").write_bytes(name.encode())
         sha = hashlib.sha256(name.encode()).hexdigest()
-        path = tmp_path / f"{name}.json"
-        path.write_text(json.dumps(report(sha, wer)), encoding="utf-8")
-        argv = ["x", "--candidate", str(folder), "--report", f"clean={path}"]
+        path = tmp_path / f"{name}_{mode}.json"
+        path.write_text(json.dumps(report(sha, wer, mode=mode)), encoding="utf-8")
+        argv = ["x", "--candidate", str(folder), "--report", f"clean={path}", "--mode", mode]
         monkeypatch.setattr(sys, "argv", argv + ["--history", str(history)])
         with pytest.raises(SystemExit) as stop:
             script.main()
@@ -92,7 +92,12 @@ def test_promote_script_end_to_end(tmp_path, monkeypatch):
     assert run("first", 0.30) == 0
     assert run("worse", 0.35) == 1
     assert run("better", 0.25) == 0
+    # Same checkpoint with a better decoder is a new candidate; the same pair twice is refused.
+    assert run("better", 0.20, mode="word_w0.5_b1") == 0
+    with pytest.raises(SystemExit) as again:
+        script.main()
+    assert again.value.code == 2
     entries = load_history(history)
-    assert [e["promoted"] for e in entries] == [True, False, True]
+    assert [e["promoted"] for e in entries] == [True, False, True, True]
     assert entries[2]["compared_with"] == 1
-    assert current_model(entries)["directory"].endswith("better")
+    assert current_model(entries)["mode"] == "word_w0.5_b1"

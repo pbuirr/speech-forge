@@ -55,9 +55,19 @@ def main():
     )
     p.add_argument(
         "--mode",
-        choices=["compare", "greedy", "beam", "lm01", "lm02", "greedy_lm02"],
+        choices=["compare", "greedy", "beam", "lm01", "lm02", "greedy_lm02", "word"],
         default="compare",
+        help="word: lm02 plus one variant per --word-weights x --word-bonuses pair",
     )
+    p.add_argument(
+        "--word-weights",
+        type=float,
+        nargs="+",
+        default=[0.3, 0.5, 0.8],
+        help="Word n-gram weights to try in --mode word; choose on development only",
+    )
+    p.add_argument("--word-bonuses", type=float, nargs="+", default=[0.5, 1.0, 2.0])
+    p.add_argument("--word-order", type=int, choices=(3, 4, 5), default=3)
     a = p.parse_args()
     if a.limit < 1:
         p.error("--limit must be positive")
@@ -99,6 +109,12 @@ def main():
     lm.train([list(normalize_text(text, tok.normalization)) for _, text in lm_training])
     lm.finalize()
     lm_build_elapsed = time.perf_counter() - lm_started
+    word_lm = None
+    if a.mode == "word":
+        # Word n-grams from the same training-only transcripts as the character LM.
+        word_lm = NgramLM(min_count=1, order=a.word_order)
+        word_lm.train([normalize_text(text, tok.normalization).split() for _, text in lm_training])
+        word_lm.finalize()
     manifest = a.manifest or a.directory / (a.split + ".tsv")
     rows = load_manifest(manifest)[: a.limit]
     if not rows:
@@ -154,12 +170,23 @@ def main():
             refs.append(tok.decode(batch["tokens"][0, : int(batch["token_lengths"][0])].tolist()))
     acoustic_elapsed = time.perf_counter() - acoustic_started
     audio_seconds = sum(sf.info(path).duration for path, _ in rows)
-    variants = {"greedy": (0, 0), "beam": (0, 0), "lm01": (0.1, 0.1), "lm02": (0.2, 0.2)}
+    variants = {
+        "greedy": (0, 0, 0, 0),
+        "beam": (0, 0, 0, 0),
+        "lm01": (0.1, 0.1, 0, 0),
+        "lm02": (0.2, 0.2, 0, 0),
+    }
+    if a.mode == "word":
+        for w in a.word_weights:
+            for b in a.word_bonuses:
+                variants[f"word_w{w:g}_b{b:g}"] = (0.2, 0.2, w, b)
     metrics = {}
-    for mode, (weight, reward) in variants.items():
+    for mode, (weight, reward, word_weight, word_bonus) in variants.items():
         if a.mode == "greedy_lm02" and mode not in ("greedy", "lm02"):
             continue
-        if a.mode not in ("compare", "greedy_lm02") and mode != a.mode:
+        if a.mode == "word" and not (mode == "lm02" or mode.startswith("word_")):
+            continue
+        if a.mode not in ("compare", "greedy_lm02", "word") and mode != a.mode:
             continue
         started = time.perf_counter()
         hyps = []
@@ -168,7 +195,15 @@ def main():
                 greedy_decode(logits, tok)
                 if mode == "greedy"
                 else beam_decode(
-                    logits, tok, beam_width=10, lm=lm, lm_weight=weight, token_reward=reward
+                    logits,
+                    tok,
+                    beam_width=10,
+                    lm=lm,
+                    lm_weight=weight,
+                    token_reward=reward,
+                    word_lm=word_lm,
+                    word_weight=word_weight,
+                    word_bonus=word_bonus,
                 )
             )
         metrics[mode] = {
@@ -177,6 +212,8 @@ def main():
             "decode_elapsed_s": time.perf_counter() - started,
             "lm_weight": weight,
             "token_reward": reward,
+            "word_weight": word_weight,
+            "word_bonus": word_bonus,
             "rows": [
                 {
                     "file": path,
@@ -232,6 +269,7 @@ def main():
         "split": a.split,
         "metrics": metrics,
         "lm_order": a.lm_order,
+        "word_lm_order": a.word_order if word_lm else None,
         "lm_build_elapsed_s": lm_build_elapsed,
         "acoustic_and_feature_elapsed_s": acoustic_elapsed,
         "speaker_disjoint_from_training": True,
