@@ -10,7 +10,9 @@ Every experiment that changed a decision, newest first. Development sets are use
 
 | Date | Model | Training | Dev WER + LM | Test WER + LM | Test CER + LM | Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-10-13 | Full CNN–BiLSTM, 4.8M params | 465 h, ~400k draws, SpecAugment + speed perturbation | **48.2%** | **22.5%** | **7.9%** | Selected |
+| 2026-12-19 | Full CNN–BiLSTM, 4.8M params | 465 h, 384 cycles (~1.6M draws), SpecAugment + speed perturbation, mixed precision, HCC Swan | **38.4%** | **14.1%** | **4.6%** | Selected: promoted over the Swan rerun below |
+| 2026-12-18 | Full CNN–BiLSTM, 4.8M params | Same settings as the 2026-10-13 run, rerun on HCC Swan with mixed precision | — | 24.0% | 8.1% | Reproduction; first entry in the model history |
+| 2026-10-13 | Full CNN–BiLSTM, 4.8M params | 465 h, ~400k draws, SpecAugment + speed perturbation | 48.2% | 22.5% | 7.9% | Selected at the time |
 | 2026-10-13 | Full CNN–BiLSTM, 4.8M params | 102 h, 96 cycles, SpecAugment + speed perturbation | 54.5% | — | — | Beat wide model on dev; scaled up |
 | 2026-10-13 | Wide CNN–BiLSTM, 3.0M params | 102 h, 96 cycles, SpecAugment + speed perturbation | 58.1% | — | — | Rejected: augmentation hurt at this size |
 | 2026-10-12 | Wide CNN–BiLSTM, 3.0M params | 102 h, 96 cycles | 55.8% | 30.3% | 10.5% | Selected at the time |
@@ -18,7 +20,9 @@ Every experiment that changed a decision, newest first. Development sets are use
 
 **Main finding.** The 24-cycle baseline was undertrained, not too small: dev loss fell every cycle until the learning-rate schedule ended (1.8 passes over the data). Four times the training on the same model and data took dev loss from 1.196 to 1.035 and test WER from 47.6% to 30.3%.
 
-**Still weak.** Regional speech: on the 465 h model, dev WER is 50.0% (Scottish), 66.4% (Northern) and 78.1% (Irish), each from a single speaker code. All results use one training seed.
+**Training longer, again.** The 465 h model had the same problem as the 24-cycle baseline: dev loss was still falling when the schedule ended. On UNL's HCC Swan cluster (one NVIDIA L40S), 96 cycles take about 40 minutes instead of about 3 hours, so 4× longer became practical. Same model, same data: test WER went from 24.0% to 14.1%, and on the harder LibriSpeech test-other sample (132 recordings) from 47.6% to 35.8%. Both runs were scored on the same recordings, and the 160 test clips are the same ones used for the 2026-10-13 row (checked by hashing the sorted file names). The promotion decisions are kept in `results/speech_model_history.jsonl`.
+
+**Still weak.** Regional speech: on the October 465 h model, dev WER is 50.0% (Scottish), 66.4% (Northern) and 78.1% (Irish), each from a single speaker code. All results use one training seed.
 
 ## Translation (Spanish → English)
 

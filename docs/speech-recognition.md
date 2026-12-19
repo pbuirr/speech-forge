@@ -34,16 +34,17 @@ Every split is speaker-disjoint. The test sample was picked by hashing file name
 - Batches are bucketed by length to cut down on padding.
 - SpecAugment: 2 frequency masks and 2 time masks, filled with the utterance mean.
 - Speed perturbation at 0.9 / 1.0 / 1.1. The slowed and sped-up features are cached separately.
-- Mixed precision is available on CUDA (`--amp`); the selected run didn't use it.
+- Mixed precision is available on CUDA (`--amp`). The selected run used it; the October run on the RTX 3050 didn't.
 - Checkpoints save model, optimizer, sampler and RNG state, so a resumed run matches an uninterrupted one exactly (there's a test for this).
 
-The selected run: 96 cycles × 4,166 utterances (about 400k draws, roughly 3 passes over the data), batch size 16, seed 839, on an RTX 3050 (8 GB). Those settings are also saved in the run's `evaluation.json`.
+The selected run: 384 cycles × 4,166 utterances (about 1.6M draws, roughly 12 passes over the data), batch size 16, seed 839, on one NVIDIA L40S on UNL's HCC Swan cluster, in about 3.5 hours. The earlier October run used 96 cycles on an RTX 3050 (8 GB). Each run's settings are saved in its `evaluation.json`.
 
 ## What changed the results
 
 1. **Training length.** The first model's dev loss was still dropping when the learning-rate schedule ended. Training the same model 4× longer took test WER from 47.6% to 30.3%.
 2. **Augmentation needs capacity.** SpecAugment and speed perturbation made the 3.0M model worse on dev (55.8% → 58.1%) but helped the 4.8M model (54.5%). The smaller model was already short on capacity.
 3. **More data.** Adding train-clean-360 (102 h → 465 h) with the 4.8M model gave 48.2% dev and 22.5% test WER.
+4. **Training length, again.** That model was also stopped early. Training it 4× longer took dev WER to 38.4% and test WER to 14.1% (24.0% for a rerun of the shorter schedule on the same machine).
 
 The full table is in [RESULTS.md](../RESULTS.md).
 

@@ -8,7 +8,7 @@ The goal is a tool that helps you learn a language from real material (videos, a
 
 | Component | What it does | Best measured result |
 | --- | --- | --- |
-| Speech recognition (English) | CNN + BiLSTM acoustic model trained with CTC, character language model for decoding | **22.5% WER, 7.9% CER** on 160 held-out LibriSpeech test-clean recordings from 40 unseen speakers |
+| Speech recognition (English) | CNN + BiLSTM acoustic model trained with CTC, character language model for decoding | **14.1% WER, 4.6% CER** on 160 held-out LibriSpeech test-clean recordings from 40 unseen speakers |
 | Translation (Spanish → English) | Transformer encoder–decoder with BPE subwords | **27.7 BLEU** on clean news sentences with an older, larger model I trained (the currently installed model scores 16.2) |
 | Word analysis (English, Turkish) | Corpus-backed lemmas and features, HMM part-of-speech tagger with calibrated confidence | **90.2%** POS accuracy on UD English-EWT test (gold tokens) |
 | Dependency parsing (English, Turkish) | Transition-based parser trained on Universal Dependencies | **72.5 LAS** English-EWT, **45.3 LAS** Turkish-BOUN |
@@ -41,7 +41,7 @@ More detail on each part:
 
 A few results changed how I worked:
 
-- **My speech model wasn't too small. It was barely trained.** Development loss was still falling when the learning-rate schedule ended (about 1.8 passes over the data). Training the same model four times longer cut test WER from 47.6% to 30.3%. Adding 360 more hours of audio and a slightly larger model brought it to 22.5%.
+- **My speech model wasn't too small. It was barely trained.** Development loss was still falling when the learning-rate schedule ended (about 1.8 passes over the data). Training the same model four times longer cut test WER from 47.6% to 30.3%. Adding 360 more hours of audio and a slightly larger model brought it to 22.5%, and training that model four times longer on UNL's Swan cluster brought it to 14.1%.
 - **My translation test set was contaminated for an older model.** Before comparing against an older model I'd trained, I checked overlap between its training data and my test sets. It had seen 99.5% of my short-sentence test, so I only compared on news sets with no overlap.
 - **Rule-based grammar checks need measuring too.** Run over 29,211 sentences from published books, where almost every flag is a false alarm, the checker flagged 22% of them, mostly for passive voice. I turned passive voice and sentence length into style hints and fixed the rules behind the rest. That took the sentences with error- or warning-level flags from 347 to 184.
 
