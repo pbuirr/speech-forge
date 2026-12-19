@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import argparse
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -52,6 +53,12 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 DECK_PATH = PROJECT_ROOT / "data" / "decks" / "web.json"
 CORRECTIONS_DIR = PROJECT_ROOT / "data" / "speech_corrections"
 PORT = 8765
+# A 2 MB WAV is about 2.7 MB as base64 inside JSON (speech corrections).
+MAX_JSON_BYTES = 3 * 1024 * 1024
+WAV_CONTENT_TYPES = {"audio/wav", "audio/x-wav", "audio/wave"}
+# Flashcard handlers load, change and save one JSON file. The server is
+# threaded, so two requests at once could each save over the other's change.
+_DECK_LOCK = threading.Lock()
 NMT_DEVICE = "cpu"
 local_asr = LocalCTCRecognizer(
     PROJECT_ROOT / "checkpoints" / "best.pt",
@@ -205,11 +212,71 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _read_json(self) -> dict:
-        length = int(self.headers.get("Content-Length", 0))
+    def _reject(self, message: str, status: int) -> None:
+        # The body may not have been read, so don't reuse the connection.
+        self.close_connection = True
+        self._send_json({"error": message}, status)
+
+    def _port(self) -> int:
+        return self.server.server_address[1] if self.server is not None else PORT
+
+    def _bad_origin(self) -> str | None:
+        """Return an error message if the request did not come from this app's page.
+
+        Checking Host blocks DNS rebinding (an outside site whose name points at
+        127.0.0.1). Checking Origin blocks other sites posting to the API.
+        """
+        port = self._port()
+        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        host = self.headers.get("Host")
+        # Browsers always send Host; plain HTTP/1.0 clients and tests may not.
+        if host is not None and host.strip().lower() not in hosts:
+            return "Unexpected Host header"
+        origin = self.headers.get("Origin")
+        if origin is not None and origin.strip().lower() not in {f"http://{h}" for h in hosts}:
+            return "Cross-origin requests are not allowed"
+        return None
+
+    def _content_length(self, limit: int) -> int | None:
+        """Parse Content-Length; on a problem send the error and return None."""
+        raw = self.headers.get("Content-Length")
+        if raw is None:
+            self._reject("Content-Length is required", 411)
+            return None
+        try:
+            length = int(raw)
+        except ValueError:
+            length = -1
+        if length < 0:
+            self._reject("Content-Length must be a non-negative integer", 400)
+            return None
+        if length > limit:
+            self._reject(f"Request body is larger than {limit} bytes", 413)
+            return None
+        return length
+
+    def _media_type(self) -> str:
+        return self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+
+    def _read_json(self) -> dict | None:
+        """Read a JSON object body; on a problem send the error and return None."""
+        if self._media_type() != "application/json":
+            self._reject("Content-Type must be application/json", 415)
+            return None
+        length = self._content_length(MAX_JSON_BYTES)
+        if length is None:
+            return None
         if length == 0:
             return {}
-        return json.loads(self.rfile.read(length))
+        try:
+            data = json.loads(self.rfile.read(length))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._send_json({"error": "Body is not valid JSON"}, 400)
+            return None
+        if not isinstance(data, dict):
+            self._send_json({"error": "Body must be a JSON object"}, 400)
+            return None
+        return data
 
     def log_message(self, fmt, *args) -> None:  # quiet the default access log
         pass
@@ -217,6 +284,9 @@ class Handler(BaseHTTPRequestHandler):
     # routing
 
     def do_GET(self) -> None:
+        error = self._bad_origin()
+        if error:
+            return self._reject(error, 403)
         path = urlparse(self.path).path
         if path == "/api/speech":
             return self._send_json(local_asr.status())
@@ -224,7 +294,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_static("index.html")
         if path == "/api/deck":
             try:
-                deck = _load_deck()
+                with _DECK_LOCK:
+                    deck = _load_deck()
                 due_ids = {c.id for c in deck.due()}
                 cards = [dict(c.to_dict(), is_due=c.id in due_ids) for c in deck.all()]
                 return self._send_json({"name": deck.name, "cards": cards, "stats": deck.stats()})
@@ -260,11 +331,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        error = self._bad_origin()
+        if error:
+            return self._reject(error, 403)
         try:
             if path == "/api/transcribe":
-                length = int(self.headers.get("Content-Length", 0))
-                if not 0 < length <= MAX_WAV_BYTES:
-                    return self._send_json({"error": "Provide a PCM WAV file of at most 2 MB"}, 413)
+                if self._media_type() not in WAV_CONTENT_TYPES:
+                    return self._reject("Content-Type must be audio/wav", 415)
+                length = self._content_length(MAX_WAV_BYTES)
+                if length is None:
+                    return None
+                if length == 0:
+                    return self._send_json({"error": "Provide a PCM WAV file of at most 2 MB"}, 400)
                 payload = self.rfile.read(length)
                 try:
                     samples = read_pcm_wav(payload)
@@ -292,12 +370,18 @@ class Handler(BaseHTTPRequestHandler):
                         "duration_s": len(samples) / 16000,
                     }
                 )
-            data = self._read_json()
             handler = _ROUTES.get(path)
             if handler is None:
-                return self._send_json({"error": f"no such endpoint: {path}"}, 404)
+                return self._reject(f"no such endpoint: {path}", 404)
+            data = self._read_json()
+            if data is None:
+                return None
+            if path in _DECK_ROUTES:
+                with _DECK_LOCK:
+                    return handler(self, data)
             return handler(self, data)
         except Exception as e:  # noqa: BLE001 — surface the error to the page, don't crash the server
+            # Error text goes back to the page as is; fine because the server only listens on 127.0.0.1.
             return self._send_json({"error": str(e)}, 500)
 
 
@@ -809,6 +893,9 @@ _ROUTES = {
     "/api/lookup_form": _lookup_form,
     "/api/vad": _vad,
 }
+
+# Routes that load, change and save the deck file; they run under _DECK_LOCK.
+_DECK_ROUTES = {"/api/extract", "/api/add_card", "/api/review", "/api/delete_card"}
 
 
 def main() -> None:
