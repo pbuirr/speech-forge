@@ -1,34 +1,66 @@
 """Spanish verb conjugation tables for the learning features.
 
-Covers six tenses and six persons. Verbs in the built-in list (see
-known_verbs()) have checked tables: regular verbs, verbs with spelling
-changes, common stem-changing verbs and hand-written irregular verbs.
+Covers eight simple tenses, the affirmative imperative and three compound
+tenses, in six persons. Verbs in the built-in list (see known_verbs()) have
+checked tables: regular verbs, verbs with spelling changes, common
+stem-changing verbs and hand-written irregular verbs. The imperfect
+subjunctive, the imperative and the compound tenses are built from the
+checked forms by rules that have no exceptions among these verbs, plus the
+eight irregular tú imperatives (di, haz, ve, pon, sal, sé, ten, ven).
 
-Other -ar/-er/-ir words get a predicted table. The prediction applies the
-regular endings and the spelling rules that follow from the infinitive alone
-(c->qu, g->gu, z->c before e; g->j, c->z/zc before a/o; gu->gü; i->y in
-leer-type and -uir verbs). It cannot know stem changes (e->ie, o->ue, e->i),
-written accents like envío, or irregular forms, because those are properties
-of each verb. Predicted tables say so in verb_class and notes.
+Other -ar/-er/-ir words get a predicted table. If the learned inflection
+model (inflection.py, trained on UniMorph by
+scripts/analysis/train_inflection.py) is present, it predicts every cell
+with a probability. Otherwise the regular endings and the spelling rules
+that follow from the infinitive alone are used, which cannot know stem
+changes, written accents or irregular forms. Predicted tables say so in
+verb_class and notes, and the built-in list always wins over the model.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
 
 #  Data structures
 
-PERSONS = ["yo", "tú", "él/ella", "nosotros", "vosotros", "ellos/ellas"]
-EN_PERSONS = ["I", "you", "he/she", "we", "you all", "they"]
+# usted and ustedes take third-person verb forms.
+PERSONS = ["yo", "tú", "él/ella/usted", "nosotros", "vosotros", "ellos/ellas/ustedes"]
+EN_PERSONS = ["I", "you", "he/she, you (formal)", "we", "you all (Spain)", "they, you all"]
+PERSON_NOTES = {
+    "usted": "usted and ustedes are 'you' (formal, and plural in Latin America); "
+    "they use the third-person forms.",
+    "vosotros": "vosotros is used mainly in Spain. Latin America uses ustedes for 'you all'.",
+}
 
 TENSE_NAMES = {
     "present": "Present (Presente)",
-    "preterite": "Past – preterite (Pretérito indefinido)",
+    "preterite": "Past – preterite (Pretérito indefinido / pretérito perfecto simple)",
     "imperfect": "Past – imperfect (Pretérito imperfecto)",
     "future": "Future (Futuro simple)",
     "conditional": "Conditional (Condicional)",
     "subjunctive": "Present subjunctive (Subjuntivo presente)",
+    "imperfect_subjunctive": "Imperfect subjunctive, -ra (Pretérito imperfecto de subjuntivo)",
+    "imperfect_subjunctive_se": "Imperfect subjunctive, -se form",
+    "imperative": "Imperative, affirmative (Imperativo)",
+    "present_perfect": "Present perfect (Pretérito perfecto compuesto)",
+    "pluperfect": "Pluperfect (Pretérito pluscuamperfecto)",
+    "future_perfect": "Future perfect (Futuro compuesto)",
 }
+
+TENSE_NOTES = {
+    "preterite": "Pretérito indefinido is the traditional name; the RAE grammar calls "
+    "it pretérito perfecto simple.",
+    "imperfect_subjunctive_se": "The -se forms mean the same as the -ra forms and are "
+    "more common in writing and in Spain.",
+    "imperative": "There is no yo form. Negative commands use the present subjunctive: "
+    "no hables, no hable, no habléis, no hablen.",
+    "present_perfect": "haber + past participle; the participle does not change.",
+}
+
+# Order used by the app. The first six are the original tenses.
+TENSE_ORDER = list(TENSE_NAMES)
 
 PREDICTED_LABEL = "predicted (not in the verified list)"
 
@@ -41,11 +73,17 @@ class ConjugationTable:
     gerund_en: str
     participle_es: str
     participle_en: str
-    tenses: dict[str, list[str]]  # tense -> [6 forms]
+    tenses: dict[str, list[str]]  # tense -> [6 forms]; "" where a person has no form
     is_regular: bool
     verb_class: str  # "-ar", "-er", "-ir", "stem-changing", "irregular", or a predicted label
     notes: list[str] = field(default_factory=list)
     predicted: bool = False
+    # Learned-model tables only: overall confidence, per-cell probabilities
+    # (None where the form is derived or absent) and the cells below threshold.
+    confidence: float | None = None
+    cell_confidence: dict[str, list[float | None]] | None = None
+    low_confidence: list[tuple[str, int]] = field(default_factory=list)
+    confidence_threshold: float | None = None
 
 
 #  Built-in verb table  (infinitive -> conjugation data)
@@ -931,6 +969,13 @@ _PREDICTED_NOTE = (
     "(enviar → envío) and irregular forms."
 )
 
+_MODEL_NOTE = (
+    "This verb is not in the verified list. The forms are predicted by a model "
+    "trained on UniMorph Spanish (Wiktionary paradigms) that learns stem changes "
+    "and irregular endings from similar verbs. Forms marked with ? are below "
+    "the model's confidence threshold."
+)
+
 
 def _looks_like_infinitive(word: str) -> bool:
     if word in _NOT_VERBS or len(word) < 4 or not word.isalpha():
@@ -942,10 +987,89 @@ def _looks_like_infinitive(word: str) -> bool:
     return not any(ch in "áéíóú" for ch in word[:-2])
 
 
+#  Tenses derived from other forms
+
+_HABER = {
+    "present_perfect": ["he", "has", "ha", "hemos", "habéis", "han"],
+    "pluperfect": ["había", "habías", "había", "habíamos", "habíais", "habían"],
+    "future_perfect": ["habré", "habrás", "habrá", "habremos", "habréis", "habrán"],
+}
+_TU_IMPERATIVE = {
+    "decir": "di",
+    "hacer": "haz",
+    "ir": "ve",
+    "poner": "pon",
+    "salir": "sal",
+    "ser": "sé",
+    "tener": "ten",
+    "venir": "ven",
+}
+_STRESS = {"a": "á", "e": "é"}
+
+
+def imperfect_subjunctive(preterite: list[str], ending: str = "ra") -> list[str]:
+    """Build the -ra or -se imperfect subjunctive from the preterite.
+
+    Every verb takes the stem of the ellos preterite: hablaron -> habla-,
+    tuvieron -> tuvie-, fueron -> fue-. The nosotros form stresses the
+    vowel before the ending: habláramos, tuviésemos.
+    """
+    stem = preterite[5][:-3]
+    accented = stem[:-1] + _STRESS.get(stem[-1:], stem[-1:])
+    e = ending
+    return [
+        stem + e,
+        stem + e + "s",
+        stem + e,
+        accented + e + "mos",
+        stem + e + "is",
+        stem + e + "n",
+    ]
+
+
+def affirmative_imperative(
+    infinitive: str, present: list[str], subjunctive: list[str]
+) -> list[str]:
+    """tú, usted, nosotros, vosotros, ustedes commands (no yo form).
+
+    tú uses the él form of the present (habla, piensa) except eight short
+    irregular forms. vosotros swaps the final -r for -d (hablad, id).
+    The other persons come from the present subjunctive.
+    """
+    tu = _TU_IMPERATIVE.get(infinitive, present[2])
+    nosotros = "vamos" if infinitive == "ir" else subjunctive[3]
+    return ["", tu, subjunctive[2], nosotros, infinitive[:-1] + "d", subjunctive[5]]
+
+
+def compound_tenses(participle: str) -> dict[str, list[str]]:
+    return {name: [f"{aux} {participle}" for aux in forms] for name, forms in _HABER.items()}
+
+
+def _add_derived(tenses: dict[str, list[str]], infinitive: str, participle: str) -> None:
+    if "imperfect_subjunctive" not in tenses:
+        tenses["imperfect_subjunctive"] = imperfect_subjunctive(tenses["preterite"], "ra")
+    if "imperfect_subjunctive_se" not in tenses:
+        tenses["imperfect_subjunctive_se"] = imperfect_subjunctive(tenses["preterite"], "se")
+    if "imperative" not in tenses:
+        tenses["imperative"] = affirmative_imperative(
+            infinitive, tenses["present"], tenses["subjunctive"]
+        )
+    tenses.update(compound_tenses(participle))
+
+
+def _ordered(tenses: dict[str, list[str]]) -> dict[str, list[str]]:
+    return {t: tenses[t] for t in TENSE_ORDER if t in tenses}
+
+
+#  Predicted tables for verbs outside the built-in list
+
+
 def _infer_regular(infinitive: str) -> ConjugationTable | None:
     if not _looks_like_infinitive(infinitive):
         return None
     g = _generate(infinitive)
+    tenses = g["tenses"]
+    _add_derived(tenses, infinitive, g["participle"])
     return ConjugationTable(
         infinitive=infinitive,
         english="no translation in the verb list",
@@ -953,11 +1077,90 @@ def _infer_regular(infinitive: str) -> ConjugationTable | None:
         gerund_en="no gloss",
         participle_es=g["participle"],
         participle_en="no gloss",
-        tenses=g["tenses"],
+        tenses=_ordered(tenses),
         is_regular=True,
         verb_class=f"-{infinitive[-2:]}, {PREDICTED_LABEL}",
         notes=[_PREDICTED_NOTE],
         predicted=True,
+    )
+
+
+DEFAULT_MODEL_PATH = (
+    Path(__file__).resolve().parents[2] / "data" / "linguistics" / "inflection" / "es.json"
+)
+DEFAULT_THRESHOLD = 0.9
+_model_state: dict = {"model": None, "loaded": False, "path": DEFAULT_MODEL_PATH}
+
+
+def set_inflection_model(model=None, path=None) -> None:
+    """Use this model (or the file at path) for verbs outside the verified list.
+
+    With neither argument the model is switched off and predicted tables use
+    the regular-pattern rules.
+    """
+    if path is not None:
+        _model_state.update(model=None, loaded=False, path=Path(path))
+    else:
+        _model_state.update(model=model, loaded=True)
+
+
+def inflection_model():
+    """The learned model, loaded from DEFAULT_MODEL_PATH on first use (or None)."""
+    if not _model_state["loaded"]:
+        from linguaforge.linguistics.inflection import InflectionModel
+
+        path = _model_state["path"]
+        _model_state["model"] = InflectionModel.load(path) if Path(path).exists() else None
+        _model_state["loaded"] = True
+    return _model_state["model"]
+
+
+def _infer_with_model(infinitive: str, model) -> ConjugationTable | None:
+    from linguaforge.linguistics.inflection import predicted_paradigm
+
+    if not _looks_like_infinitive(infinitive):
+        return None
+    pred = predicted_paradigm(model, infinitive)
+    tenses = pred["tenses"]
+    probs = pred["probabilities"]
+    if any(not f for t, forms in tenses.items() for i, f in enumerate(forms) if probs[t][i]):
+        return None  # some cell has no applicable edit; fall back to the rules
+    participle, p_part = pred["participle"]
+    gerund, p_ger = pred["gerund"]
+    if not participle or not gerund:
+        return None
+    compound = compound_tenses(participle)
+    tenses.update(compound)
+    for name in compound:
+        probs[name] = [round(p_part, 4)] * 6
+    threshold = float(model.meta.get("flag_below", DEFAULT_THRESHOLD))
+    cells = [p for forms in probs.values() for p in forms if p is not None] + [p_ger, p_part]
+    low = [
+        (t, i)
+        for t, ps in probs.items()
+        for i, p in enumerate(ps)
+        if p is not None and p < threshold
+    ]
+    notes = [_MODEL_NOTE]
+    neighbours = pred.get("neighbours") or []
+    if neighbours:
+        notes.append("Closest verbs in the training data: " + ", ".join(neighbours[:3]))
+    return ConjugationTable(
+        infinitive=infinitive,
+        english="no translation in the verb list",
+        gerund_es=gerund,
+        gerund_en="no gloss",
+        participle_es=participle,
+        participle_en="no gloss",
+        tenses=_ordered(tenses),
+        is_regular=False,
+        verb_class=f"-{infinitive[-2:]}, {PREDICTED_LABEL}",
+        notes=notes,
+        predicted=True,
+        confidence=round(min(cells), 4),
+        cell_confidence=_ordered(probs),
+        low_confidence=low,
+        confidence_threshold=threshold,
     )
 
 
@@ -968,12 +1171,14 @@ def conjugate(infinitive: str) -> ConjugationTable | None:
     """Return a conjugation table for a Spanish infinitive.
 
     Built-in verbs get their checked table. Other -ar/-er/-ir words get a
-    table marked predicted=True. Returns None for words that cannot be
-    infinitives.
+    table marked predicted=True, from the learned model when it is
+    available. Returns None for words that cannot be infinitives.
     """
     key = infinitive.lower().strip()
     if key in _VERB_DB:
         en, ger_es, ger_en, part_es, part_en, tenses, is_reg, notes = _VERB_DB[key]
+        tenses = {t: list(f) for t, f in tenses.items()}
+        _add_derived(tenses, key, part_es)
         return ConjugationTable(
             infinitive=key,
             english=en,
@@ -981,24 +1186,35 @@ def conjugate(infinitive: str) -> ConjugationTable | None:
             gerund_en=ger_en,
             participle_es=part_es,
             participle_en=part_en,
-            tenses={t: list(f) for t, f in tenses.items()},
+            tenses=_ordered(tenses),
             is_regular=is_reg,
             verb_class=_VERB_CLASS.get(key, "irregular"),
             notes=list(notes),
         )
+    model = inflection_model()
+    if model is not None:
+        table = _infer_with_model(key, model)
+        if table is not None:
+            return table
     return _infer_regular(key)
+
+
+@lru_cache(maxsize=None)
+def _verified_tenses(infinitive: str) -> dict[str, tuple[str, ...]]:
+    return {t: tuple(f) for t, f in conjugate(infinitive).tenses.items()}
 
 
 def lookup_form(form: str) -> list[dict]:
     """Given a conjugated form, return matching (infinitive, tense, person) entries.
 
-    Only searches the built-in list.
+    Only searches the built-in list, including the derived tenses.
     """
     form = form.lower().strip()
     matches = []
+    if not form:
+        return matches
     for inf, entry in _VERB_DB.items():
-        tenses = entry[5]
-        for tense, forms in tenses.items():
+        for tense, forms in _verified_tenses(inf).items():
             for i, f in enumerate(forms):
                 if f == form:
                     matches.append(

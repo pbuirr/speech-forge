@@ -52,6 +52,23 @@ Each clause also gets a frame: who is in subject position, what is in object pos
 
 The FEATS comparison with gold features mostly checks the chain logic, since the rules read the same features. The other columns are the real test. EWT has no future or perfect features, so the tense check compares present/past/future/modal/imperative/non-finite, and *be going to* clauses and conjuncts that share an auxiliary are left out. The hand-checked set (`data/eval/clauses_en.conllu` and `.tsv`) has one or more clauses for each construction above; I wrote it alongside the rules, so it shows coverage, not accuracy on new text. Its two remaining errors are real limits: "She was given a prize" calls the subject patient-like when it is the recipient, and "would" in reported speech is labelled conditional instead of future in the past. The predicted columns use the project's tagger and a parser retrained with `train_dependency.py` defaults (3 epochs, production features), which may differ slightly from the deployed model. With a predicted tree, shared subjects are the weak spot (57.7 F1), because they depend on the parser getting xcomp, conj and relative-clause attachments right.
 
+## Spanish verb inflection
+
+`conjugation.py` has checked tables for 129 verbs. The imperfect subjunctive (-ra and -se), the affirmative imperative and the compound tenses (he/había/habré + participle) are built from those checked forms. Every other verb gets a predicted table from `inflection.py`, a model trained on UniMorph Spanish (Wiktionary paradigms, CC BY-SA 3.0, pinned commit).
+
+Each form is written as an edit of the infinitive: an optional stem-vowel change at the last stem vowel (e→ie, o→ue, e→i, o→u, u→ue, i→ie, i→í, u→ú), then strip an ending and add a suffix. Spelling changes like busqué fall out of the strip/add part. One averaged perceptron per paradigm cell (55 cells) picks the edit from the infinitive's endings, its stem vowel and the edits of the training verbs that share its longest ending (recontar is scored next to descontar). A softmax temperature per cell, fitted on dev, turns scores into probabilities. Cells under 0.9 are marked ? in the app.
+
+Verbs are split 80/10/10 by a hash of the infinitive, so test verbs were never seen in training (5,410 / 630 / 655 verbs).
+
+| Test set (655 unseen verbs) | Model | Regular-pattern rules (before) |
+| --- | --- | --- |
+| Cell accuracy, 6 original tenses + gerund + participle | 99.0% | 96.7% |
+| Present / present subjunctive | 97.6% / 97.2% | 93.5% / 91.4% |
+| Whole paradigm right, same cells | 93.6% | 88.5% |
+| Cell accuracy, all 55 cells | 99.0% | n/a |
+
+Cells at or above 0.9 are 99.4% right; the 2.2% of cells below it are 80.8% right. Against the checked tables, UniMorph agrees on all 6,325 cells it shares with them (including the derived tenses), so every disagreement with the model is a model error. On the 13 checked verbs that were not in training the model gets 91.3% of cells; it misses the stem changes in pensar, sentar and encontrar, the irregular stems of poder, and treats seguir like a -uir verb. Each cell is predicted on its own, so a table can mix a changed and an unchanged stem. Full numbers: `results/inflection_es.json`.
+
 ## Limitations
 
 - English (EWT) and Turkish (BOUN) have lexicons, taggers and parsers built from UD; English is the more thoroughly evaluated. Other languages fall back to simple POS rules and have no lemmas.
@@ -66,6 +83,7 @@ python scripts/analysis/train_dependency.py --help
 python scripts/analysis/evaluate_dependency.py --help
 python scripts/analysis/evaluate_sentence_pipeline.py --help
 python scripts/analysis/evaluate_clauses.py --resources data/linguistics --syntax data/linguistics/syntax
+python scripts/analysis/train_inflection.py   # downloads UniMorph Spanish, about 40 s
 ```
 
-UD English-EWT and the derived resources are CC BY-SA 4.0. The licence and README files are kept next to the compiled resources in `data/linguistics/`.
+UD English-EWT and the derived resources are CC BY-SA 4.0. The licence and README files are kept next to the compiled resources in `data/linguistics/`. UniMorph Spanish is CC BY-SA 3.0; the data file and the trained model (`data/linguistics/inflection/es.json`) are not committed, and without the model predicted tables fall back to the regular-pattern rules.

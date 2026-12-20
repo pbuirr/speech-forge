@@ -1,0 +1,707 @@
+{
+  "task": "Spanish verb inflection: infinitive + UniMorph feature bundle -> form",
+  "data": {
+    "source": "https://github.com/unimorph/spa/tree/b9655efb0e5ce0f99809badaa7f4e93017ab8430",
+    "license": "CC-BY-SA-3.0",
+    "sha256": "7a165d4b44eb078d23964f3eee3813f5140c5df0ffab0143c806c562e67f8771",
+    "lemmas": {
+      "dev": 630,
+      "test": 655,
+      "train": 5410
+    },
+    "cells_per_lemma": 55,
+    "note": "First listed form per cell (tú, not vos). Clitic and negative-imperative forms are left out."
+  },
+  "model": {
+    "type": "averaged perceptron per cell over edit classes",
+    "epochs": 8,
+    "training_seconds": 26.5,
+    "temperature": 3.0,
+    "edit_classes": 1259
+  },
+  "dev": {
+    "lemmas": 630,
+    "cells": 34626,
+    "cell_accuracy": 0.9894,
+    "paradigm_accuracy": 0.9333,
+    "per_tense": {
+      "conditional": 0.9974,
+      "future": 0.9974,
+      "gerund": 0.9937,
+      "imperative": 0.9752,
+      "imperfect": 1.0,
+      "imperfect_subjunctive": 0.9926,
+      "imperfect_subjunctive_se": 0.9926,
+      "participle": 0.9952,
+      "present": 0.9785,
+      "preterite": 0.9947,
+      "subjunctive": 0.9724
+    },
+    "confidence": {
+      "threshold": 0.9,
+      "share_flagged": 0.0259,
+      "accuracy_above": 0.995,
+      "accuracy_flagged": 0.7779
+    },
+    "sample_errors": [
+      {
+        "lemma": "agendar",
+        "cell": "V;SBJV;PRS;1;SG",
+        "gold": "agende",
+        "predicted": "agiende"
+      },
+      {
+        "lemma": "agendar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "gold": "agendes",
+        "predicted": "agiendes"
+      },
+      {
+        "lemma": "agendar",
+        "cell": "V;POS;IMP;2;SG;FORM",
+        "gold": "agende",
+        "predicted": "agiende"
+      },
+      {
+        "lemma": "agendar",
+        "cell": "V;POS;IMP;2;PL;FORM",
+        "gold": "agenden",
+        "predicted": "agienden"
+      },
+      {
+        "lemma": "ahilar",
+        "cell": "V;SBJV;PRS;1;SG",
+        "gold": "ahíle",
+        "predicted": "ahile"
+      },
+      {
+        "lemma": "ahilar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "gold": "ahíles",
+        "predicted": "ahiles"
+      },
+      {
+        "lemma": "ahilar",
+        "cell": "V;SBJV;PRS;3;SG",
+        "gold": "ahíle",
+        "predicted": "ahile"
+      },
+      {
+        "lemma": "ahilar",
+        "cell": "V;SBJV;PRS;3;PL",
+        "gold": "ahílen",
+        "predicted": "ahilen"
+      },
+      {
+        "lemma": "ahilar",
+        "cell": "V;POS;IMP;2;SG;FORM",
+        "gold": "ahíle",
+        "predicted": "ahile"
+      },
+      {
+        "lemma": "ahilar",
+        "cell": "V;POS;IMP;2;PL;FORM",
+        "gold": "ahílen",
+        "predicted": "ahilen"
+      },
+      {
+        "lemma": "amainar",
+        "cell": "V;IND;PRS;1;SG",
+        "gold": "amaino",
+        "predicted": "amaíno"
+      },
+      {
+        "lemma": "amainar",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "gold": "amainas",
+        "predicted": "amaínas"
+      },
+      {
+        "lemma": "amainar",
+        "cell": "V;IND;PRS;3;SG",
+        "gold": "amaina",
+        "predicted": "amaína"
+      },
+      {
+        "lemma": "amainar",
+        "cell": "V;IND;PRS;3;PL",
+        "gold": "amainan",
+        "predicted": "amaínan"
+      },
+      {
+        "lemma": "amainar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "gold": "amaines",
+        "predicted": "amaínes"
+      },
+      {
+        "lemma": "amainar",
+        "cell": "V;POS;IMP;2;SG;INFM",
+        "gold": "amaina",
+        "predicted": "amaína"
+      },
+      {
+        "lemma": "amainar",
+        "cell": "V;POS;IMP;2;PL;FORM",
+        "gold": "amainen",
+        "predicted": "amaínen"
+      },
+      {
+        "lemma": "amoblar",
+        "cell": "V;IND;PRS;1;SG",
+        "gold": "amueblo",
+        "predicted": "amoblo"
+      },
+      {
+        "lemma": "amoblar",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "gold": "amueblas",
+        "predicted": "amoblas"
+      },
+      {
+        "lemma": "amoblar",
+        "cell": "V;IND;PRS;3;SG",
+        "gold": "amuebla",
+        "predicted": "amobla"
+      }
+    ]
+  },
+  "test": {
+    "lemmas": 655,
+    "cells": 35939,
+    "cell_accuracy": 0.9901,
+    "paradigm_accuracy": 0.9328,
+    "per_tense": {
+      "conditional": 0.9995,
+      "future": 0.9995,
+      "gerund": 1.0,
+      "imperative": 0.9736,
+      "imperfect": 0.9982,
+      "imperfect_subjunctive": 0.9967,
+      "imperfect_subjunctive_se": 0.9967,
+      "participle": 0.9969,
+      "present": 0.9755,
+      "preterite": 0.9941,
+      "subjunctive": 0.9717
+    },
+    "confidence": {
+      "threshold": 0.9,
+      "share_flagged": 0.0224,
+      "accuracy_above": 0.9943,
+      "accuracy_flagged": 0.8075
+    },
+    "sample_errors": [
+      {
+        "lemma": "abuñolar",
+        "cell": "V;IND;PRS;1;SG",
+        "gold": "abuñuelo",
+        "predicted": "abuñolo"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "gold": "abuñuelas",
+        "predicted": "abuñolas"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;IND;PRS;3;SG",
+        "gold": "abuñuela",
+        "predicted": "abuñola"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;IND;PRS;3;PL",
+        "gold": "abuñuelan",
+        "predicted": "abuñolan"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;SBJV;PRS;1;SG",
+        "gold": "abuñuele",
+        "predicted": "abuñole"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "gold": "abuñueles",
+        "predicted": "abuñoles"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;SBJV;PRS;3;SG",
+        "gold": "abuñuele",
+        "predicted": "abuñole"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;SBJV;PRS;3;PL",
+        "gold": "abuñuelen",
+        "predicted": "abuñolen"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;POS;IMP;2;SG;INFM",
+        "gold": "abuñuela",
+        "predicted": "abuñola"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;POS;IMP;2;SG;FORM",
+        "gold": "abuñuele",
+        "predicted": "abuñole"
+      },
+      {
+        "lemma": "abuñolar",
+        "cell": "V;POS;IMP;2;PL;FORM",
+        "gold": "abuñuelen",
+        "predicted": "abuñolen"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;IND;PRS;1;SG",
+        "gold": "acuantío",
+        "predicted": "acuantio"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "gold": "acuantías",
+        "predicted": "acuantias"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;IND;PRS;3;SG",
+        "gold": "acuantía",
+        "predicted": "acuantia"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;IND;PRS;3;PL",
+        "gold": "acuantían",
+        "predicted": "acuantian"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;SBJV;PRS;1;SG",
+        "gold": "acuantíe",
+        "predicted": "acuantie"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "gold": "acuantíes",
+        "predicted": "acuanties"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;SBJV;PRS;3;SG",
+        "gold": "acuantíe",
+        "predicted": "acuantie"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;SBJV;PRS;3;PL",
+        "gold": "acuantíen",
+        "predicted": "acuantien"
+      },
+      {
+        "lemma": "acuantiar",
+        "cell": "V;POS;IMP;2;SG;INFM",
+        "gold": "acuantía",
+        "predicted": "acuantia"
+      }
+    ],
+    "rule_baseline": {
+      "note": "Regular-pattern generator used before the model, on the same cells",
+      "cells": 24766,
+      "cell_accuracy": 0.9666,
+      "model_cell_accuracy": 0.9902,
+      "lemmas": 653,
+      "paradigm_accuracy": 0.8851,
+      "model_paradigm_accuracy": 0.9357,
+      "per_tense": {
+        "conditional": 0.9862,
+        "future": 0.9862,
+        "gerund": 0.9786,
+        "imperfect": 0.9985,
+        "participle": 0.9801,
+        "present": 0.9345,
+        "preterite": 0.9765,
+        "subjunctive": 0.9136
+      }
+    }
+  },
+  "verified_tables": {
+    "verified_verbs": 129,
+    "verified_verbs_in_unimorph": 115,
+    "unimorph_agreement": 1.0,
+    "unimorph_cells_compared": 6325,
+    "unimorph_disagreements": [],
+    "model_agreement": 0.9891,
+    "model_agreement_on_verbs_not_in_training": 0.9133,
+    "verbs_not_in_training": 13,
+    "model_disagreements": [
+      {
+        "verb": "encontrar",
+        "cell": "V;IND;PRS;1;SG",
+        "verified": "encuentro",
+        "model": "encontro"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "verified": "encuentras",
+        "model": "encontras"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;IND;PRS;3;SG",
+        "verified": "encuentra",
+        "model": "encontra"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;IND;PRS;3;PL",
+        "verified": "encuentran",
+        "model": "encontran"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;SBJV;PRS;1;SG",
+        "verified": "encuentre",
+        "model": "encontre"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "verified": "encuentres",
+        "model": "encontres"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;SBJV;PRS;3;SG",
+        "verified": "encuentre",
+        "model": "encontre"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;SBJV;PRS;3;PL",
+        "verified": "encuentren",
+        "model": "encontren"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;POS;IMP;2;SG;INFM",
+        "verified": "encuentra",
+        "model": "encontra"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;POS;IMP;2;SG;FORM",
+        "verified": "encuentre",
+        "model": "encontre"
+      },
+      {
+        "verb": "encontrar",
+        "cell": "V;POS;IMP;2;PL;FORM",
+        "verified": "encuentren",
+        "model": "encontren"
+      },
+      {
+        "verb": "jugar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "verified": "juegues",
+        "model": "jugues"
+      },
+      {
+        "verb": "jugar",
+        "cell": "V;POS;IMP;2;PL;FORM",
+        "verified": "jueguen",
+        "model": "juguen"
+      },
+      {
+        "verb": "pensar",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "verified": "piensas",
+        "model": "pensas"
+      },
+      {
+        "verb": "pensar",
+        "cell": "V;IND;PRS;3;SG",
+        "verified": "piensa",
+        "model": "pensa"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;V.CVB;PRS",
+        "verified": "pudiendo",
+        "model": "podiendo"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "verified": "puedes",
+        "model": "podes"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PRS;3;SG",
+        "verified": "puede",
+        "model": "pode"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PST;PFV;1;SG",
+        "verified": "pude",
+        "model": "podí"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PST;PFV;2;SG;INFM",
+        "verified": "pudiste",
+        "model": "podiste"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PST;PFV;3;SG",
+        "verified": "pudo",
+        "model": "podió"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PST;PFV;1;PL",
+        "verified": "pudimos",
+        "model": "podimos"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PST;PFV;2;PL",
+        "verified": "pudisteis",
+        "model": "podisteis"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;PST;PFV;3;PL",
+        "verified": "pudieron",
+        "model": "podieron"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;FUT;1;SG",
+        "verified": "podré",
+        "model": "poderé"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;FUT;2;SG;INFM",
+        "verified": "podrás",
+        "model": "poderás"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;FUT;3;SG",
+        "verified": "podrá",
+        "model": "poderá"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;FUT;1;PL",
+        "verified": "podremos",
+        "model": "poderemos"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;FUT;2;PL",
+        "verified": "podréis",
+        "model": "poderéis"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;IND;FUT;3;PL",
+        "verified": "podrán",
+        "model": "poderán"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;COND;1;SG",
+        "verified": "podría",
+        "model": "podería"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;COND;2;SG;INFM",
+        "verified": "podrías",
+        "model": "poderías"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;COND;3;SG",
+        "verified": "podría",
+        "model": "podería"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;COND;1;PL",
+        "verified": "podríamos",
+        "model": "poderíamos"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;COND;2;PL",
+        "verified": "podríais",
+        "model": "poderíais"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;COND;3;PL",
+        "verified": "podrían",
+        "model": "poderían"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PRS;3;SG",
+        "verified": "pueda",
+        "model": "poda"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC1;1;SG",
+        "verified": "pudiera",
+        "model": "podiera"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC1;2;SG;INFM",
+        "verified": "pudieras",
+        "model": "podieras"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC1;3;SG",
+        "verified": "pudiera",
+        "model": "podiera"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC1;1;PL",
+        "verified": "pudiéramos",
+        "model": "podiéramos"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC1;2;PL",
+        "verified": "pudierais",
+        "model": "podierais"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC1;3;PL",
+        "verified": "pudieran",
+        "model": "podieran"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC2;1;SG",
+        "verified": "pudiese",
+        "model": "podiese"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC2;2;SG;INFM",
+        "verified": "pudieses",
+        "model": "podieses"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC2;3;SG",
+        "verified": "pudiese",
+        "model": "podiese"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC2;1;PL",
+        "verified": "pudiésemos",
+        "model": "podiésemos"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC2;2;PL",
+        "verified": "pudieseis",
+        "model": "podieseis"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;SBJV;PST;LGSPEC2;3;PL",
+        "verified": "pudiesen",
+        "model": "podiesen"
+      },
+      {
+        "verb": "poder",
+        "cell": "V;POS;IMP;2;SG;INFM",
+        "verified": "puede",
+        "model": "pode"
+      },
+      {
+        "verb": "seguir",
+        "cell": "V;IND;PRS;1;SG",
+        "verified": "sigo",
+        "model": "seguyo"
+      },
+      {
+        "verb": "seguir",
+        "cell": "V;SBJV;PRS;1;SG",
+        "verified": "siga",
+        "model": "seguya"
+      },
+      {
+        "verb": "seguir",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "verified": "sigas",
+        "model": "seguyas"
+      },
+      {
+        "verb": "seguir",
+        "cell": "V;SBJV;PRS;3;SG",
+        "verified": "siga",
+        "model": "seguya"
+      },
+      {
+        "verb": "seguir",
+        "cell": "V;POS;IMP;2;SG;FORM",
+        "verified": "siga",
+        "model": "seguya"
+      },
+      {
+        "verb": "seguir",
+        "cell": "V;POS;IMP;2;PL;FORM",
+        "verified": "sigan",
+        "model": "seguyan"
+      },
+      {
+        "verb": "sentar",
+        "cell": "V;IND;PRS;2;SG;INFM",
+        "verified": "sientas",
+        "model": "sentas"
+      },
+      {
+        "verb": "sentar",
+        "cell": "V;SBJV;PRS;1;SG",
+        "verified": "siente",
+        "model": "sente"
+      },
+      {
+        "verb": "sentar",
+        "cell": "V;SBJV;PRS;2;SG;INFM",
+        "verified": "sientes",
+        "model": "sentes"
+      },
+      {
+        "verb": "sentar",
+        "cell": "V;SBJV;PRS;3;SG",
+        "verified": "siente",
+        "model": "sente"
+      }
+    ]
+  }
+}
