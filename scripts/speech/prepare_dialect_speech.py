@@ -13,6 +13,9 @@ Options for more training data (dev and test stay exactly the same):
                           region its own share instead of one shared SLR83 share
 Write those to a new folder with --output. Paths are stored relative to the
 output folder.
+
+--librispeech-from-mixed DIR takes the LibriSpeech rows (everything that is not
+SLR83) from an existing mixed folder, for machines that only have that folder.
 """
 
 import argparse
@@ -63,6 +66,11 @@ def main():
     p.add_argument("--output", type=Path, help="Default: <source>/mixed")
     p.add_argument("--librispeech", type=Path, default=ROOT / "data/training/asr_masked_norm")
     p.add_argument(
+        "--librispeech-from-mixed",
+        type=Path,
+        help="Take the LibriSpeech rows from this existing mixed folder instead of --librispeech",
+    )
+    p.add_argument(
         "--tokenizer", type=Path, default=ROOT / "data/models/asr_en_quality.tokenizer.json"
     )
     p.add_argument("--archives", choices=("original", "all"), default="original")
@@ -85,8 +93,14 @@ def main():
     records = []
     exclusions = Counter()
     # Keep existing accepted evaluation/audio unchanged for matched comparisons.
+    base = a.librispeech_from_mixed or a.librispeech
+    base_metadata = load_metadata(base / "metadata.jsonl") if a.librispeech_from_mixed else None
     for split in rows:
-        for path, text in load_manifest(a.librispeech / (split + ".tsv")):
+        for path, text in load_manifest(base / (split + ".tsv")):
+            if base_metadata is not None and base_metadata[str(Path(path).resolve())][
+                "corpus"
+            ].startswith("SLR83"):
+                continue
             rows[split].append((path, text))
             records.append(
                 {

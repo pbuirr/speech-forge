@@ -77,6 +77,15 @@ python scripts/speech/train_real_speech.py --data data/speech_scale/460h \
     --train-limit 200000 --eval-limit 200 --train-max-duration 18 --eval-max-duration 18 \
     --bucket-batches --spec-augment --speed-perturb --amp --device cuda --skip-test
 
+# next data set (about 980 h): add train-other-500 and every SLR83 region.
+# Dev, test and the promotion set's speakers stay out of training.
+python scripts/speech/acquire_librispeech.py --archive train-other-500
+python scripts/speech/download_speech_dialects.py --all
+python scripts/speech/prepare_dialect_speech.py --librispeech-from-mixed data/speech_dialects/mixed \
+    --archives all --train-prompts heldout --output data/speech_dialects/mixed_all
+python scripts/speech/prepare_scaled_speech.py --previous data/speech_dialects/mixed_all \
+    --splits train-clean-100 train-clean-360 train-other-500 --output data/speech_scale/980h
+
 # choose decoding on dev: character LM settings, then the word model sweep
 python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_swan_460_x4 \
     --split dev --limit 175 --lm-order 5 --mode compare --output results/asr_swan_460_x4_dev_lm5.json

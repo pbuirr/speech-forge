@@ -134,3 +134,30 @@ def test_archive_list_follows_the_line_index(tmp_path):
     index.write_text("EN1, xxf_1_2, a\n")
     with pytest.raises(ValueError, match="no known archive"):
         check_archive_list(index)
+
+
+def test_librispeech_rows_can_come_from_an_existing_mixed_folder(tmp_path, monkeypatch):
+    from scripts.speech import prepare_dialect_speech as script
+
+    source, libri, tokenizer, _ = build_source(tmp_path)
+    run(monkeypatch, source, libri, tokenizer, tmp_path / "mixed")
+    argv = ["x", "--source", str(source), "--tokenizer", str(tokenizer)]
+    argv += ["--librispeech", str(tmp_path / "missing")]
+    argv += ["--librispeech-from-mixed", str(tmp_path / "mixed")]
+    argv += ["--output", str(tmp_path / "rebuilt"), "--archives", "all"]
+    argv += ["--train-prompts", "heldout"]
+    monkeypatch.setattr(sys, "argv", argv)
+    script.main()
+    for split in ("train", "dev", "test"):
+        old = load_manifest(libri / f"{split}.tsv")
+        new = load_manifest(tmp_path / "rebuilt" / f"{split}.tsv")
+        dialect = {
+            str(Path(p).resolve())
+            for p, _ in load_manifest(tmp_path / "rebuilt" / f"dialect_{split}.tsv")
+        }
+        librispeech = [
+            (str(Path(p).resolve()), t) for p, t in new if str(Path(p).resolve()) not in dialect
+        ]
+        # The LibriSpeech rows are carried over once, and no SLR83 row is taken twice.
+        assert librispeech == [(str(Path(p).resolve()), t) for p, t in old]
+        assert len(new) == len(librispeech) + len(dialect)

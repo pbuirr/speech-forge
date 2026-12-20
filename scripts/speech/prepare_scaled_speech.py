@@ -1,4 +1,4 @@
-"""Build the large training manifest from LibriSpeech train-clean-100/360 plus the dialect data, keeping dev and test fixed."""
+"""Build the large training manifest from LibriSpeech training splits plus the dialect data, keeping dev and test fixed."""
 
 from collections import Counter
 import argparse
@@ -21,7 +21,7 @@ def main():
         "--splits",
         nargs="+",
         default=["train-clean-100"],
-        choices=("train-clean-100", "train-clean-360"),
+        choices=("train-clean-100", "train-clean-360", "train-other-500"),
         help="Official LibriSpeech training splits to include (speaker-disjoint from dev/test by design)",
     )
     parser.add_argument(
@@ -30,12 +30,21 @@ def main():
         default=ROOT / "data/speech_scale/mixed",
         help="New manifest directory; existing ones are never overwritten implicitly",
     )
+    parser.add_argument(
+        "--previous",
+        type=Path,
+        default=ROOT / "data/speech_dialects/mixed",
+        help="Mixed LibriSpeech + dialect folder whose dev and test are kept",
+    )
+    parser.add_argument(
+        "--tokenizer", type=Path, default=ROOT / "data/models/asr_en_diversity.tokenizer.json"
+    )
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
-    previous = ROOT / "data/speech_dialects/mixed"
+    previous = args.previous
     metadata = load_metadata(previous / "metadata.jsonl")
-    tok = CharTokenizer.load(ROOT / "data/models/asr_en_diversity.tokenizer.json")
+    tok = CharTokenizer.load(args.tokenizer)
     parts = {k: load_manifest(previous / (k + ".tsv")) for k in ("train", "dev", "test")}
     excluded_speakers = {
         metadata[str(Path(p).resolve())]["speaker"] for k in ("dev", "test") for p, _ in parts[k]
@@ -44,6 +53,12 @@ def main():
     if fresh_metadata.is_file():
         excluded_speakers.update(
             record["speaker"] for record in load_metadata(fresh_metadata).values()
+        )
+    # The promotion set's speakers decide promotions, so they stay unseen too.
+    promotion_metadata = ROOT / "data/speech_promotion/metadata.jsonl"
+    if promotion_metadata.is_file():
+        excluded_speakers.update(
+            record["speaker"] for record in load_metadata(promotion_metadata).values()
         )
     # Additional fixed external speaker challenges must also remain unseen.
     for manifest in (ROOT / "data/speech_challenge").glob("*.tsv"):
@@ -80,9 +95,11 @@ def main():
             "text": text,
             "raw_text": raw,
             "speaker": speaker,
-            "corpus": {"train-clean-100": "LibriSpeech100", "train-clean-360": "LibriSpeech360"}[
-                split
-            ],
+            "corpus": {
+                "train-clean-100": "LibriSpeech100",
+                "train-clean-360": "LibriSpeech360",
+                "train-other-500": "LibriSpeech500other",
+            }[split],
             "language": "en",
             "dialect": None,
             "license": "CC BY 4.0",
