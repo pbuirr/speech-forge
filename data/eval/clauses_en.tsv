@@ -1,0 +1,109 @@
+# Hand-checked labels for data/eval/clauses_en.conllu. Frame lists core arguments as function=token id ('-' for none).
+sent_id	predicate	form	finiteness	tense	aspect	voice	mood	modal	negated	question	frame
+s01	2	walks	finite	present	simple	active	indicative	-	0	0	agent-like=1
+s02	2	watched	finite	past	simple	active	indicative	-	0	0	agent-like=1;patient-like=4
+s03	3	will call	finite	future	simple	active	indicative	-	0	0	agent-like=1;patient-like=4
+s04	3	are eating	finite	present	progressive	active	indicative	-	0	0	agent-like=1;patient-like=4
+s05	3	was sleeping	finite	past	progressive	active	indicative	-	0	0	agent-like=1
+s05	6	arrived	finite	past	simple	active	indicative	-	0	0	agent-like=5
+s06	3	have finished	finite	present	perfect	active	indicative	-	0	0	agent-like=1;patient-like=5
+s07	3	had left	finite	past	perfect	active	indicative	-	0	0	agent-like=1
+s07	6	came	finite	past	simple	active	indicative	-	0	0	agent-like=5
+s08	7	will have graduated	finite	future	perfect	active	indicative	-	0	0	agent-like=4
+s09	4	have been waiting	finite	present	perfect progressive	active	indicative	-	0	0	agent-like=1
+s10	4	had been working	finite	past	perfect progressive	active	indicative	-	0	0	agent-like=1
+s11	7	will have been living	finite	future	perfect progressive	active	indicative	-	0	0	agent-like=3
+s12	4	was broken	finite	past	simple	passive	indicative	-	0	0	agent-like=7;patient-like=2
+s13	5	is being painted	finite	present	progressive	passive	indicative	-	0	0	patient-like=2
+s14	5	have been published	finite	present	perfect	passive	indicative	-	0	0	patient-like=2
+s15	5	will be built	finite	future	simple	passive	indicative	-	0	0	patient-like=2
+s16	3	got fired	finite	past	simple	passive	indicative	-	0	0	patient-like=1
+s17	3	can swim	finite	-	simple	active	indicative	can	0	0	agent-like=1
+s18	3	might rain	finite	-	simple	active	indicative	might	0	0	agent-like=1
+s19	4	must not smoke	finite	-	simple	active	indicative	must	1	0	agent-like=1
+s20	4	should have told	finite	-	perfect	active	indicative	should	0	0	agent-like=1;patient-like=5
+s21	3	would buy	finite	-	simple	active	conditional	-	0	0	agent-like=1;patient-like=4
+s21	7	had	finite	past	simple	active	indicative	-	0	0	agent-like=6;patient-like=8
+s22	4	would have won	finite	-	perfect	active	conditional	-	0	0	agent-like=1
+s23	1	Open	finite	-	simple	active	imperative	-	0	0	patient-like=3
+s24	3	Don't touch	finite	-	simple	active	imperative	-	1	0	patient-like=4
+s25	3	be quiet	finite	-	simple	active	imperative	-	0	0	-
+s26	3	Do like	finite	present	simple	active	indicative	-	0	1	agent-like=2;patient-like=4
+s27	4	did go	finite	past	simple	active	indicative	-	0	1	agent-like=3
+s28	4	Is doctor	finite	present	simple	active	indicative	-	0	1	subject=2
+s29	3	Has finished	finite	present	perfect	active	indicative	-	0	1	agent-like=2
+s30	4	didn't answer	finite	past	simple	active	indicative	-	1	0	agent-like=1
+s31	3	never eats	finite	present	simple	active	indicative	-	1	0	agent-like=1;patient-like=4
+s32	2	decided	finite	past	simple	active	indicative	-	0	0	agent-like=1
+s32	4	to stay	to-infinitive	-	simple	active	-	-	0	0	agent-like=1
+s33	2	asked	finite	past	simple	active	indicative	-	0	0	agent-like=1;patient-like=3
+s33	5	to help	to-infinitive	-	simple	active	-	-	0	0	agent-like=3
+s34	5	to be promoted	to-infinitive	-	simple	passive	-	-	0	0	patient-like=1
+s35	3	reading	-ing form	-	simple	active	-	-	0	0	agent-like=1;patient-like=4
+s36	2	Having finished	-ing form	-	perfect	active	-	-	0	0	patient-like=4
+s36	7	went	finite	past	simple	active	indicative	-	0	0	agent-like=6
+s37	3	written	past participle	-	simple	passive	-	-	0	0	agent-like=5
+s37	7	is famous	finite	present	simple	active	indicative	-	0	0	subject=2
+s38	4	called	finite	past	simple	active	indicative	-	0	0	agent-like=2;patient-like=5
+s38	7	is here	finite	present	simple	active	indicative	-	0	0	subject=2
+s39	5	bought	finite	past	simple	active	indicative	-	0	0	agent-like=4;patient-like=2
+s39	7	was cheap	finite	past	simple	active	indicative	-	0	0	subject=2
+s40	2	came	finite	past	simple	active	indicative	-	0	0	agent-like=1
+s40	5	sat	finite	past	simple	active	indicative	-	0	0	agent-like=1
+s41	3	has cooked	finite	present	perfect	active	indicative	-	0	0	agent-like=1
+s41	5	cleaned	finite	present	perfect	active	indicative	-	0	0	agent-like=1
+s42	2	gave	finite	past	simple	active	indicative	-	0	0	agent-like=1;patient-like=5;recipient=3
+s43	3	was given	finite	past	simple	passive	indicative	-	0	0	patient-like=5;recipient=1
+s44	2	think	finite	present	simple	active	indicative	-	0	0	agent-like=1
+s44	6	is right	finite	present	simple	active	indicative	-	0	0	subject=4
+s45	4	were you	finite	past	simple	active	subjunctive	-	0	0	subject=2
+s45	8	would stop	finite	-	simple	active	conditional	-	0	0	agent-like=6
+s46	4	can	finite	-	simple	active	indicative	can	0	0	agent-like=3
+s47	2	is	finite	present	simple	active	indicative	-	0	0	agent-like=4
+s48	2	used	finite	past	simple	active	indicative	-	0	0	agent-like=1
+s48	4	to smoke	to-infinitive	-	simple	active	-	-	0	0	agent-like=1
+s49	2	have	finite	present	simple	active	indicative	-	0	0	agent-like=1
+s49	4	to go	to-infinitive	-	simple	active	-	-	0	0	agent-like=1
+s50	5	were going to call	finite	future in the past	simple	active	indicative	-	0	0	agent-like=1
+s51	5	'm gonna win	finite	future	simple	active	indicative	-	0	0	agent-like=1
+s52	2	wrote	finite	past	simple	active	indicative	-	0	1	agent-like=1;patient-like=3
+s53	4	was eaten	finite	past	simple	passive	indicative	-	0	0	patient-like=2
+s54	1	Swimming	-ing form	-	simple	active	-	-	0	0	-
+s54	3	is fun	finite	present	simple	active	indicative	-	0	0	subject=1
+s55	2	seems	finite	present	simple	active	indicative	-	0	0	agent-like=1
+s56	5	will not be coming	finite	future	progressive	active	indicative	-	1	0	agent-like=1
+s57	4	has been raining	finite	present	perfect progressive	active	indicative	-	0	0	agent-like=1
+s58	3	Could help	finite	-	simple	active	indicative	could	0	1	agent-like=2;patient-like=4
+s59	1	Let	finite	-	simple	active	imperative	-	0	0	patient-like=2
+s59	3	go	bare infinitive	-	simple	active	-	-	0	0	agent-like=2
+s60	2	made	finite	past	simple	active	indicative	-	0	0	agent-like=1;patient-like=3
+s60	4	cry	bare infinitive	-	simple	active	-	-	0	0	agent-like=3
+s61	4	leaving	-ing form	-	simple	active	-	-	0	0	agent-like=3
+s62	5	must be signed	finite	-	simple	passive	indicative	must	0	0	patient-like=2
+s63	5	may have been injured	finite	-	perfect	passive	indicative	may	0	0	patient-like=1
+s64	3	was born	finite	past	simple	passive	indicative	-	0	0	patient-like=1
+s65	4	is teacher	finite	present	simple	active	indicative	-	0	0	subject=1
+s66	3	were tired	finite	past	simple	active	indicative	-	0	0	subject=1
+s66	6	kept	finite	past	simple	active	indicative	-	0	0	agent-like=5
+s66	7	working	-ing form	-	simple	active	-	-	0	0	agent-like=5
+s67	3	chased	finite	past	simple	active	indicative	-	0	0	agent-like=2;patient-like=5
+s67	7	caught	finite	past	simple	active	indicative	-	0	0	agent-like=2;patient-like=8
+s68	3	were made	finite	past	simple	passive	indicative	-	0	0	patient-like=1
+s69	5	has been Paris	finite	present	perfect	active	indicative	-	0	0	subject=1
+s70	1	Wait	finite	-	simple	active	imperative	-	0	0	-
+s71	3	Did say	finite	past	simple	active	indicative	-	0	1	agent-like=2
+s71	7	would come	finite	future in the past	simple	active	indicative	-	0	0	agent-like=5
+s72	4	was cancelled	finite	past	simple	passive	indicative	-	0	0	patient-like=2
+s72	7	came	finite	past	simple	active	indicative	-	0	0	agent-like=6
+s73	3	is said	finite	present	simple	passive	indicative	-	0	0	patient-like=1
+s73	6	to be rich	to-infinitive	-	simple	active	-	-	0	0	subject=1
+s74	2	hope	finite	present	simple	active	indicative	-	0	0	agent-like=1
+s74	5	are enjoying	finite	present	progressive	active	indicative	-	0	0	agent-like=3;patient-like=7
+s75	4	dances	finite	present	simple	active	indicative	-	0	0	agent-like=1
+s76	4	wasn't invited	finite	past	simple	passive	indicative	-	1	0	patient-like=1
+s77	4	were playing	finite	past	progressive	active	indicative	-	0	0	agent-like=2
+s78	1	Send	finite	-	simple	active	imperative	-	0	0	patient-like=4;recipient=2
+s79	5	haven't called	finite	present	perfect	active	indicative	-	1	1	agent-like=4
+s80	4	are caught	finite	present	simple	passive	indicative	-	0	0	patient-like=1
+s80	5	cheating	-ing form	-	simple	active	-	-	0	0	agent-like=1
+s80	8	will be expelled	finite	future	simple	passive	indicative	-	0	0	patient-like=1

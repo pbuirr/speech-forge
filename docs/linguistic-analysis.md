@@ -36,6 +36,22 @@ PUD is a different domain from EWT and was never used for training or tuning. Th
 
 **Grammar precision.** Running every rule over published book text, where almost any flag is a false alarm, showed 347 sentences with error- or warning-level flags. The main causes were agreement rules firing on contractions like "wasn't", confusion rules flagging correct uses of "to", "effect" and "might of", French spacing before punctuation, and Spanish accent rules firing on statements like "creo que sí". After fixing those and turning passive voice and sentence length into style hints, it's 184. The fixes were made against these same sentences, so this shows the rules now behave on that text, not how they'd do on new text. Most of what's left is old spelling in older books ("an hysterical") and dialect in dialogue. Each fix has a regression test in `tests/test_grammar_precision_probes.py`. Recall on real learner errors hasn't been measured yet.
 
+## Clauses: tense, aspect, voice and frames
+
+`clauses.py` reads each parsed sentence clause by clause. Every verb, and every adjective or noun with a copula, heads a clause. The auxiliary chain and the word features give the tense, aspect (perfect, progressive), voice, mood, modal and negation, plus a short explanation for learners ("will have gone: future perfect. An action complete before a future time."). English also covers questions, imperatives, do-support, *be going to*, *have to*, *used to* and non-finite clauses. Spanish uses the UD features plus *haber* + participle, *estar* + gerund, *ir a* + infinitive, *ser* + participle and *se* passives; it is tested on hand-built trees only, since there is no Spanish parser yet.
+
+Each clause also gets a frame: who is in subject position, what is in object position, recipients, obliques with their preposition, and clausal complements. These are grammatical relations normalised for voice (the subject of an active clause and the *by*-phrase of a passive are both "agent-like"), not semantic roles; an intransitive subject like "the ice" in "the ice melted" is still called agent-like. Subjects are shared into control complements ("asked him to help"), coordinated verbs and relative clauses, following the UD enhanced-dependency conventions. All of this is hand-written rules, marked `rule`, and when the tree comes from the parser the app says so.
+
+| Check | Gold trees, gold features | Gold trees, no features | Gold trees, predicted features | Predicted trees and features |
+| --- | --- | --- | --- | --- |
+| EWT test: tense vs. gold FEATS (about 3,000 clauses) | 99.5% | 94.1% | 95.2% | 91.2% |
+| EWT test: passive vs. gold Voice=Pass | 100% | 98.9% | 97.7% | 95.5% |
+| EWT test: subject edges vs. enhanced deps, F1 | 98.8 | 98.9 | 97.4 | 77.2 |
+| EWT test: only the subjects enhanced deps add, F1 | 96.1 | 96.5 | 95.1 | 57.7 |
+| Hand-checked set (107 clauses): every field right | 98.1% | 98.1% | | 74.8% |
+
+The FEATS comparison with gold features mostly checks the chain logic, since the rules read the same features. The other columns are the real test. EWT has no future or perfect features, so the tense check compares present/past/future/modal/imperative/non-finite, and *be going to* clauses and conjuncts that share an auxiliary are left out. The hand-checked set (`data/eval/clauses_en.conllu` and `.tsv`) has one or more clauses for each construction above; I wrote it alongside the rules, so it shows coverage, not accuracy on new text. Its two remaining errors are real limits: "She was given a prize" calls the subject patient-like when it is the recipient, and "would" in reported speech is labelled conditional instead of future in the past. The predicted columns use the project's tagger and a parser retrained with `train_dependency.py` defaults (3 epochs, production features), which may differ slightly from the deployed model. With a predicted tree, shared subjects are the weak spot (57.7 F1), because they depend on the parser getting xcomp, conj and relative-clause attachments right.
+
 ## Limitations
 
 - English (EWT) and Turkish (BOUN) have lexicons, taggers and parsers built from UD; English is the more thoroughly evaluated. Other languages fall back to simple POS rules and have no lemmas.
@@ -49,6 +65,7 @@ python scripts/analysis/prepare_english_resource.py --calibrate
 python scripts/analysis/train_dependency.py --help
 python scripts/analysis/evaluate_dependency.py --help
 python scripts/analysis/evaluate_sentence_pipeline.py --help
+python scripts/analysis/evaluate_clauses.py --resources data/linguistics --syntax data/linguistics/syntax
 ```
 
 UD English-EWT and the derived resources are CC BY-SA 4.0. The licence and README files are kept next to the compiled resources in `data/linguistics/`.

@@ -1,0 +1,761 @@
+{
+  "ewt_test": {
+    "source": "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/4a4d77f599ea53cc405f85d0cec4b2f14f81d42b/en_ewt-ud-test.conllu",
+    "sha256": "fa024f43dc5da3c5ac02563bc9bd0e974f46cbb1560823976a8f342a37dc494a",
+    "sentences": 2077,
+    "gold_trees_gold_features": {
+      "clause_heads": {
+        "gold": 3223,
+        "predicted": 3223,
+        "matched": 3223,
+        "not_comparable": 174
+      },
+      "label_agreement": {
+        "tense": {
+          "clauses": 3049,
+          "agreement": 0.9950803542144966,
+          "top_disagreements": {
+            "non-finite -> imperative": 8,
+            "non-finite -> present": 5,
+            "non-finite -> past": 2
+          }
+        },
+        "aspect": {
+          "clauses": 3049,
+          "agreement": 1.0,
+          "top_disagreements": {}
+        },
+        "voice": {
+          "clauses": 3049,
+          "agreement": 1.0,
+          "top_disagreements": {}
+        }
+      },
+      "subjects_all": {
+        "correct": 2582,
+        "predicted": 2604,
+        "gold": 2621,
+        "precision": 0.9915514592933948,
+        "recall": 0.9851201831362075,
+        "f1": 0.9883253588516746
+      },
+      "subjects_added_by_enhanced": {
+        "correct": 599,
+        "predicted": 620,
+        "gold": 626,
+        "precision": 0.9661290322580646,
+        "recall": 0.9568690095846646,
+        "f1": 0.9614767255216694
+      },
+      "subjects_added_by_type": {
+        "acl:relcl": {
+          "correct": 84,
+          "predicted": 86,
+          "gold": 89,
+          "precision": 0.9767441860465116,
+          "recall": 0.9438202247191011,
+          "f1": 0.9599999999999999
+        },
+        "conj": {
+          "correct": 144,
+          "predicted": 148,
+          "gold": 158,
+          "precision": 0.972972972972973,
+          "recall": 0.9113924050632911,
+          "f1": 0.9411764705882353
+        },
+        "coordinated subject": {
+          "correct": 55,
+          "predicted": 57,
+          "gold": 59,
+          "precision": 0.9649122807017544,
+          "recall": 0.9322033898305084,
+          "f1": 0.9482758620689654
+        },
+        "other": {
+          "correct": 4,
+          "predicted": 4,
+          "gold": 6,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        },
+        "xcomp": {
+          "correct": 312,
+          "predicted": 325,
+          "gold": 314,
+          "precision": 0.96,
+          "recall": 0.9936305732484076,
+          "f1": 0.9765258215962441
+        }
+      }
+    },
+    "gold_trees_no_features": {
+      "clause_heads": {
+        "gold": 3223,
+        "predicted": 3223,
+        "matched": 3223,
+        "not_comparable": 179
+      },
+      "label_agreement": {
+        "tense": {
+          "clauses": 3044,
+          "agreement": 0.94053876478318,
+          "top_disagreements": {
+            "present -> past": 48,
+            "present -> imperative": 31,
+            "non-finite -> past": 24,
+            "present -> non-finite": 22,
+            "past -> non-finite": 22,
+            "past -> present": 10
+          }
+        },
+        "aspect": {
+          "clauses": 3044,
+          "agreement": 1.0,
+          "top_disagreements": {}
+        },
+        "voice": {
+          "clauses": 3044,
+          "agreement": 0.9885019710906702,
+          "top_disagreements": {
+            "active -> passive": 30,
+            "passive -> active": 5
+          }
+        }
+      },
+      "subjects_all": {
+        "correct": 2586,
+        "predicted": 2608,
+        "gold": 2621,
+        "precision": 0.9915644171779141,
+        "recall": 0.9866463181991606,
+        "f1": 0.9890992541594952
+      },
+      "subjects_added_by_enhanced": {
+        "correct": 603,
+        "predicted": 624,
+        "gold": 626,
+        "precision": 0.9663461538461539,
+        "recall": 0.963258785942492,
+        "f1": 0.9648
+      },
+      "subjects_added_by_type": {
+        "acl:relcl": {
+          "correct": 84,
+          "predicted": 86,
+          "gold": 89,
+          "precision": 0.9767441860465116,
+          "recall": 0.9438202247191011,
+          "f1": 0.9599999999999999
+        },
+        "conj": {
+          "correct": 148,
+          "predicted": 152,
+          "gold": 158,
+          "precision": 0.9736842105263158,
+          "recall": 0.9367088607594937,
+          "f1": 0.9548387096774194
+        },
+        "coordinated subject": {
+          "correct": 55,
+          "predicted": 57,
+          "gold": 59,
+          "precision": 0.9649122807017544,
+          "recall": 0.9322033898305084,
+          "f1": 0.9482758620689654
+        },
+        "other": {
+          "correct": 4,
+          "predicted": 4,
+          "gold": 6,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        },
+        "xcomp": {
+          "correct": 312,
+          "predicted": 325,
+          "gold": 314,
+          "precision": 0.96,
+          "recall": 0.9936305732484076,
+          "f1": 0.9765258215962441
+        }
+      }
+    },
+    "gold_trees_predicted_features": {
+      "clause_heads": {
+        "gold": 3223,
+        "predicted": 3216,
+        "matched": 3111,
+        "not_comparable": 177
+      },
+      "label_agreement": {
+        "tense": {
+          "clauses": 2926,
+          "agreement": 0.9518113465481887,
+          "top_disagreements": {
+            "non-finite -> past": 55,
+            "present -> past": 22,
+            "present -> imperative": 14,
+            "non-finite -> imperative": 12,
+            "non-finite -> present": 11,
+            "past -> present": 7
+          }
+        },
+        "aspect": {
+          "clauses": 2934,
+          "agreement": 0.9986366734832992,
+          "top_disagreements": {
+            "perfect -> simple": 4
+          }
+        },
+        "voice": {
+          "clauses": 2934,
+          "agreement": 0.9771642808452624,
+          "top_disagreements": {
+            "passive -> active": 54,
+            "active -> passive": 13
+          }
+        }
+      },
+      "subjects_all": {
+        "correct": 2511,
+        "predicted": 2533,
+        "gold": 2621,
+        "precision": 0.9913146466640348,
+        "recall": 0.9580312857687905,
+        "f1": 0.9743888242142026
+      },
+      "subjects_added_by_enhanced": {
+        "correct": 586,
+        "predicted": 607,
+        "gold": 626,
+        "precision": 0.9654036243822076,
+        "recall": 0.9361022364217252,
+        "f1": 0.9505271695052717
+      },
+      "subjects_added_by_type": {
+        "acl:relcl": {
+          "correct": 79,
+          "predicted": 81,
+          "gold": 89,
+          "precision": 0.9753086419753086,
+          "recall": 0.8876404494382022,
+          "f1": 0.9294117647058823
+        },
+        "conj": {
+          "correct": 142,
+          "predicted": 146,
+          "gold": 158,
+          "precision": 0.9726027397260274,
+          "recall": 0.8987341772151899,
+          "f1": 0.9342105263157895
+        },
+        "coordinated subject": {
+          "correct": 55,
+          "predicted": 57,
+          "gold": 59,
+          "precision": 0.9649122807017544,
+          "recall": 0.9322033898305084,
+          "f1": 0.9482758620689654
+        },
+        "other": {
+          "correct": 4,
+          "predicted": 4,
+          "gold": 6,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        },
+        "xcomp": {
+          "correct": 306,
+          "predicted": 319,
+          "gold": 314,
+          "precision": 0.9592476489028213,
+          "recall": 0.9745222929936306,
+          "f1": 0.966824644549763
+        }
+      }
+    },
+    "predicted_trees_predicted_features": {
+      "clause_heads": {
+        "gold": 3223,
+        "predicted": 3259,
+        "matched": 2899,
+        "not_comparable": 122
+      },
+      "label_agreement": {
+        "tense": {
+          "clauses": 2769,
+          "agreement": 0.9122426868905742,
+          "top_disagreements": {
+            "non-finite -> past": 64,
+            "present -> non-finite": 35,
+            "present -> past": 25,
+            "imperative -> non-finite": 25,
+            "past -> non-finite": 20,
+            "non-finite -> present": 18
+          }
+        },
+        "aspect": {
+          "clauses": 2777,
+          "agreement": 0.9938782859200577,
+          "top_disagreements": {
+            "perfect -> simple": 8,
+            "progressive -> simple": 5,
+            "simple -> perfect": 3,
+            "simple -> progressive": 1
+          }
+        },
+        "voice": {
+          "clauses": 2777,
+          "agreement": 0.9553474972992438,
+          "top_disagreements": {
+            "passive -> active": 67,
+            "active -> passive": 57
+          }
+        }
+      },
+      "subjects_all": {
+        "correct": 1981,
+        "predicted": 2508,
+        "gold": 2621,
+        "precision": 0.789872408293461,
+        "recall": 0.7558183899275086,
+        "f1": 0.7724702671085981
+      },
+      "subjects_added_by_enhanced": {
+        "correct": 352,
+        "predicted": 595,
+        "gold": 626,
+        "precision": 0.5915966386554622,
+        "recall": 0.5623003194888179,
+        "f1": 0.5765765765765767
+      },
+      "subjects_added_by_type": {
+        "acl:relcl": {
+          "correct": 45,
+          "predicted": 54,
+          "gold": 89,
+          "precision": 0.8333333333333334,
+          "recall": 0.5056179775280899,
+          "f1": 0.6293706293706294
+        },
+        "conj": {
+          "correct": 66,
+          "predicted": 111,
+          "gold": 158,
+          "precision": 0.5945945945945946,
+          "recall": 0.4177215189873418,
+          "f1": 0.4907063197026022
+        },
+        "coordinated subject": {
+          "correct": 24,
+          "predicted": 24,
+          "gold": 59,
+          "precision": 1.0,
+          "recall": 0.4067796610169492,
+          "f1": 0.5783132530120482
+        },
+        "other": {
+          "correct": 0,
+          "predicted": 164,
+          "gold": 6,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": null
+        },
+        "xcomp": {
+          "correct": 217,
+          "predicted": 242,
+          "gold": 314,
+          "precision": 0.8966942148760331,
+          "recall": 0.6910828025477707,
+          "f1": 0.7805755395683452
+        }
+      }
+    }
+  },
+  "hand_checked": {
+    "trees": "data/eval/clauses_en.conllu",
+    "labels": "data/eval/clauses_en.tsv",
+    "gold_trees_gold_features": {
+      "clauses": 107,
+      "clause_found": 1.0,
+      "field_accuracy": {
+        "finiteness": 1.0,
+        "tense": 0.9906542056074766,
+        "aspect": 1.0,
+        "voice": 1.0,
+        "mood": 0.9906542056074766,
+        "modal": 1.0,
+        "negated": 1.0,
+        "question": 1.0,
+        "frame": 0.9906542056074766
+      },
+      "tam_all_fields_and_frame_correct": 0.9813084112149533,
+      "errors": [
+        {
+          "sent_id": "s43",
+          "predicate": 3,
+          "form": "was given",
+          "frame": {
+            "expected": "patient-like=5;recipient=1",
+            "got": "patient-like=1;patient-like=5"
+          }
+        },
+        {
+          "sent_id": "s71",
+          "predicate": 7,
+          "form": "would come",
+          "tense": {
+            "expected": "future in the past",
+            "got": "-"
+          },
+          "mood": {
+            "expected": "indicative",
+            "got": "conditional"
+          }
+        }
+      ]
+    },
+    "gold_trees_no_features": {
+      "clauses": 107,
+      "clause_found": 1.0,
+      "field_accuracy": {
+        "finiteness": 1.0,
+        "tense": 0.9906542056074766,
+        "aspect": 1.0,
+        "voice": 1.0,
+        "mood": 0.9906542056074766,
+        "modal": 1.0,
+        "negated": 1.0,
+        "question": 1.0,
+        "frame": 0.9906542056074766
+      },
+      "tam_all_fields_and_frame_correct": 0.9813084112149533,
+      "errors": [
+        {
+          "sent_id": "s43",
+          "predicate": 3,
+          "form": "was given",
+          "frame": {
+            "expected": "patient-like=5;recipient=1",
+            "got": "patient-like=1;patient-like=5"
+          }
+        },
+        {
+          "sent_id": "s71",
+          "predicate": 7,
+          "form": "would come",
+          "tense": {
+            "expected": "future in the past",
+            "got": "-"
+          },
+          "mood": {
+            "expected": "indicative",
+            "got": "conditional"
+          }
+        }
+      ]
+    },
+    "predicted_trees_predicted_features": {
+      "clauses": 107,
+      "clause_found": 0.9439252336448598,
+      "field_accuracy": {
+        "finiteness": 0.9158878504672897,
+        "tense": 0.9158878504672897,
+        "aspect": 0.9252336448598131,
+        "voice": 0.9065420560747663,
+        "mood": 0.9065420560747663,
+        "modal": 0.9439252336448598,
+        "negated": 0.9439252336448598,
+        "question": 0.9252336448598131,
+        "frame": 0.8037383177570093
+      },
+      "tam_all_fields_and_frame_correct": 0.7476635514018691,
+      "errors": [
+        {
+          "sent_id": "s13",
+          "predicate": 5,
+          "form": "is being painted",
+          "aspect": {
+            "expected": "progressive",
+            "got": "simple"
+          }
+        },
+        {
+          "sent_id": "s18",
+          "predicate": 3,
+          "error": "no clause"
+        },
+        {
+          "sent_id": "s20",
+          "predicate": 4,
+          "form": "should have told",
+          "frame": {
+            "expected": "agent-like=1;patient-like=5",
+            "got": "agent-like=1;recipient=5"
+          }
+        },
+        {
+          "sent_id": "s27",
+          "predicate": 4,
+          "form": "did go",
+          "finiteness": {
+            "expected": "finite",
+            "got": "bare infinitive"
+          },
+          "tense": {
+            "expected": "past",
+            "got": "-"
+          },
+          "mood": {
+            "expected": "indicative",
+            "got": "-"
+          },
+          "question": {
+            "expected": "1",
+            "got": "0"
+          }
+        },
+        {
+          "sent_id": "s33",
+          "predicate": 2,
+          "form": "asked",
+          "frame": {
+            "expected": "agent-like=1;patient-like=3",
+            "got": "agent-like=1;recipient=3"
+          }
+        },
+        {
+          "sent_id": "s35",
+          "predicate": 3,
+          "error": "no clause"
+        },
+        {
+          "sent_id": "s36",
+          "predicate": 2,
+          "form": "Having finished",
+          "aspect": {
+            "expected": "perfect",
+            "got": "simple"
+          },
+          "voice": {
+            "expected": "active",
+            "got": "passive"
+          }
+        },
+        {
+          "sent_id": "s37",
+          "predicate": 3,
+          "form": "written",
+          "voice": {
+            "expected": "passive",
+            "got": "active"
+          },
+          "frame": {
+            "expected": "agent-like=5",
+            "got": "-"
+          }
+        },
+        {
+          "sent_id": "s38",
+          "predicate": 4,
+          "form": "called",
+          "frame": {
+            "expected": "agent-like=2;patient-like=5",
+            "got": "agent-like=2"
+          }
+        },
+        {
+          "sent_id": "s38",
+          "predicate": 7,
+          "form": "is here",
+          "frame": {
+            "expected": "subject=2",
+            "got": "subject=5"
+          }
+        },
+        {
+          "sent_id": "s41",
+          "predicate": 3,
+          "form": "has cooked",
+          "voice": {
+            "expected": "active",
+            "got": "passive"
+          },
+          "frame": {
+            "expected": "agent-like=1",
+            "got": "patient-like=1"
+          }
+        },
+        {
+          "sent_id": "s43",
+          "predicate": 3,
+          "form": "was given",
+          "frame": {
+            "expected": "patient-like=5;recipient=1",
+            "got": "patient-like=1;patient-like=5"
+          }
+        },
+        {
+          "sent_id": "s45",
+          "predicate": 4,
+          "form": "were you",
+          "mood": {
+            "expected": "subjunctive",
+            "got": "indicative"
+          }
+        },
+        {
+          "sent_id": "s47",
+          "predicate": 2,
+          "form": "is",
+          "question": {
+            "expected": "0",
+            "got": "1"
+          }
+        },
+        {
+          "sent_id": "s54",
+          "predicate": 1,
+          "error": "no clause"
+        },
+        {
+          "sent_id": "s59",
+          "predicate": 1,
+          "form": "Let",
+          "frame": {
+            "expected": "patient-like=2",
+            "got": "-"
+          }
+        },
+        {
+          "sent_id": "s59",
+          "predicate": 3,
+          "form": "go",
+          "frame": {
+            "expected": "agent-like=2",
+            "got": "-"
+          }
+        },
+        {
+          "sent_id": "s60",
+          "predicate": 4,
+          "form": "cry",
+          "finiteness": {
+            "expected": "bare infinitive",
+            "got": "predicative complement"
+          },
+          "frame": {
+            "expected": "agent-like=3",
+            "got": "subject=3"
+          }
+        },
+        {
+          "sent_id": "s66",
+          "predicate": 6,
+          "form": "kept",
+          "frame": {
+            "expected": "agent-like=5",
+            "got": "agent-like=5;patient-like=7"
+          }
+        },
+        {
+          "sent_id": "s66",
+          "predicate": 7,
+          "error": "no clause"
+        },
+        {
+          "sent_id": "s67",
+          "predicate": 3,
+          "form": "chased",
+          "finiteness": {
+            "expected": "finite",
+            "got": "past participle"
+          },
+          "tense": {
+            "expected": "past",
+            "got": "-"
+          },
+          "voice": {
+            "expected": "active",
+            "got": "passive"
+          },
+          "mood": {
+            "expected": "indicative",
+            "got": "-"
+          },
+          "frame": {
+            "expected": "agent-like=2;patient-like=5",
+            "got": "patient-like=5"
+          }
+        },
+        {
+          "sent_id": "s67",
+          "predicate": 7,
+          "form": "caught",
+          "frame": {
+            "expected": "agent-like=2;patient-like=8",
+            "got": "patient-like=8"
+          }
+        },
+        {
+          "sent_id": "s71",
+          "predicate": 7,
+          "form": "would come",
+          "tense": {
+            "expected": "future in the past",
+            "got": "-"
+          },
+          "mood": {
+            "expected": "indicative",
+            "got": "conditional"
+          }
+        },
+        {
+          "sent_id": "s75",
+          "predicate": 4,
+          "error": "no clause"
+        },
+        {
+          "sent_id": "s80",
+          "predicate": 4,
+          "form": "are caught",
+          "frame": {
+            "expected": "patient-like=1",
+            "got": "patient-like=2"
+          }
+        },
+        {
+          "sent_id": "s80",
+          "predicate": 5,
+          "error": "no clause"
+        },
+        {
+          "sent_id": "s80",
+          "predicate": 8,
+          "form": "will be expelled",
+          "frame": {
+            "expected": "patient-like=1",
+            "got": "patient-like=5"
+          }
+        }
+      ]
+    }
+  },
+  "parser": {
+    "source": {
+      "training_sha256": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143",
+      "url": "https://github.com/UniversalDependencies/UD_English-EWT/tree/4a4d77f599ea53cc405f85d0cec4b2f14f81d42b",
+      "license": "CC-BY-SA-4.0",
+      "training_evidence": "production_in_sample",
+      "pos_model_sha256": "b1e60358817cf2384f068d222af24cc25faa22b4bb9b5e52504638296affe533",
+      "model_sha256": "a6d24b5a31096bb7db714292a1ce40db45b39dc6c45428d39c61842d943bfb66"
+    },
+    "note": "The project's own transition parser and tagger, trained on EWT train."
+  },
+  "notes": "Gold tokens and sentence boundaries throughout. The FEATS reference re-reads gold features with a few lines of independent code, so agreement with gold features mostly checks the chain rules; the no-features and predicted runs are the real test. 'be going to' clauses are left out of the EWT tense comparison because FEATS has no future. Subject edges are scored against EWT enhanced dependencies (nsubj*, csubj*, without :outer). The hand-checked set was written by the author together with the rules, so it shows coverage, not accuracy on unseen text."
+}
