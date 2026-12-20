@@ -6,7 +6,9 @@ results line up.
 
 from dataclasses import dataclass
 
+from linguaforge.core.annotation import sentences_from_understanding
 from linguaforge.core.languages import language_code
+from linguaforge.linguistics.clauses import clauses_payload
 from linguaforge.linguistics.morphology import typology_note
 from linguaforge.linguistics.relationships import form_relationships
 from linguaforge.linguistics.dependency import syntax_payload
@@ -164,7 +166,7 @@ class UnderstandingResult:
         for issue_index, issue in enumerate(gram["errors"]):
             for token_index in issue["token_indices"]:
                 morph["tokens"][token_index]["grammar_issue_indices"].append(issue_index)
-        return {
+        result = {
             "text": self.text,
             "lang": self.lang,
             "input_evidence": self.input_evidence,
@@ -176,6 +178,17 @@ class UnderstandingResult:
             "syntax": syntax,
             "sentences": morph["sentences"],
         }
+        result["clauses"] = morph["clauses"] = clause_analysis(result)
+        return result
+
+
+def clause_analysis(payload):
+    """Tense/aspect/voice and frames per clause, read from the parse if there is one."""
+    if not (payload.get("syntax") or {}).get("arcs"):
+        return clauses_payload([])
+    ranges = [s["token_range"] for s in payload["morphology"].get("sentences") or []]
+    offsets = [left for left, _ in ranges] or [0]
+    return clauses_payload(sentences_from_understanding(payload), offsets)
 
 
 class LinguisticPipeline:
