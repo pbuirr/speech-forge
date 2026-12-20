@@ -21,6 +21,23 @@ from linguaforge.speech.evaluate import char_error_rate, word_error_rate, edit_c
 from linguaforge.core.lm import NgramLM
 from scripts.speech.prepare_real_speech import speaker
 from linguaforge.speech.corpus import load_metadata, record_for, metadata_digest
+from linguaforge.speech.overlap import content_fingerprint, text_overlap
+
+
+def check_text_overlap(rows, lm_training, allow=False, min_words=4):
+    """Compare evaluation transcripts with the LM training text; stop on exact matches.
+
+    The character and word LMs are both built from ``lm_training``, so an
+    evaluation sentence that also appears there gives the decoder the answer.
+    """
+    overlap = text_overlap([t for _, t in rows], (t for _, t in lm_training), min_words=min_words)
+    if overlap["exact_matches"] and not allow:
+        raise SystemExit(
+            f"{overlap['exact_matches']} evaluation sentences also appear in the LM training text, "
+            f"for example {overlap['examples'][0]!r}. Remove them from the LM text or pass "
+            "--allow-text-overlap to score anyway (the count is kept in the report)."
+        )
+    return overlap
 
 
 def main():
@@ -73,6 +90,17 @@ def main():
     )
     p.add_argument("--word-bonuses", type=float, nargs="+", default=[0.5, 1.0, 2.0])
     p.add_argument("--word-order", type=int, choices=(3, 4, 5), default=3)
+    p.add_argument(
+        "--allow-text-overlap",
+        action="store_true",
+        help="Score even if evaluation sentences appear in the LM training text",
+    )
+    p.add_argument(
+        "--overlap-min-words",
+        type=int,
+        default=4,
+        help="Exact matches shorter than this are only counted, not treated as overlap",
+    )
     a = p.parse_args()
     if a.limit is not None and a.limit < 1:
         p.error("--limit must be positive")
@@ -124,6 +152,7 @@ def main():
     rows = load_manifest(manifest)[: a.limit]
     if not rows:
         raise ValueError("No evaluation recordings")
+    overlap = check_text_overlap(rows, lm_training, a.allow_text_overlap, a.overlap_min_words)
     if metadata and any(
         str(Path(p).resolve()) in metadata and record_for(p, metadata)["text"] != t for p, t in rows
     ):
@@ -265,6 +294,10 @@ def main():
     report = {
         "checkpoint_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        # Same value for the same clips wherever the audio is stored.
+        "content_sha256": content_fingerprint(rows),
+        "manifest_path": str(manifest),
+        "text_overlap": overlap,
         "training_manifest_sha256": hashlib.sha256(
             (a.directory / "train.tsv").read_bytes()
         ).hexdigest(),

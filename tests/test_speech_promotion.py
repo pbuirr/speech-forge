@@ -2,7 +2,13 @@ import json
 import sys
 import hashlib
 import pytest
-from linguaforge.speech.promotion import current_model, decide, load_history, record, scores_from_reports
+from linguaforge.speech.promotion import (
+    current_model,
+    decide,
+    load_history,
+    record,
+    scores_from_reports,
+)
 
 
 def scores(**wers):
@@ -44,7 +50,7 @@ def test_large_drop_on_one_test_set_blocks_promotion_even_if_average_improves():
 
 
 def test_changed_test_sets_must_be_rescored():
-    with pytest.raises(ValueError, match="different test sets"):
+    with pytest.raises(ValueError, match="different sets"):
         decide(scores(clean=0.2), scores(other=0.3))
     changed = scores(clean=0.2)
     changed["clean"]["manifest_sha256"] = "new"
@@ -84,6 +90,7 @@ def test_promote_script_end_to_end(tmp_path, monkeypatch):
         path = tmp_path / f"{name}_{mode}.json"
         path.write_text(json.dumps(report(sha, wer, mode=mode)), encoding="utf-8")
         argv = ["x", "--candidate", str(folder), "--report", f"clean={path}", "--mode", mode]
+        argv += ["--rule", "simple", "--allow-non-promotion-sets"]
         monkeypatch.setattr(sys, "argv", argv + ["--history", str(history)])
         with pytest.raises(SystemExit) as stop:
             script.main()
@@ -101,3 +108,241 @@ def test_promote_script_end_to_end(tmp_path, monkeypatch):
     assert [e["promoted"] for e in entries] == [True, False, True, True]
     assert entries[2]["compared_with"] == 1
     assert current_model(entries)["mode"] == "word_w0.5_b1"
+
+
+# Reports with per-clip rows, for the bootstrap rule.
+
+REFERENCE = "one two three four five six seven eight nine ten"
+
+
+def hypothesis(errors):
+    words = REFERENCE.split()
+    return " ".join(["x"] * errors + words[errors:])
+
+
+def rich_report(checkpoint, errors, mode="lm02", folder="promo", speakers=20, clips=3):
+    """errors(speaker, clip) -> word errors for that clip (out of 10 words)."""
+    rows = []
+    for s in range(speakers):
+        for c in range(clips):
+            rows.append(
+                {
+                    "file": f"/{folder}/{100 + s}-1-{c}.flac",
+                    "reference": REFERENCE,
+                    "hypothesis": hypothesis(errors(s, c)),
+                    "speaker": f"librispeech:{100 + s}",
+                }
+            )
+    total = sum(errors(s, c) for s in range(speakers) for c in range(clips))
+    wer = total / (10 * len(rows))
+    return {
+        "checkpoint_sha256": checkpoint,
+        "manifest_sha256": folder,
+        "examples": len(rows),
+        "metrics": {mode: {"wer": wer, "cer": wer / 2, "rows": rows}},
+    }
+
+
+def rich_scores(errors, folder="promo", **kw):
+    return scores_from_reports(
+        {"promo-clean": rich_report("c", errors, folder=folder, **kw)}, "lm02"
+    )[1]
+
+
+def test_word_errors_and_compact_rows():
+    from linguaforge.speech.promotion import word_errors
+
+    assert word_errors("a b c", "a x c d") == 2
+    collected = rich_scores(lambda s, c: 2)
+    utterances = collected["promo-clean"]["utterances"]
+    assert len(utterances) == 60 and utterances[0][2:] == [2, 10]
+    assert collected["promo-clean"]["wer"] == pytest.approx(0.2)
+
+
+def test_content_fingerprint_ignores_folder_but_not_clips():
+    from linguaforge.speech.overlap import content_fingerprint
+
+    pc = content_fingerprint([("C:\\data\\a\\1-2-3.flac", "Hello there"), ("/x/1-2-4.flac", "b")])
+    swan = content_fingerprint(
+        [("/work/1-2-4.flac", "b"), ("../LibriSpeech/1-2-3.flac", "hello  there")]
+    )
+    assert pc == swan
+    assert content_fingerprint([("/x/1-2-5.flac", "b")]) != content_fingerprint(
+        [("/x/1-2-4.flac", "b")]
+    )
+    # The gate compares content fingerprints, so moving the audio is not a new set.
+    assert decide(
+        rich_scores(lambda s, c: 1, folder="pc"), rich_scores(lambda s, c: 2, folder="swan")
+    )["promote"]
+
+
+def test_bootstrap_promotes_clear_gains_only():
+    from linguaforge.speech.promotion import decide_bootstrap
+
+    champion = rich_scores(lambda s, c: 3)
+    clear = rich_scores(lambda s, c: 2)
+    result = decide_bootstrap(clear, champion)
+    assert result["promote"]
+    overall = result["bootstrap"]["intervals"]["overall"]
+    assert overall["high"] < 0 and overall["difference"] == pytest.approx(-0.1)
+    # One speaker improves a lot, the rest get a little worse: the average is lower,
+    # so the simple rule promotes, but the interval crosses zero.
+    noisy = rich_scores(lambda s, c: 0 if s == 0 else (4 if c == 0 and s % 2 else 3))
+    noisy_champion = rich_scores(lambda s, c: 9 if s == 0 else 3)
+    assert decide(noisy, noisy_champion)["promote"]
+    noisy_result = decide_bootstrap(noisy, noisy_champion)
+    assert not noisy_result["promote"]
+    assert "noise" in noisy_result["reasons"][0]
+    # Same inputs and seed give the same interval.
+    assert decide_bootstrap(noisy, noisy_champion)["bootstrap"] == noisy_result["bootstrap"]
+
+
+def test_bootstrap_blocks_a_clear_regression_on_one_set():
+    from linguaforge.speech.promotion import decide_bootstrap
+
+    def two(clean, other):
+        return {
+            "promo-clean": rich_scores(clean)["promo-clean"],
+            "promo-other": rich_scores(other, folder="other")["promo-clean"],
+        }
+
+    candidate = two(lambda s, c: 0, lambda s, c: 5)
+    champion = two(lambda s, c: 6, lambda s, c: 3)
+    result = decide_bootstrap(candidate, champion)
+    assert result["bootstrap"]["intervals"]["overall"]["high"] < 0
+    assert not result["promote"] and "promo-other" in result["reasons"][-1]
+    assert decide_bootstrap(candidate, champion, max_regression=0.25)["promote"]
+
+
+def test_bootstrap_needs_per_clip_results():
+    from linguaforge.speech.promotion import decide_bootstrap
+
+    champion = rich_scores(lambda s, c: 2)
+    del champion["promo-clean"]["utterances"]
+    with pytest.raises(ValueError, match="per-utterance"):
+        decide_bootstrap(rich_scores(lambda s, c: 1), champion)
+
+
+def test_set_reads_counts_every_role():
+    from linguaforge.speech.promotion import set_reads
+
+    score = {"content_sha256": "t", "manifest_sha256": "m"}
+    history = [
+        {"scores": {"clean": {"manifest_sha256": "m"}}},  # old entry, no content hash
+        {"scores": {"promo": {"content_sha256": "p"}}, "report_only": {"clean": score}},
+        {"champion_scores": {"clean": {"content_sha256": "t", "manifest_sha256": "other"}}},
+    ]
+    assert set_reads(history, score) == 3
+
+
+def test_gate_decides_on_promotion_set_and_records_test_reads(tmp_path, monkeypatch, capsys):
+    from scripts.speech import promote_speech_model as script
+    from linguaforge.speech.promotion import report_content_fingerprint
+
+    history = tmp_path / "history.jsonl"
+    promo = rich_report("x", lambda s, c: 1)
+    selection = tmp_path / "selection.json"
+    selection.write_text(
+        json.dumps(
+            {"sets": {"clean": {"content_sha256": report_content_fingerprint(promo, "lm02")}}}
+        ),
+        encoding="utf-8",
+    )
+
+    def run(name, promo_errors, extra=(), test_errors=None, champion=None):
+        folder = tmp_path / name
+        folder.mkdir(exist_ok=True)
+        (folder / "best.pt").write_bytes(name.encode())
+        sha = hashlib.sha256(name.encode()).hexdigest()
+        path = tmp_path / f"{name}_promo.json"
+        path.write_text(json.dumps(rich_report(sha, promo_errors)), encoding="utf-8")
+        argv = ["x", "--candidate", str(folder), "--report", f"promo-clean={path}"]
+        argv += ["--history", str(history), "--promotion-selection", str(selection), *extra]
+        if test_errors:
+            test = tmp_path / f"{name}_test.json"
+            report = rich_report(sha, test_errors, folder="test", speakers=10)
+            test.write_text(json.dumps(report), encoding="utf-8")
+            argv += ["--test-report", f"clean={test}"]
+        monkeypatch.setattr(sys, "argv", argv)
+        with pytest.raises(SystemExit) as stop:
+            script.main()
+        return stop.value.code
+
+    assert run("first", lambda s, c: 3, test_errors=lambda s, c: 2) == 0
+    # Test-set results never decide: a much better test score doesn't help here.
+    assert run("same", lambda s, c: 3, test_errors=lambda s, c: 0) == 1
+    assert run("better", lambda s, c: 2, test_errors=lambda s, c: 5) == 0
+    out = capsys.readouterr().out
+    assert "95% interval" in out and "scored 3 times" in out
+    entries = load_history(history)
+    assert [e["promoted"] for e in entries] == [True, False, True]
+    assert entries[2]["set_reads"]["clean"] == {
+        "role": "report_only",
+        "content_sha256": entries[0]["report_only"]["clean"]["content_sha256"],
+        "times_scored": 3,
+    }
+    assert entries[2]["bootstrap"]["intervals"]["overall"]["high"] < 0
+    # A test set cannot be used to decide.
+    test_path = tmp_path / "better_test.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["x", "--candidate", str(tmp_path / "better"), "--report", f"clean={test_path}"]
+        + ["--history", str(history), "--promotion-selection", str(selection)],
+    )
+    with pytest.raises(SystemExit) as stop:
+        script.main()
+    assert stop.value.code == 2
+    assert "not a promotion set" in capsys.readouterr().err
+
+
+def test_gate_asks_for_champion_report_when_history_lacks_rows(tmp_path, monkeypatch, capsys):
+    from scripts.speech import promote_speech_model as script
+    from linguaforge.speech.promotion import report_content_fingerprint
+
+    history = tmp_path / "history.jsonl"
+    old = hashlib.sha256(b"old").hexdigest()
+    record(
+        history,
+        {
+            "directory": "old",
+            "checkpoint_sha256": old,
+            "mode": "word",
+            "scores": scores(clean=0.12),
+            "promoted": True,
+        },
+    )
+    selection = tmp_path / "selection.json"
+    fingerprint = report_content_fingerprint(rich_report("x", lambda s, c: 1), "lm02")
+    selection.write_text(json.dumps({"sets": {"clean": {"content_sha256": fingerprint}}}))
+    champion = tmp_path / "old_promo.json"
+    champion.write_text(json.dumps(rich_report(old, lambda s, c: 3, mode="word")))
+
+    def run(name, errors, *extra):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "best.pt").write_bytes(name.encode())
+        path = tmp_path / f"{name}.json"
+        sha = hashlib.sha256(name.encode()).hexdigest()
+        path.write_text(json.dumps(rich_report(sha, errors, mode="word")))
+        argv = [
+            "x",
+            "--candidate",
+            str(folder),
+            "--report",
+            f"promo-clean={path}",
+            "--mode",
+            "word",
+        ]
+        argv += ["--history", str(history), "--promotion-selection", str(selection), *extra]
+        monkeypatch.setattr(sys, "argv", argv)
+        with pytest.raises(SystemExit) as stop:
+            script.main()
+        return stop.value.code
+
+    assert run("new", lambda s, c: 3) == 2
+    assert "--champion-report" in capsys.readouterr().err
+    assert run("new2", lambda s, c: 3, "--champion-report", f"promo-clean={champion}") == 1
+    # The rescored champion results are kept, so the next candidate needs no rescoring.
+    assert load_history(history)[-1]["champion_scores"]["promo-clean"]["utterances"]
+    assert run("new3", lambda s, c: 2) == 0

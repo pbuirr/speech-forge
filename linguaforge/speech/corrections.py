@@ -14,6 +14,8 @@ import threading
 from datetime import date
 from pathlib import Path
 
+from linguaforge.speech.overlap import pcm_fingerprint
+
 CORPUS = "linguaforge-corrections"
 MAX_TEXT = 1000
 _lock = threading.Lock()
@@ -27,6 +29,13 @@ def clean_text(text: str) -> str:
     if len(text) > MAX_TEXT:
         raise ValueError(f"The corrected transcript is longer than {MAX_TEXT} characters")
     return text
+
+
+def audio_fingerprint(wav: bytes) -> str | None:
+    try:
+        return pcm_fingerprint(wav)
+    except (RuntimeError, ValueError):
+        return None
 
 
 def save_correction(
@@ -55,6 +64,8 @@ def save_correction(
         "model_transcript": " ".join(str(model_transcript).split()),
         "checkpoint_sha256": checkpoint_sha256,
         "saved": date.today().isoformat(),
+        # Lets add_speech_corrections.py spot a test clip that was played back into the app.
+        "pcm_sha256": audio_fingerprint(wav),
     }
     with _lock:
         if metadata.exists() and any(

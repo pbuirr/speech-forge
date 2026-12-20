@@ -1,11 +1,20 @@
-"""Promote a trained speech model only if it beats the current one on the same test sets.
+"""Promote a trained speech model only if it beats the current one on the promotion set.
 
-Score the candidate first with evaluate_speech_decoding.py, once per test set, then:
+Score the candidate first with evaluate_speech_decoding.py on the promotion set
+(scripts/speech/prepare_promotion_set.py), then:
 
-    python scripts/speech/promote_speech_model.py --candidate data/training/asr_swan_460 \\
-        --report clean=results/asr_swan_460_fresh160.json \\
-        --report other=results/asr_swan_460_other.json \\
-        --report dialect=results/asr_swan_460_dialect.json
+    python scripts/speech/promote_speech_model.py --candidate data/training/asr_swan_460_x8 \\
+        --mode word_w0.3_b2 \\
+        --report promo-clean=results/asr_swan_460_x8_promo_clean.json \\
+        --report promo-other=results/asr_swan_460_x8_promo_other.json \\
+        --test-report clean=results/asr_swan_460_x8_fresh160.json
+
+--report sets decide. --test-report sets are only recorded (with how many times
+that test set has now been scored); they never change the decision.
+
+The default rule is a paired speaker-level bootstrap: promote only if the 95%
+interval of the average WER difference is below zero and no set is clearly
+worse than --max-regression. --rule simple keeps the older point comparison.
 
 The decision is added to results/speech_model_history.jsonl either way. The exit
 status is 0 when the candidate is promoted and 1 when it is not, so installing
@@ -17,19 +26,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from linguaforge.speech.promotion import current_model, decide, load_history, record, scores_from_reports
+from linguaforge.speech.promotion import (
+    BOOTSTRAP_SEED,
+    champion_scores,
+    current_model,
+    decide,
+    decide_bootstrap,
+    load_history,
+    record,
+    scores_from_reports,
+    set_reads,
+)
 
-
-def named_reports(values, parser):
-    reports = {}
-    for value in values or []:
-        name, sep, path = value.partition("=")
-        if not sep or not name or not path:
-            parser.error(f"Expected NAME=REPORT.json, got {value!r}")
-        if name in reports:
-            parser.error(f"Test set {name} given twice")
-        reports[name] = json.loads(Path(path).read_text(encoding="utf-8"))
-    return reports
+PROMOTION_SELECTION = ROOT / "data/speech_promotion/selection.json"
 
 
 def shown(path):
@@ -37,29 +46,98 @@ def shown(path):
     return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
 
 
+def named_reports(values, parser):
+    reports, paths = {}, {}
+    for value in values or []:
+        name, sep, path = value.partition("=")
+        if not sep or not name or not path:
+            parser.error(f"Expected NAME=REPORT.json, got {value!r}")
+        if name in reports:
+            parser.error(f"Set {name} given twice")
+        reports[name] = json.loads(Path(path).read_text(encoding="utf-8"))
+        paths[name] = shown(path)
+    return reports, paths
+
+
+def promotion_fingerprints(path):
+    """Content fingerprints of the frozen promotion sets."""
+    if not Path(path).is_file():
+        return None
+    selection = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {s["content_sha256"] for s in selection["sets"].values()}
+
+
+def interval_line(name, interval):
+    return (
+        f"  {name:<12} change {interval['difference'] * 100:+6.2f} points   "
+        f"95% interval [{interval['low'] * 100:+.2f}, {interval['high'] * 100:+.2f}]"
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--candidate", type=Path, required=True, help="Training output folder")
     p.add_argument(
-        "--report", action="append", required=True, help="NAME=report.json for the candidate"
+        "--report",
+        action="append",
+        required=True,
+        help="NAME=report.json on a promotion set; these decide",
+    )
+    p.add_argument(
+        "--test-report",
+        action="append",
+        help="NAME=report.json on a test set; recorded only, never used in the decision",
     )
     p.add_argument(
         "--champion-report",
         action="append",
-        help="NAME=report.json for the current model, when the test sets changed since it was scored",
+        help="NAME=report.json for the current model, when the history has no per-clip results for a set",
     )
     p.add_argument("--mode", default="lm02", help="Decoding mode the app uses")
     p.add_argument(
         "--max-regression",
         type=float,
         default=1.0,
-        help="Largest WER increase allowed on any single test set, in points",
+        help="Largest WER increase allowed on any single set, in points",
+    )
+    p.add_argument(
+        "--rule",
+        choices=("bootstrap", "simple"),
+        default="bootstrap",
+        help="bootstrap: promote only beyond resampling noise; simple: the older point comparison",
+    )
+    p.add_argument("--resamples", type=int, default=10000)
+    p.add_argument("--seed", type=int, default=BOOTSTRAP_SEED)
+    p.add_argument("--promotion-selection", type=Path, default=PROMOTION_SELECTION)
+    p.add_argument(
+        "--allow-non-promotion-sets",
+        action="store_true",
+        help="Let sets that are not in the promotion selection decide (old behaviour)",
     )
     p.add_argument("--history", type=Path, default=ROOT / "results/speech_model_history.jsonl")
     p.add_argument("--note", default="", help="What changed in this model, for the history")
     a = p.parse_args()
 
-    checkpoint_sha, scores = scores_from_reports(named_reports(a.report, p), a.mode)
+    reports, paths = named_reports(a.report, p)
+    checkpoint_sha, scores = scores_from_reports(reports, a.mode, paths)
+    report_only = {}
+    if a.test_report:
+        test_reports, test_paths = named_reports(a.test_report, p)
+        if set(test_reports) & set(reports):
+            p.error("A set name is used both as --report and --test-report")
+        test_sha, report_only = scores_from_reports(test_reports, a.mode, test_paths)
+        if test_sha != checkpoint_sha:
+            p.error("--test-report files do not belong to this candidate")
+    if not a.allow_non_promotion_sets:
+        allowed = promotion_fingerprints(a.promotion_selection)
+        if allowed is None:
+            p.error(
+                f"No promotion set at {shown(a.promotion_selection)}; run "
+                "scripts/speech/prepare_promotion_set.py or pass --allow-non-promotion-sets"
+            )
+        for name, score in scores.items():
+            if score.get("content_sha256") not in allowed:
+                p.error(f"{name} is not a promotion set; pass test sets with --test-report instead")
     actual = hashlib.sha256((a.candidate / "best.pt").read_bytes()).hexdigest()
     if actual != checkpoint_sha:
         p.error("The reports were not made from this candidate's best.pt")
@@ -71,37 +149,93 @@ def main():
     ):
         p.error("This checkpoint and decoding mode have already been through the check")
     champion = current_model(history)
-    champion_scores = champion["scores"] if champion else None
-    if a.champion_report:
-        if not champion:
-            p.error("There is no current model to rescore")
-        rescored_sha, champion_scores = scores_from_reports(
-            named_reports(a.champion_report, p), a.mode
-        )
-        if rescored_sha != champion["checkpoint_sha256"]:
-            p.error("--champion-report files do not belong to the current model")
+    current = None
+    rescored = {}
+    if champion:
+        current = champion_scores(history, champion)
+        if a.champion_report:
+            champion_reports, champion_paths = named_reports(a.champion_report, p)
+            rescored_sha, rescored = scores_from_reports(
+                champion_reports, champion["mode"], champion_paths
+            )
+            if rescored_sha != champion["checkpoint_sha256"]:
+                p.error("--champion-report files do not belong to the current model")
+            current.update(rescored)
+        missing = [
+            name
+            for name in sorted(scores)
+            if name not in current
+            or (a.rule == "bootstrap" and not current[name].get("utterances"))
+        ]
+        if missing:
+            p.error(
+                "The history has no per-clip results for the current model on "
+                + ", ".join(missing)
+                + f"; score it ({champion['directory']}, mode {champion['mode']}) on them "
+                "and pass --champion-report NAME=report.json"
+            )
+        current = {name: current[name] for name in scores}
+    elif a.champion_report:
+        p.error("There is no current model to rescore")
 
-    decision = decide(scores, champion_scores, a.max_regression / 100)
-    entry = record(
-        a.history,
-        {
-            "directory": shown(a.candidate),
-            "checkpoint_sha256": checkpoint_sha,
-            "mode": a.mode,
-            "scores": scores,
-            "promoted": decision["promote"],
-            "compared_with": champion["version"] if champion else None,
-            "reasons": decision["reasons"],
-            "note": a.note,
-        },
-    )
+    try:
+        if a.rule == "bootstrap":
+            decision = decide_bootstrap(
+                scores, current, a.max_regression / 100, a.resamples, a.seed
+            )
+        else:
+            decision = decide(scores, current, a.max_regression / 100)
+    except ValueError as error:
+        p.error(str(error))
+
+    reads = {}
+    for role, group in (("decision", scores), ("report_only", report_only)):
+        for name, score in group.items():
+            reads[name] = {
+                "role": role,
+                "content_sha256": score.get("content_sha256"),
+                "times_scored": set_reads(history, score) + 1,
+            }
+    entry = {
+        "directory": shown(a.candidate),
+        "checkpoint_sha256": checkpoint_sha,
+        "mode": a.mode,
+        "scores": scores,
+        "promoted": decision["promote"],
+        "compared_with": champion["version"] if champion else None,
+        "rule": decision["rule"],
+        "reasons": decision["reasons"],
+        "note": a.note,
+        "set_reads": reads,
+    }
+    if report_only:
+        entry["report_only"] = report_only
+    if rescored:
+        entry["champion_scores"] = rescored
+    if "bootstrap" in decision:
+        entry["bootstrap"] = decision["bootstrap"]
+    entry = record(a.history, entry)
 
     print(f"Candidate: {shown(a.candidate)}  (history version {entry['version']})")
     for name in sorted(scores):
         line = f"  {name:<12} WER {scores[name]['wer']:.2%}  CER {scores[name]['cer']:.2%}"
-        if champion_scores:
-            line += f"   current {champion_scores[name]['wer']:.2%}"
+        if current:
+            line += f"   current {current[name]['wer']:.2%}"
         print(line)
+    if "bootstrap" in decision:
+        print(
+            f"Paired speaker bootstrap, {decision['bootstrap']['resamples']} resamples "
+            "(candidate minus current, negative is better):"
+        )
+        intervals = decision["bootstrap"]["intervals"]
+        for name in sorted(scores):
+            print(interval_line(name, intervals[name]))
+        print(interval_line("average", intervals["overall"]))
+    for name in sorted(report_only):
+        print(
+            f"  report only: {name:<12} WER {report_only[name]['wer']:.2%}"
+            f"  (this test set has now been scored {reads[name]['times_scored']} times)"
+        )
     print("PROMOTED" if decision["promote"] else "NOT PROMOTED: keeping the current model")
     for reason in decision["reasons"]:
         print("  - " + reason)

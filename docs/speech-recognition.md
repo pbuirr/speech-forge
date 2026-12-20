@@ -65,6 +65,10 @@ python scripts/speech/acquire_librispeech.py --archive train-clean-360
 python scripts/speech/download_speech_dialects.py
 python scripts/speech/prepare_scaled_speech.py --splits train-clean-100 train-clean-360 --output data/speech_scale/460h
 python scripts/speech/prepare_fresh_speech_test.py
+python scripts/speech/acquire_librispeech.py --archive dev-clean
+python scripts/speech/acquire_librispeech.py --archive dev-other
+python scripts/speech/prepare_promotion_set.py \
+    --exclude-manifest data/speech_scale/460h/train.tsv --exclude-manifest data/speech_scale/460h/dev.tsv
 
 # the selected run: 384 cycles, mixed precision (about 3.5 h on one L40S)
 python scripts/speech/train_real_speech.py --data data/speech_scale/460h \
@@ -89,10 +93,8 @@ python scripts/speech/evaluate_speech_decoding.py --directory data/training/asr_
     --limit 160 --lm-order 5 --mode word --word-weights 0.3 --word-bonuses 2 \
     --output results/asr_swan_460_x4_fresh160_word.json
 
-# promote and install (see "Improving the model over time" below)
-python scripts/speech/promote_speech_model.py --candidate data/training/asr_swan_460_x4 \
-    --mode word_w0.3_b2 --report clean=results/asr_swan_460_x4_fresh160_word.json \
-    --report other=results/asr_swan_460_x4_other_word.json --note "word 3-gram decoding"
+# promote and install (see "Improving the model over time" below; this run was
+# promoted on the test sets, before the promotion set existed)
 python scripts/speech/install_local_speech.py --directory data/training/asr_swan_460_x4 \
     --development-report results/asr_swan_460_x4_dev_word2.json \
     --test-report results/asr_swan_460_x4_fresh160_word.json \
@@ -103,21 +105,33 @@ Run any script with `--help` for the full option list.
 
 ## Improving the model over time
 
-A new model only replaces the one the app uses if it does better on the same fixed test sets. Because this check runs on the test sets, they get scored more than once over time; I plan to move it to a separate dev promotion set and keep the test sets for final reporting. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.
+A new model only replaces the one the app uses if it does clearly better on the **promotion set**. The test sets are kept for reporting and never decide. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.
 
-1. **Train a candidate** in a new folder. To build on the current model instead of starting from scratch, pass `--warm-start <current folder>/best.pt`.
-2. **Score it** on each test set with `evaluate_speech_decoding.py` (the frozen test sample, the test-other challenge and the regional dev recordings, for example), using the same decoding mode as the app.
+**Promotion set.** `prepare_promotion_set.py` takes up to 6 clips per speaker from LibriSpeech dev-clean and dev-other, ranked by a salted hash of the clip name. Clips must be 1-18 s long and their text must survive normalisation; model results play no part. Speakers found in the training or dev data passed with `--exclude-manifest` are left out (the regional dev and test sets use some dev-clean speakers). The selection is frozen: if a rerun would pick different clips, the script stops. `selection.json` stores each set's content fingerprint.
+
+**Fingerprints.** A content fingerprint is the sha256 of the sorted `clip name<TAB>transcript` lines. It doesn't depend on where the audio is stored, so the same clips give the same value on the PC and on Swan. Reports, selection files and the history store it next to the old `manifest_sha256`, and the gate compares content fingerprints.
+
+**The decision.** For each set, speakers are resampled with replacement 10,000 times (fixed seed), and the WER difference candidate minus current is recomputed on the same clips each time. The candidate is promoted only if the 95% interval of the average difference is entirely below zero and no set's interval starts above `--max-regression` (1 point). The intervals are printed and stored. `--rule simple` gives the older rule (lower average, no set more than a point worse) for comparison.
+
+**What the history keeps.** Per-clip error counts for every scored set, so the current model is never rescored for the next comparison. If the current model has no per-clip results on a set (models before this change), score it and pass the report with `--champion-report`; those results are stored too. Test-set reports passed with `--test-report` are recorded with how many times that test set has now been scored.
+
+1. **Train a candidate** in a new folder (`--summary results/<run>_train_config.json` writes a small record of the command, git commit and losses to commit). To build on the current model, pass `--warm-start <current folder>/best.pt`.
+2. **Score it** on `data/speech_promotion/clean.tsv` and `other.tsv` with `evaluate_speech_decoding.py`, using the decoding mode the app uses. The evaluator stops if an evaluation sentence of 4 or more words is also in the LM training text (`--allow-text-overlap` to score anyway; the counts go in the report).
 3. **Run the check:**
 
    ```bash
    python scripts/speech/promote_speech_model.py --candidate data/training/<new run> \
-       --report clean=results/<new run>_fresh160.json \
-       --report other=results/<new run>_other.json \
+       --mode word_w0.3_b2 \
+       --report promo-clean=results/<new run>_promo_clean.json \
+       --report promo-other=results/<new run>_promo_other.json \
+       --test-report clean=results/<new run>_fresh160.json \
        --note "what changed"
    ```
 
-   It promotes the candidate only if its average WER is lower **and** no single test set is more than 1 WER point worse (`--max-regression`). The exit status is 0 only when it's promoted. If the test sets changed since the current model was scored, score the current model on them as well and pass those reports with `--champion-report`.
+   The exit status is 0 only when it's promoted.
 4. **Install it for the app** with `install_local_speech.py --output checkpoints/best.pt`. The model, its tokenizer and the LM transcripts are written side by side, so the `checkpoints/` folder can be copied to another computer as it is.
+
+Before training an LM on new text, check it against every frozen evaluation set and drop overlapping lines: `check_text_overlap.py <text> --filter-output <filtered text>`.
 
 Corrections saved from the app become extra training data:
 
@@ -126,4 +140,4 @@ python scripts/speech/add_speech_corrections.py --data data/speech_scale/460h \
     --metadata data/speech_scale/460h/metadata.jsonl --output data/speech_scale/460h_corrected
 ```
 
-They're added to train only. Dev and test stay unchanged, so the next candidate is still scored on exactly the same recordings. A few hundred corrections are tiny next to 133k LibriSpeech recordings, so they'll have little effect until there are many more of them.
+They're added to train only. Dev and test stay unchanged, so the next candidate is still scored on exactly the same recordings. A correction whose decoded audio or text matches a clip in a frozen evaluation set is dropped with a message. A few hundred corrections are tiny next to 133k LibriSpeech recordings, so they'll have little effect until there are many more of them.

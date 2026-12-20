@@ -98,3 +98,50 @@ def test_corrections_join_train_only(tmp_path, monkeypatch):
     assert str((corrections / saved["file"]).resolve()) in merged
     with pytest.raises(SystemExit):
         script.main()  # refuses to overwrite an existing training set
+
+
+def tone_wav(step):
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(16000)
+        samples = (np.sin(np.arange(1600) / step) * 9000).astype("<i2")
+        audio.writeframes(samples.tobytes())
+    return buffer.getvalue()
+
+
+def test_corrections_matching_evaluation_audio_or_text_are_dropped(tmp_path, monkeypatch, capsys):
+    from scripts.speech import add_speech_corrections as script
+
+    data = tmp_path / "data"
+    data.mkdir()
+    records = []
+    for split, name, speaker in [("train", "t", "s1"), ("dev", "d", "s2"), ("test", "e", "s3")]:
+        (data / f"{name}.wav").write_bytes(wav_bytes(100 + len(name)))
+        (data / f"{split}.tsv").write_text(f"{name}.wav\t{name}\n", encoding="utf-8")
+        records.append(
+            {"file": f"{name}.wav", "text": name, "speaker": speaker, "corpus": "c"}
+            | {"language": "en", "license": "CC0", "source": "local", "prompt_id": name}
+        )
+    (data / "metadata.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+    evaluation = tmp_path / "eval"
+    evaluation.mkdir()
+    (evaluation / "clip.wav").write_bytes(tone_wav(3))
+    (evaluation / "test.tsv").write_text("clip.wav\tthe test sentence\n", encoding="utf-8")
+    corrections = tmp_path / "corrections"
+    saved = save_correction(corrections, tone_wav(3), "something new", "x", "en")
+    assert saved["pcm_sha256"]
+    save_correction(corrections, tone_wav(5), "The test sentence.", "x", "en")
+    save_correction(corrections, tone_wav(7), "a fresh line", "x", "en")
+    output = tmp_path / "out"
+    argv = ["x", "--data", str(data), "--metadata", str(data / "metadata.jsonl")]
+    argv += ["--corrections", str(corrections), "--output", str(output)]
+    monkeypatch.setattr(sys, "argv", argv + ["--evaluation-manifest", str(evaluation / "test.tsv")])
+    script.main()
+    out = capsys.readouterr().out
+    assert "audio matches an evaluation clip" in out and "transcript matches" in out
+    train = (output / "train.tsv").read_text(encoding="utf-8").splitlines()
+    assert [line.split("\t")[1] for line in train] == ["t", "a fresh line"]
+    summary = json.loads((output / "selection.json").read_text())
+    assert summary["corrections_dropped_evaluation_overlap"] == 2

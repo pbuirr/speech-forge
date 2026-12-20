@@ -1,6 +1,6 @@
 # Results
 
-Every experiment that changed a decision, newest first. Development sets are used for choosing settings. The speech promotion check (below) currently compares models on the test sets themselves, so those sets have been scored more than once; I plan to move that check to a separate dev promotion set.
+Every experiment that changed a decision, newest first. Development sets are used for choosing settings. Speech promotions up to version 3 in `results/speech_model_history.jsonl` were decided on the test sets themselves, so those sets have been scored more than once. From now on promotions are decided on a separate promotion set from LibriSpeech dev-clean and dev-other, with a speaker bootstrap; the test sets are only reported, and the history counts how often each one has been scored.
 
 ## Speech recognition
 

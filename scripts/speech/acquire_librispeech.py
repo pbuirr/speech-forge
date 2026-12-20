@@ -18,7 +18,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--archive",
-        choices=("train-clean-100", "train-clean-360", "test-clean", "dev-other"),
+        choices=("train-clean-100", "train-clean-360", "test-clean", "dev-clean", "dev-other"),
         default="train-clean-100",
     )
     args = parser.parse_args()
