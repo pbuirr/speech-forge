@@ -1,13 +1,14 @@
-"""Language and dialect identification from Unicode scripts and character statistics.
+"""Language identification from Unicode scripts and character statistics.
 
 1. Script detection: maps characters to Unicode scripts; scripts used by a
    single language (Thai, Georgian, Hangul, ...) decide it directly.
 2. Language scoring within a script: distinctive characters, frequent
    n-grams and negative markers.
-3. Dialect markers for the top language: spelling (colour/color) and
-   vocabulary (vosotros/ustedes).
+3. Regional vocabulary cues for the top language: spelling (colour/color)
+   and forms like vosotros or voseo. These are cues, not dialect ID.
 
-The rules are hand-written and unreliable on very short text.
+The rules are hand-written and unreliable on very short text. Measured
+accuracy by text length is in results/language_id.json.
 """
 
 from __future__ import annotations
@@ -206,7 +207,8 @@ def codepoint_to_script(cp: int) -> str:
 
 
 #  Language database
-#  Covers 170+ languages with unique character signatures and dialect markers
+#  106 languages plus 42 regional or script variants (tests/test_language_id.py
+#  checks these counts). Regional vocabulary cues live in REGIONAL_CUES below.
 
 
 @dataclass
@@ -221,10 +223,8 @@ class LangDef:
     common_chars: str = ""
     # Frequent digraphs/trigraphs (as a string of space-separated entries)
     grams: str = ""
-    # Parent code if this is a dialect
+    # Parent code if this is a regional or script variant
     dialect_of: Optional[str] = None
-    # Marker words/patterns for dialect sub-detection
-    dialect_markers: list[str] = field(default_factory=list)
     # Word patterns typical of this language (common short words)
     word_markers: list[str] = field(default_factory=list)
 
@@ -290,134 +290,36 @@ LANG_DB: dict[str, LangDef] = {
         "English (US)",
         "Latin",
         dialect_of="en",
-        dialect_markers=[
-            "color",
-            "honor",
-            "labor",
-            "favorite",
-            "center",
-            "theater",
-            "analyze",
-            "recognize",
-            "organize",
-            "aluminum",
-            "apologize",
-            "math",
-            "gotten",
-            "soccer",
-            "realized",
-            "license",
-        ],
     ),
     "en-GB": LangDef(
         "English (UK)",
         "Latin",
         dialect_of="en",
-        dialect_markers=[
-            "colour",
-            "honour",
-            "labour",
-            "favourite",
-            "centre",
-            "theatre",
-            "analyse",
-            "recognise",
-            "organise",
-            "aluminium",
-            "apologise",
-            "maths",
-            "football",
-            "realised",
-            "licence",
-            "whilst",
-            "fortnight",
-        ],
     ),
     "en-AU": LangDef(
         "English (Australia)",
         "Latin",
         dialect_of="en",
-        dialect_markers=[
-            "arvo",
-            "servo",
-            "mozzies",
-            "rego",
-            "brekkie",
-            "arsehole",
-            "colour",
-            "realise",
-            "honour",
-            "footy",
-            "uni",
-            "chemist",
-        ],
     ),
     "en-CA": LangDef(
         "English (Canada)",
         "Latin",
         dialect_of="en",
-        dialect_markers=[
-            "colour",
-            "honour",
-            "neighbour",
-            "cheque",
-            "defence",
-            "toque",
-            "poutine",
-            "loonie",
-            "toonie",
-            "washroom",
-            "eh",
-        ],
     ),
     "en-IN": LangDef(
         "English (India)",
         "Latin",
         dialect_of="en",
-        dialect_markers=[
-            "prepone",
-            "revert back",
-            "kindly",
-            "do the needful",
-            "lakh",
-            "crore",
-            "rupee",
-            "wallah",
-            "wala",
-        ],
     ),
     "en-ZA": LangDef(
         "English (South Africa)",
         "Latin",
         dialect_of="en",
-        dialect_markers=[
-            "braai",
-            "lekker",
-            "robot",
-            "bakkie",
-            "boerewors",
-            "howzit",
-            "eish",
-            "shame",
-            "bru",
-            "jol",
-        ],
     ),
     "en-NZ": LangDef(
         "English (New Zealand)",
         "Latin",
         dialect_of="en",
-        dialect_markers=[
-            "kia ora",
-            "bach",
-            "jandals",
-            "dairy",
-            "biscuits",
-            "colour",
-            "honour",
-            "aotearoa",
-            "kiwi",
-        ],
     ),
     # Spanish
     # ¿ and ¡ are orthographically unique to Spanish — no other major language uses them.
@@ -478,100 +380,36 @@ LANG_DB: dict[str, LangDef] = {
         "Spanish (Spain)",
         "Latin",
         dialect_of="es",
-        dialect_markers=[
-            "vosotros",
-            "os",
-            "coger",
-            "ordenador",
-            "móvil",
-            "patatas",
-            "piso",
-            "conducir",
-            "vale",
-            "tío",
-            "guay",
-        ],
     ),
     "es-MX": LangDef(
         "Spanish (Mexico)",
         "Latin",
         dialect_of="es",
-        dialect_markers=[
-            "güero",
-            "chido",
-            "órale",
-            "ahorita",
-            "antro",
-            "chamaco",
-            "mande",
-            "qué padre",
-            "pendejo",
-            "chamba",
-            "cuate",
-        ],
     ),
     "es-AR": LangDef(
         "Spanish (Argentina)",
         "Latin",
         dialect_of="es",
-        dialect_markers=[
-            "vos",
-            "che",
-            "boludo",
-            "pibe",
-            "boliche",
-            "laburo",
-            "morfar",
-            "quilombo",
-            "copado",
-            "facha",
-            "birra",
-        ],
     ),
     "es-CO": LangDef(
         "Spanish (Colombia)",
         "Latin",
         dialect_of="es",
-        dialect_markers=[
-            "parcero",
-            "chévere",
-            "bacano",
-            "dar papaya",
-            "mija",
-            "chimba",
-            "berraco",
-            "gonorrea",
-            "buena nota",
-        ],
     ),
     "es-CL": LangDef(
         "Spanish (Chile)",
         "Latin",
         dialect_of="es",
-        dialect_markers=[
-            "po",
-            "weon",
-            "cachai",
-            "altiro",
-            "fome",
-            "la raja",
-            "poto",
-            "pololo",
-            "guagua",
-            "carrete",
-        ],
     ),
     "es-PE": LangDef(
         "Spanish (Peru)",
         "Latin",
         dialect_of="es",
-        dialect_markers=["causa", "pata", "hablar", "chamba", "jato", "chibolo"],
     ),
     "es-VE": LangDef(
         "Spanish (Venezuela)",
         "Latin",
         dialect_of="es",
-        dialect_markers=["chamo", "chevere", "coño", "pana", "vaina", "arrechos"],
     ),
     # Portuguese
     "pt": LangDef(
@@ -586,41 +424,16 @@ LANG_DB: dict[str, LangDef] = {
         "Portuguese (Brazil)",
         "Latin",
         dialect_of="pt",
-        dialect_markers=[
-            "você",
-            "a gente",
-            "legal",
-            "saudade",
-            "tchau",
-            "ônibus",
-            "celular",
-            "time",
-            "trem",
-            "geladeira",
-            "banheiro",
-        ],
     ),
     "pt-PT": LangDef(
         "Portuguese (Portugal)",
         "Latin",
         dialect_of="pt",
-        dialect_markers=[
-            "tu",
-            "autocarros",
-            "casa de banho",
-            "frigorífico",
-            "telemóvel",
-            "equipa",
-            "comboio",
-            "pá",
-            "fixe",
-        ],
     ),
     "pt-AO": LangDef(
         "Portuguese (Angola)",
         "Latin",
         dialect_of="pt",
-        dialect_markers=["kamba", "ganda", "marimbondo", "funge"],
     ),
     # French
     "fr": LangDef(
@@ -662,59 +475,21 @@ LANG_DB: dict[str, LangDef] = {
         "French (France)",
         "Latin",
         dialect_of="fr",
-        dialect_markers=[
-            "septante",
-            "nonante",
-            "putain",
-            "mec",
-            "truc",
-            "bouquin",
-            "bagnole",
-            "flic",
-            "bouffer",
-            "se barrer",
-            "kiffer",
-        ],
     ),
     "fr-CA": LangDef(
         "French (Québécois)",
         "Latin",
         dialect_of="fr",
-        dialect_markers=[
-            "tabernac",
-            "crisse",
-            "ostie",
-            "câlice",
-            "char",
-            "magasiner",
-            "fin de semaine",
-            "courriel",
-            "stationnement",
-            "chum",
-            "blonde",
-        ],
     ),
     "fr-BE": LangDef(
         "French (Belgium)",
         "Latin",
         dialect_of="fr",
-        dialect_markers=[
-            "septante",
-            "nonante",
-            "bonjour",
-            "kot",
-            "pain français",
-            "trottoir",
-            "déjeuner",
-            "dîner",
-            "souper",
-        ],
     ),
     "fr-CH": LangDef(
         "French (Switzerland)",
         "Latin",
         dialect_of="fr",
-        dialect_markers=["septante", "huitante", "nonante", "panosse", "cornet"],
     ),
     # Italian
     "it": LangDef(
@@ -772,39 +547,16 @@ LANG_DB: dict[str, LangDef] = {
         "German (Germany)",
         "Latin",
         dialect_of="de",
-        dialect_markers=["samstag", "januar", "ich", "machen", "fahren"],
     ),
     "de-AT": LangDef(
         "German (Austria)",
         "Latin",
         dialect_of="de",
-        dialect_markers=[
-            "jänner",
-            "bim",
-            "heuer",
-            "obmann",
-            "paradeiser",
-            "erdapfel",
-            "schmarren",
-            "grüß gott",
-            "servus",
-        ],
     ),
     "de-CH": LangDef(
         "German (Switzerland)",
         "Latin",
         dialect_of="de",
-        dialect_markers=[
-            "grüezi",
-            "tschüss",
-            "velo",
-            "natel",
-            "abschlussball",
-            "fritschi",
-            "güsel",
-            "postauto",
-            "znüni",
-        ],
     ),
     # Dutch / Flemish
     "nl": LangDef(
@@ -818,7 +570,6 @@ LANG_DB: dict[str, LangDef] = {
         "Flemish (Belgium)",
         "Latin",
         dialect_of="nl",
-        dialect_markers=["allez", "gij", "ge", "gjij", "voetbal", "frietjes"],
     ),
     # Swedish
     "sv": LangDef(
@@ -1068,13 +819,11 @@ LANG_DB: dict[str, LangDef] = {
         "Malay (Malaysia)",
         "Latin",
         dialect_of="ms",
-        dialect_markers=["lah", "lor", "mah", "ah", "boleh", "makan"],
     ),
     "ms-SG": LangDef(
         "Singlish/Malay (Singapore)",
         "Latin",
         dialect_of="ms",
-        dialect_markers=["lah", "leh", "lor", "meh", "sia", "shiok", "kiasu"],
     ),
     # Filipino / Tagalog
     "tl": LangDef(
@@ -1249,37 +998,31 @@ LANG_DB: dict[str, LangDef] = {
         "Arabic (Egyptian)",
         "Arabic",
         dialect_of="ar",
-        dialect_markers=["إيه", "ازيك", "كده", "بتاع", "هوه", "ليه", "فين", "مش"],
     ),
     "ar-SA": LangDef(
         "Arabic (Saudi)",
         "Arabic",
         dialect_of="ar",
-        dialect_markers=["وش", "كيف", "ايش", "وين", "ليش", "شو"],
     ),
     "ar-LB": LangDef(
         "Arabic (Levantine)",
         "Arabic",
         dialect_of="ar",
-        dialect_markers=["شو", "وين", "كيف", "هيك", "بدي", "منيح", "رح", "هلق"],
     ),
     "ar-MA": LangDef(
         "Arabic (Moroccan Darija)",
         "Arabic",
         dialect_of="ar",
-        dialect_markers=["واش", "كيفاش", "بزاف", "درك", "هاد", "ماشي"],
     ),
     "ar-IQ": LangDef(
         "Arabic (Iraqi)",
         "Arabic",
         dialect_of="ar",
-        dialect_markers=["شنو", "شلون", "وين", "هواي", "گلبي", "چي"],
     ),
     "ar-SY": LangDef(
         "Arabic (Syrian)",
         "Arabic",
         dialect_of="ar",
-        dialect_markers=["شو", "كيف", "وين", "هيك", "بدي", "منيح"],
     ),
     # Persian / Farsi
     "fa": LangDef(
@@ -1295,7 +1038,6 @@ LANG_DB: dict[str, LangDef] = {
         "Dari (Afghanistan)",
         "Arabic",
         dialect_of="fa",
-        dialect_markers=["هستم", "استم", "میروم", "مشه"],
     ),
     # Urdu
     "ur": LangDef(
@@ -1431,19 +1173,16 @@ LANG_DB: dict[str, LangDef] = {
         "Chinese Simplified",
         "CJK",
         dialect_of="zh",
-        dialect_markers=["个", "时", "东", "来", "说", "为", "问", "样", "达"],
     ),
     "zh-Hant": LangDef(
         "Chinese Traditional",
         "CJK",
         dialect_of="zh",
-        dialect_markers=["個", "時", "東", "來", "說", "為", "問", "樣", "達"],
     ),
     "yue": LangDef(
         "Cantonese",
         "CJK",
         dialect_of="zh",
-        dialect_markers=["嘅", "係", "唔", "喺", "咩", "乜", "啫", "囉", "囉喎", "佢"],
     ),
     "ja": LangDef(
         "Japanese",
@@ -1597,252 +1336,162 @@ for code, defn in LANG_DB.items():
 _NO_SPACE_SCRIPTS = {"CJK", "Hiragana", "Katakana", "Thai", "Lao", "Myanmar", "Khmer"}
 
 
-#  Dialect markers registry (for post-detection dialect refinement)
+#  Regional vocabulary cues (checked after the language is known)
+#
+# These are cues, not dialect identification. A word like "colour" or
+# "vos" tells you the writer uses a spelling or form that is common in some
+# regions. It doesn't tell you where the writer is from: people move, read
+# other varieties and mix forms. So a cue list never names one variety unless
+# several cues agree, and the strength label stops at "moderate".
+#
+# Each cue is (regex, weight, varieties). Weight guide:
+#   1.5  distinctive grammatical form (vosotros, voseo verb forms)
+#   1.0  regional word or spelling
+#   0.5  regional but also heard elsewhere
+# A cue shared by several varieties lists all of them, so it can't single one
+# out on its own. Vulgar words and slurs are left out on purpose.
 
-# Patterns specifically diagnostic for dialect/sub-variety detection.
-# Keyed by BCP 47 dialect code. Values are (regex_pattern, weight).
-DIALECT_PATTERNS: dict[str, list[tuple[str, float]]] = {
-    # English
-    "en-US": [
-        (r"\bcolor\b", 1.0),
-        (r"\bhonor\b", 1.0),
-        (r"\bfavor\b", 1.0),
-        (r"\banalyze\b", 1.0),
-        (r"\bcenter\b", 0.8),
-        (r"\bgotten\b", 1.0),
-        (r"\bsoccer\b", 1.2),
-        (r"\bmath\b", 0.8),
-        (r"\bmom\b", 0.6),
-        (r"\by'all\b", 2.0),
-        (r"\bgonna\b", 0.8),
-        (r"\bwanna\b", 0.8),
-        (r"\bdude\b", 0.8),
-        (r"\bawesome\b", 0.6),
-        (r"\btrash\b", 0.5),
-        (r"\belevator\b", 0.7),
-        (r"\bapartment\b", 0.5),
-        (r"\bgas station\b", 0.8),
+_COMMONWEALTH_EN = ("en-GB", "en-AU", "en-NZ", "en-IN", "en-ZA")
+_VOSEO_ES = ("es-AR", "es-UY", "es-PY", "es-CR", "es-NI", "es-HN", "es-SV", "es-GT")
+_RIOPLATENSE_ES = ("es-AR", "es-UY")
+
+# Names for varieties that only appear as cue targets (not in LANG_DB).
+REGION_NAMES: dict[str, str] = {
+    "es-UY": "Spanish (Uruguay)",
+    "es-PY": "Spanish (Paraguay)",
+    "es-CR": "Spanish (Costa Rica)",
+    "es-NI": "Spanish (Nicaragua)",
+    "es-HN": "Spanish (Honduras)",
+    "es-SV": "Spanish (El Salvador)",
+    "es-GT": "Spanish (Guatemala)",
+    "es-EC": "Spanish (Ecuador)",
+    "ar-JO": "Arabic (Jordan)",
+    "ar-PS": "Arabic (Palestine)",
+    "ar-SD": "Arabic (Sudan)",
+}
+
+REGIONAL_CUES: dict[str, list[tuple[str, float, tuple[str, ...]]]] = {
+    "en": [
+        # US spelling and vocabulary (Canada shares some of it)
+        (r"\b(?:color|honor|favor|labor|neighbor)s?\b", 1.0, ("en-US",)),
+        (r"\b(?:center|theater)s?\b", 0.5, ("en-US",)),
+        (r"\banalyz(?:e|ed|es|ing)\b", 1.0, ("en-US", "en-CA")),
+        (r"\bgotten\b", 0.5, ("en-US", "en-CA")),
+        (r"\bmath\b", 0.5, ("en-US", "en-CA")),
+        (r"\b(?:elevator|apartment|gas station|sidewalk|trash can)\b", 0.5, ("en-US", "en-CA")),
+        (r"\by'all\b", 1.0, ("en-US",)),
+        # Commonwealth spelling: shared by the UK, Australia, New Zealand,
+        # India and South Africa (Canada uses -our but usually -ize)
+        (r"\b(?:colour|honour|favour|labour|neighbour)s?\b", 0.5, _COMMONWEALTH_EN + ("en-CA",)),
+        (r"\b(?:centre|theatre)s?\b", 0.5, _COMMONWEALTH_EN + ("en-CA",)),
+        (r"\banalys(?:e|ed|es|ing)\b", 0.5, _COMMONWEALTH_EN),
+        (r"\b(?:maths|petrol|fortnight|whilst)\b", 0.5, _COMMONWEALTH_EN),
+        (r"\b(?:telly|quid|cheeky)\b", 0.5, ("en-GB", "en-AU", "en-NZ")),
+        (r"\b(?:arvo|servo|brekkie|footy)\b", 1.0, ("en-AU",)),
+        (r"\b(?:heaps|yeah no)\b", 0.5, ("en-AU", "en-NZ")),
+        (r"\b(?:jandals|chilly bin)\b", 1.0, ("en-NZ",)),
+        (r"\b(?:toque|loonie|toonie|washroom|chesterfield)\b", 1.0, ("en-CA",)),
+        (r"\b(?:prepone|do the needful|lakh|crore|tiffin)\b", 1.0, ("en-IN",)),
+        (r"\b(?:braai|bakkie|howzit|lekker|eish)\b", 1.0, ("en-ZA",)),
     ],
-    "en-GB": [
-        (r"\bcolour\b", 1.0),
-        (r"\bhonour\b", 1.0),
-        (r"\bfavour\b", 1.0),
-        (r"\banalyse\b", 1.0),
-        (r"\bcentre\b", 0.8),
-        (r"\bmaths\b", 1.2),
-        (r"\bfootball\b", 0.6),
-        (r"\bmate\b", 0.6),
-        (r"\bbloody\b", 0.9),
-        (r"\bbloke\b", 1.2),
-        (r"\bcheers\b", 0.7),
-        (r"\bfortnight\b", 1.5),
-        (r"\bwhilst\b", 1.2),
-        (r"\bpetrol\b", 1.0),
-        (r"\bflat\b", 0.5),
-        (r"\blift\b", 0.5),
-        (r"\btelly\b", 1.2),
-        (r"\bcheeky\b", 1.0),
-        (r"\bquid\b", 1.5),
-        (r"\bblighter\b", 2.0),
-        (r"\bnumpty\b", 1.5),
+    "es": [
+        # vosotros and its verb forms: used in most of Spain
+        (r"\bvosotr[oa]s\b", 1.5, ("es-ES",)),
+        (r"\b\w+(?:áis|éis)\b", 1.0, ("es-ES",)),
+        (r"\bos\b", 0.5, ("es-ES",)),
+        (r"\b(?:ordenador|patatas|zumo|gafas|guay)\b", 1.0, ("es-ES",)),
+        # voseo: standard in Argentina, Uruguay and Paraguay, and common in
+        # much of Central America, so it doesn't point to one country
+        (r"\bvos\b", 1.0, _VOSEO_ES),
+        (
+            r"\b(?:sos|tenés|querés|podés|sabés|hablás|vivís|decís|venís|mirá|vení|decime)\b",
+            1.0,
+            _VOSEO_ES,
+        ),
+        (r"\b(?:che|pibe|piba|laburo|laburar|copado|boliche)\b", 1.0, _RIOPLATENSE_ES),
+        (r"\b(?:órale|chido|güero|mande|cuate|qué padre)\b", 1.0, ("es-MX",)),
+        (r"\b(?:ahorita|chamba)\b", 0.5, ("es-MX", "es-PE", "es-GT", "es-HN")),
+        (r"\b(?:parcero|bacano|dar papaya)\b", 1.0, ("es-CO",)),
+        (r"\b(?:chévere|chevere)\b", 0.5, ("es-CO", "es-VE", "es-PE", "es-EC")),
+        (r"\b(?:cachai|fome|pololo|polola|altiro)\b", 1.0, ("es-CL",)),
+        (r"\b(?:jato|chibolo|chibola)\b", 1.0, ("es-PE",)),
+        (r"\b(?:chamo|chama)\b", 1.0, ("es-VE",)),
+        (r"\b(?:pana|vaina)\b", 0.5, ("es-VE", "es-CO", "es-EC")),
     ],
-    "en-AU": [
-        (r"\barvo\b", 2.0),
-        (r"\bbarbie\b", 1.5),
-        (r"\bthong", 1.0),
-        (r"\bbogan\b", 2.0),
-        (r"\byobbo\b", 2.0),
-        (r"\bfooty\b", 1.2),
-        (r"\byeah no\b", 1.5),
-        (r"\bheaps\b", 1.0),
-        (r"\breckon\b", 0.8),
-        (r"\bstrewth\b", 2.0),
-        (r"\bcrikey\b", 2.0),
-        (r"\buniversity\b", 0.3),
+    "pt": [
+        (r"\b(?:ônibus|geladeira|banheiro|celular|trem)\b", 1.0, ("pt-BR",)),
+        (r"\b(?:você|a gente)\b", 0.5, ("pt-BR",)),
+        # progressive: Brazil uses the gerund, Portugal uses a + infinitive
+        (r"\b(?:estou|está|estamos|estão|estava|estavam) \w+ndo\b", 0.5, ("pt-BR",)),
+        (r"\b(?:estou|estás|está|estamos|estão|estava|estavam) a \w+[aei]r\b", 1.0, ("pt-PT",)),
+        (
+            r"\b(?:autocarros?|casa de banho|frigorífico|telemóvel|equipa|comboio|pequeno-almoço)\b",
+            1.0,
+            ("pt-PT",),
+        ),
+        (r"\bfixe\b", 0.5, ("pt-PT",)),
     ],
-    "en-CA": [
-        (r"\beh\b", 1.5),
-        (r"\bchesterfield\b", 2.0),
-        (r"\btoque\b", 2.0),
-        (r"\bpoutine\b", 2.0),
-        (r"\bloonie\b", 2.0),
-        (r"\btoonie\b", 2.0),
-        (r"\bhockey\b", 0.8),
-        (r"\bwashroom\b", 1.2),
-        (r"\bcanuck\b", 1.5),
+    "fr": [
+        (r"\b(?:magasiner|fin de semaine|dépanneur|tuque|chialer)\b", 1.0, ("fr-CA",)),
+        (r"\b(?:courriel|char|chum)\b", 0.5, ("fr-CA",)),
+        (r"\b(?:septante|nonante)\b", 1.0, ("fr-BE", "fr-CH")),
+        (r"\bhuitante\b", 1.0, ("fr-CH",)),
+        (r"\b(?:panosse|natel)\b", 1.0, ("fr-CH",)),
+        (r"\bkot\b", 1.0, ("fr-BE",)),
     ],
-    "en-IN": [
-        (r"\bprepone\b", 2.0),
-        (r"\bdo the needful\b", 2.0),
-        (r"\bkindly\b", 0.7),
-        (r"\blakh\b", 2.0),
-        (r"\bcrore\b", 2.0),
-        (r"\bwallah\b", 1.5),
-        (r"\btiffin\b", 2.0),
-        (r"\bchemist shop\b", 1.5),
-        (r"\bairport only\b", 1.0),
+    "de": [
+        (r"\b(?:jänner|paradeiser|marille|sackerl)\b", 1.0, ("de-AT",)),
+        (r"\b(?:heuer|erdäpfel|erdapfel|topfen)\b", 0.5, ("de-AT", "de-CH")),
+        (r"\b(?:grüß gott|servus)\b", 0.5, ("de-AT",)),
+        (r"\b(?:grüezi|znüni|natel|velo|güsel)\b", 1.0, ("de-CH",)),
     ],
-    # Spanish dialects
-    "es-ES": [
-        (r"\bvosotros\b", 2.0),
-        (r"\bos\b", 0.8),
-        (r"\bcoger\b", 1.5),
-        (r"\bordenador\b", 2.0),
-        (r"\bmóvil\b", 1.0),
-        (r"\bpatatas\b", 1.5),
-        (r"\bpiso\b", 1.0),
-        (r"\bvale\b", 1.0),
-        (r"\btío\b", 0.8),
-        (r"\bguay\b", 2.0),
-        (r"\bostias\b", 1.5),
-        (r"\bjoder\b", 1.2),
+    "nl": [
+        (r"\b(?:gij|allez|goesting|plezant)\b", 1.0, ("nl-BE",)),
     ],
-    "es-AR": [
-        (r"\bvos\b", 2.0),
-        (r"\bche\b", 1.5),
-        (r"\bboludo\b", 2.0),
-        (r"\bpibe\b", 2.0),
-        (r"\blaburo\b", 2.0),
-        (r"\bcopado\b", 1.8),
-        (r"\bbirra\b", 1.5),
-        (r"\blaburar\b", 2.0),
-        (r"\bgurí\b", 2.0),
+    "ar": [
+        (r"\b(?:ازيك|كده|بتاع|إيه)\b", 1.0, ("ar-EG",)),
+        (r"\b(?:فين|ليه)\b", 0.5, ("ar-EG", "ar-SD")),
+        (r"\bمش\b", 0.5, ("ar-EG", "ar-LB", "ar-SY", "ar-JO", "ar-PS")),
+        (r"\b(?:شو|هيك|هلق|منيح|بدي)\b", 1.0, ("ar-LB", "ar-SY", "ar-JO", "ar-PS")),
+        (r"\b(?:واش|كيفاش|بزاف)\b", 1.0, ("ar-MA",)),
+        (r"\b(?:شلون|شنو|هواي)\b", 1.0, ("ar-IQ",)),
+        (r"\b(?:وش|ايش)\b", 0.5, ("ar-SA",)),
     ],
-    "es-MX": [
-        (r"\bórale\b", 2.0),
-        (r"\bahorita\b", 1.5),
-        (r"\bchido\b", 2.0),
-        (r"\bchamaco\b", 2.0),
-        (r"\bmande\b", 2.0),
-        (r"\bcuate\b", 2.0),
-        (r"\bqué padre\b", 2.0),
-        (r"\bantro\b", 1.5),
-        (r"\bchamba\b", 1.5),
+    "fa": [
+        # Dari uses است- forms where Iranian Persian uses هست-
+        (r"\b(?:استم|استی|استیم|استید)\b", 1.0, ("fa-AF",)),
     ],
-    # Portuguese dialects
-    "pt-BR": [
-        (r"\bvocê\b", 1.0),
-        (r"\ba gente\b", 1.5),
-        (r"\blegal\b", 1.0),
-        (r"\btchau\b", 1.5),
-        (r"\bônibus\b", 2.0),
-        (r"\bcelular\b", 2.0),
-        (r"\bgeladeira\b", 2.0),
-        (r"\bbanheiro\b", 2.0),
-        (r"\bmaneiro\b", 2.0),
-    ],
-    "pt-PT": [
-        (r"\bautocarro\b", 2.0),
-        (r"\bcasa de banho\b", 2.0),
-        (r"\bfrigorífico\b", 2.0),
-        (r"\btelemóvel\b", 2.0),
-        (r"\bfixe\b", 2.0),
-        (r"\bpá\b", 1.0),
-        (r"\bpronto\b", 0.8),
-        (r"\bdescansado\b", 0.5),
-    ],
-    # French dialects
-    "fr-CA": [
-        (r"\btabernac\b", 2.0),
-        (r"\bostie\b", 2.0),
-        (r"\bcâlice\b", 2.0),
-        (r"\bchar\b", 1.5),
-        (r"\bmagasiner\b", 2.0),
-        (r"\bfin de semaine\b", 2.0),
-        (r"\bcourriel\b", 1.5),
-        (r"\bchum\b", 1.5),
-        (r"\bblonde\b", 1.5),
-        (r"\bchiâler\b", 2.0),
-    ],
-    "fr-BE": [
-        (r"\bseptante\b", 2.0),
-        (r"\bnonante\b", 2.0),
-        (r"\bkot\b", 2.0),
-        (r"\bpanosse\b", 2.0),
-    ],
-    # Arabic dialects
-    "ar-EG": [
-        (r"إيه", 2.0),
-        (r"ازيك", 2.0),
-        (r"كده", 2.0),
-        (r"بتاع", 2.0),
-        (r"ليه", 1.5),
-        (r"فين", 1.5),
-        (r"مش", 1.2),
-    ],
-    "ar-MA": [
-        (r"واش", 2.0),
-        (r"كيفاش", 2.0),
-        (r"بزاف", 2.0),
-        (r"هاد", 1.5),
-        (r"ماشي", 1.5),
-        (r"خويا", 1.5),
-    ],
-    "ar-LB": [
-        (r"شو", 1.5),
-        (r"وين", 1.5),
-        (r"هلق", 2.0),
-        (r"رح", 1.5),
-        (r"منيح", 2.0),
-        (r"هيك", 1.5),
-    ],
-    # Chinese dialects
-    "yue": [  # Cantonese
-        (r"嘅", 3.0),
-        (r"係", 2.0),
-        (r"唔", 2.0),
-        (r"喺", 2.0),
-        (r"咩", 2.0),
-        (r"乜", 2.0),
-        (r"囉", 2.0),
-        (r"佢", 2.0),
-        (r"咗", 2.0),
-        (r"咁", 1.5),
-        (r"噉", 1.5),
-    ],
-    "zh-Hant": [
-        (r"個", 1.5),
-        (r"時", 1.0),
-        (r"來", 1.5),
-        (r"說", 1.5),
-        (r"為", 1.5),
-        (r"問", 1.0),
-        (r"樣", 1.0),
-        (r"國", 1.0),
-    ],
-    "zh-Hans": [
-        (r"个", 1.5),
-        (r"时", 1.0),
-        (r"来", 1.5),
-        (r"说", 1.5),
-        (r"为", 1.5),
-        (r"问", 1.0),
-        (r"样", 1.0),
-        (r"国", 1.0),
-    ],
-    # Norwegian
-    "nb": [
-        (r"\bikke\b", 1.5),
-        (r"\bojeg\b", 0.5),
-        (r"\bden\b", 0.8),
-        (r"\ber\b", 0.6),
-        (r"\bvar\b", 0.5),
-    ],
-    "nn": [
-        (r"\bikkje\b", 2.0),
-        (r"\bdei\b", 1.5),
-        (r"\bme\b", 1.0),
-        (r"\beg\b", 1.5),
-        (r"\bkjem\b", 1.5),
-        (r"\bfår\b", 1.0),
-    ],
-    # South Asian (dialect sub-types)
-    "fa-AF": [
-        (r"هستم", 2.0),
-        (r"استم", 2.0),
-        (r"مشه", 1.5),
+    "zh": [
+        # Cantonese-only characters (written Cantonese)
+        (r"[嘅喺咗佢]", 1.0, ("yue",)),
+        (r"[咩乜囉啫]", 0.5, ("yue",)),
+        # Script variants, not dialects: Simplified vs Traditional characters
+        (r"[个时来说为问样国]", 1.0, ("zh-Hans",)),
+        (r"[個時來說為問樣國]", 1.0, ("zh-Hant",)),
     ],
 }
+
+# Kept for older imports: variety code -> [(regex, weight)].
+DIALECT_PATTERNS: dict[str, list[tuple[str, float]]] = defaultdict(list)
+for _cues in REGIONAL_CUES.values():
+    for _pattern, _weight, _varieties in _cues:
+        for _variety in _varieties:
+            DIALECT_PATTERNS[_variety].append((_pattern, _weight))
+DIALECT_PATTERNS = dict(DIALECT_PATTERNS)
+
+
+def variety_name(code: str) -> str:
+    """Readable name for a regional variety code."""
+    defn = LANG_DB.get(code)
+    return defn.name if defn else REGION_NAMES.get(code, code)
+
+
+# A variety is named only if it reaches this score and leads the next one.
+REGIONAL_CUE_THRESHOLD = 2.0
+REGIONAL_CUE_NOTE = (
+    "Regional vocabulary cues are words or forms that are more common in some "
+    "regions. They do not identify where the writer is from."
+)
 
 
 #  Result dataclasses
@@ -1876,24 +1525,25 @@ class DetectionResult:
     confidence: float  # 0.0–1.0
     top: list[LanguageMatch]  # ranked list (up to top_n)
     is_mixed: bool  # True if multiple scripts detected
+    # Regional vocabulary cues for the top language (see regional_cues())
+    regional_cues: Optional[dict] = None
 
 
 #  Core detector
 
 
 class LanguageDetector:
-    """Detects language and dialect from text.
+    """Detects the language of a text and lists regional vocabulary cues.
 
     Uses three layers:
-      1. Unicode script detection — O(n) scan, narrows candidate set
-      2. Unique character scoring — O(n×chars) per candidate
-      3. Dialect marker matching — regex scan on top candidate
+      1. Unicode script detection, which narrows the candidate set
+      2. Distinctive characters, common words and n-grams per candidate
+      3. Regional vocabulary cues for the top language (regional_cues())
 
-    Accuracy on clean text:
-      - Unambiguous scripts (Korean, Thai, Georgian, …): ~100 %
-      - CJK (Chinese vs Japanese vs Korean with CJK chars): ~98 %
-      - Latin script (≥30 chars): ~94 % language, ~85 % dialect
-      - Short texts (< 20 chars): lower confidence, use result.confidence
+    Measured accuracy on UD PUD sentences in 20 languages is in
+    results/language_id.json (scripts/analysis/evaluate_language_id.py).
+    It drops a lot on 1-3 word inputs; close pairs like Spanish, Galician
+    and Portuguese are often confused.
 
     To improve accuracy, call fit() with labelled text samples.
     """
@@ -1901,10 +1551,11 @@ class LanguageDetector:
     def __init__(self) -> None:
         # Trained trigram profiles: lang_code → Counter of trigrams
         self._trigram_profiles: dict[str, Counter] = {}
-        # Cache compiled dialect regexes
-        self._dialect_re: dict[str, list[tuple[re.Pattern, float]]] = {}
-        for code, patterns in DIALECT_PATTERNS.items():
-            self._dialect_re[code] = [(re.compile(pat, re.IGNORECASE), w) for pat, w in patterns]
+        # Compiled regional cue regexes, per base language
+        self._cue_re: dict[str, list[tuple[re.Pattern, float, tuple[str, ...]]]] = {
+            lang: [(re.compile(pat, re.IGNORECASE), w, v) for pat, w, v in cues]
+            for lang, cues in REGIONAL_CUES.items()
+        }
 
     # Public API
 
@@ -1994,8 +1645,9 @@ class LanguageDetector:
         best = top_matches[0]
         parent_code = best.dialect_of if best.is_dialect else best.code
 
-        # Layer 3: dialect detection (on the top parent language)
-        dialect = self._detect_dialect(text, parent_code)
+        # Layer 3: regional vocabulary cues (on the top parent language)
+        cues = self.regional_cues(text, parent_code)
+        dialect = cues["variety"]
 
         # Build final confidence (penalise if margin over 2nd is small)
         raw_conf = best.confidence
@@ -2006,18 +1658,57 @@ class LanguageDetector:
         return DetectionResult(
             language=parent_code,
             dialect=dialect,
-            name=LANG_DB.get(
-                dialect or parent_code, LANG_DB.get(parent_code, LangDef("?", "?"))
-            ).name,
+            name=LANG_DB.get(parent_code, LangDef("?", "?")).name,
             script=script_info.dominant,
             confidence=round(raw_conf, 4),
             top=top_matches,
             is_mixed=script_info.is_mixed,
+            regional_cues=cues,
         )
 
     def detect_dialect(self, text: str, language_code: str) -> Optional[str]:
-        """Given a known language, return the most likely dialect code."""
-        return self._detect_dialect(text, language_code)
+        """Given a known language, return the variety its regional cues point to, if any."""
+        return self.regional_cues(text, language_code)["variety"]
+
+    def regional_cues(self, text: str, language_code: str) -> dict:
+        """Find regional vocabulary cues for a language that is already known.
+
+        Returns the matched cues, a per-variety score and a strength label.
+        "variety" is set only when the cues add up to REGIONAL_CUE_THRESHOLD
+        and one variety leads the rest. Strength is "none", "weak" or
+        "moderate"; a handful of words never makes it stronger than that.
+        """
+        base = language_code.split("-")[0]
+        matched = []
+        scores: dict[str, float] = defaultdict(float)
+        for regex, weight, varieties in self._cue_re.get(base, []):
+            forms = sorted({m.group(0).lower() for m in regex.finditer(text)})[:3]
+            if not forms:
+                continue
+            matched.append({"forms": forms, "weight": weight, "varieties": list(varieties)})
+            for variety in varieties:
+                scores[variety] += weight * len(forms)
+        ranked = sorted(scores.items(), key=lambda item: -item[1])
+        # Varieties tied at the top score. Shared cues (voseo, Commonwealth
+        # spelling) give a tie, which is reported as a group of regions.
+        leaders: list[str] = []
+        if ranked and ranked[0][1] >= REGIONAL_CUE_THRESHOLD:
+            best = ranked[0][1]
+            leaders = [code for code, score in ranked if score == best]
+            others = [score for _, score in ranked if score < best]
+            if others and best - others[0] < 0.5:
+                leaders = []
+        variety = leaders[0] if len(leaders) == 1 else None
+        return {
+            "variety": variety,
+            "variety_name": variety_name(variety) if variety else None,
+            "points_to": [variety_name(code) for code in leaders],
+            "strength": "moderate" if leaders else "weak" if matched else "none",
+            "cues": matched,
+            "scores": {code: round(score, 2) for code, score in ranked},
+            "note": REGIONAL_CUE_NOTE,
+            "method": "rule",
+        }
 
     def fit(self, text: str, language_code: str) -> None:
         """Train / update trigram profile for a language from raw text."""
@@ -2136,37 +1827,6 @@ class LanguageDetector:
             if tri in profile:
                 score += (cnt / total) * profile[tri]
         return score
-
-    def _detect_dialect(self, text: str, language_code: str) -> Optional[str]:
-        """Apply dialect marker regexes for sub-variety detection."""
-        # Find all dialect codes that are children of language_code
-        dialect_codes = [
-            code
-            for code, defn in LANG_DB.items()
-            if defn.dialect_of == language_code and code in self._dialect_re
-        ]
-        # Also check CJK sub-dialects
-        if language_code == "zh":
-            dialect_codes += ["yue", "zh-Hans", "zh-Hant"]
-
-        if not dialect_codes:
-            return None
-
-        best_code: Optional[str] = None
-        best_score = 0.0
-        for code in dialect_codes:
-            patterns = self._dialect_re.get(code, [])
-            score = 0.0
-            for regex, weight in patterns:
-                m = regex.search(text)
-                if m:
-                    score += weight
-            if score > best_score:
-                best_score = score
-                best_code = code
-
-        # Require at least one marker hit (score ≥ 1.0)
-        return best_code if best_score >= 1.0 else None
 
     def available_languages(self) -> list[tuple[str, str]]:
         """Return list of (code, name) for all languages in the database."""

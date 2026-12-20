@@ -1,0 +1,251 @@
+{
+  "data": "UD PUD test sets (same 1000 sentences per language), pinned commits",
+  "sources": {
+    "ar": "https://github.com/UniversalDependencies/UD_Arabic-PUD/tree/c606299bc9eb8baa6c61c8dd3efc9a0fbf73aa87",
+    "cs": "https://github.com/UniversalDependencies/UD_Czech-PUD/tree/e35e87127dc11dcafb676215e962b2228a5629e6",
+    "de": "https://github.com/UniversalDependencies/UD_German-PUD/tree/d9c3dfb73758c7ee35f2a6184dee7a74acb7b714",
+    "en": "https://github.com/UniversalDependencies/UD_English-PUD/tree/a697bab43d4111073356de0df5802488bca3de7e",
+    "es": "https://github.com/UniversalDependencies/UD_Spanish-PUD/tree/60d321d863e5863d3b3ef31766cdcdd0fb4ebddc",
+    "fi": "https://github.com/UniversalDependencies/UD_Finnish-PUD/tree/bbccb7c1708fe43188f1795fa283bef0f814a2b8",
+    "fr": "https://github.com/UniversalDependencies/UD_French-PUD/tree/27e3452da0c5720c7dd9218637e99116f8cce741",
+    "gl": "https://github.com/UniversalDependencies/UD_Galician-PUD/tree/2617360dcbd2397822a1f21f3789e7b0b12b01bb",
+    "hi": "https://github.com/UniversalDependencies/UD_Hindi-PUD/tree/ba7f83393a734a1b1426a191f1dbbc3beaa4e1c8",
+    "id": "https://github.com/UniversalDependencies/UD_Indonesian-PUD/tree/653e8508d44710d98f220be180d76c8c1d30673d",
+    "it": "https://github.com/UniversalDependencies/UD_Italian-PUD/tree/55b683d59b6fd9ce712e69031c2bdd238a07b02b",
+    "ja": "https://github.com/UniversalDependencies/UD_Japanese-PUD/tree/cf69c5c100e8dfd2439f6e97924188db83ae39d7",
+    "ko": "https://github.com/UniversalDependencies/UD_Korean-PUD/tree/5d6483c2991c2e7e80daa59aa7a963b17b10ce58",
+    "pl": "https://github.com/UniversalDependencies/UD_Polish-PUD/tree/17837db0b282fbe64c0cec056c7b60c35f628b69",
+    "pt": "https://github.com/UniversalDependencies/UD_Portuguese-PUD/tree/c36ff673509f9449a0da023325a2d314ed6c122a",
+    "ru": "https://github.com/UniversalDependencies/UD_Russian-PUD/tree/0e7758a9bb7f85c51c9aaef64a707df7ae321bdc",
+    "sv": "https://github.com/UniversalDependencies/UD_Swedish-PUD/tree/1c916dd7356fc3c43db8538a7db8004574ceea21",
+    "th": "https://github.com/UniversalDependencies/UD_Thai-PUD/tree/6943238e719d66f1d2b369cfb3730080dfd86abd",
+    "tr": "https://github.com/UniversalDependencies/UD_Turkish-PUD/tree/48492f6c7234c8b6bf31e10549b048cd5909a151",
+    "zh": "https://github.com/UniversalDependencies/UD_Chinese-PUD/tree/21371e545b51464a9dd714f88efb03878cc8d111"
+  },
+  "licence": "CC BY-SA 3.0 or 4.0, per treebank LICENSE.txt",
+  "languages": 20,
+  "samples_per_language_and_length": 200,
+  "method": "rule-based detector, no trained trigram profiles; top language vs. treebank language",
+  "by_length": {
+    "1-3 words": {
+      "samples": 4000,
+      "accuracy": 0.5148,
+      "undetermined": 336
+    },
+    "4-10 words": {
+      "samples": 4000,
+      "accuracy": 0.7402,
+      "undetermined": 0
+    },
+    "11+ words": {
+      "samples": 4000,
+      "accuracy": 0.8922,
+      "undetermined": 0
+    }
+  },
+  "by_language": {
+    "ar": {
+      "1-3 words": 0.92,
+      "4-10 words": 0.975,
+      "11+ words": 1.0,
+      "top_confusions": {
+        "und": 12,
+        "ku": 6,
+        "en": 2
+      }
+    },
+    "cs": {
+      "1-3 words": 0.37,
+      "4-10 words": 0.545,
+      "11+ words": 0.81,
+      "top_confusions": {
+        "lt": 138,
+        "en": 42,
+        "es": 35
+      }
+    },
+    "de": {
+      "1-3 words": 0.445,
+      "4-10 words": 0.81,
+      "11+ words": 0.965,
+      "top_confusions": {
+        "en": 106,
+        "es": 13,
+        "fr": 10
+      }
+    },
+    "en": {
+      "1-3 words": 0.81,
+      "4-10 words": 0.83,
+      "11+ words": 0.985,
+      "top_confusions": {
+        "pt": 19,
+        "cs": 12,
+        "it": 10
+      }
+    },
+    "es": {
+      "1-3 words": 0.47,
+      "4-10 words": 0.745,
+      "11+ words": 0.93,
+      "top_confusions": {
+        "en": 59,
+        "pl": 30,
+        "gl": 15
+      }
+    },
+    "fi": {
+      "1-3 words": 0.14,
+      "4-10 words": 0.44,
+      "11+ words": 0.76,
+      "top_confusions": {
+        "de": 162,
+        "en": 137,
+        "et": 13
+      }
+    },
+    "fr": {
+      "1-3 words": 0.315,
+      "4-10 words": 0.625,
+      "11+ words": 0.92,
+      "top_confusions": {
+        "es": 77,
+        "en": 61,
+        "pt": 22
+      }
+    },
+    "gl": {
+      "1-3 words": 0.03,
+      "4-10 words": 0.095,
+      "11+ words": 0.3,
+      "top_confusions": {
+        "pt": 181,
+        "es": 155,
+        "en": 81
+      }
+    },
+    "hi": {
+      "1-3 words": 0.815,
+      "4-10 words": 0.845,
+      "11+ words": 0.99,
+      "top_confusions": {
+        "mr": 31,
+        "und": 20,
+        "ne": 17
+      }
+    },
+    "id": {
+      "1-3 words": 0.225,
+      "4-10 words": 0.615,
+      "11+ words": 0.855,
+      "top_confusions": {
+        "en": 211,
+        "it": 25,
+        "es": 11
+      }
+    },
+    "it": {
+      "1-3 words": 0.145,
+      "4-10 words": 0.45,
+      "11+ words": 0.77,
+      "top_confusions": {
+        "en": 116,
+        "scn": 45,
+        "es": 44
+      }
+    },
+    "ja": {
+      "1-3 words": 0.56,
+      "4-10 words": 0.955,
+      "11+ words": 1.0,
+      "top_confusions": {
+        "und": 68,
+        "zh": 27,
+        "en": 1
+      }
+    },
+    "ko": {
+      "1-3 words": 0.85,
+      "4-10 words": 0.99,
+      "11+ words": 0.975,
+      "top_confusions": {
+        "und": 25,
+        "en": 10,
+        "es": 1
+      }
+    },
+    "pl": {
+      "1-3 words": 0.505,
+      "4-10 words": 0.9,
+      "11+ words": 1.0,
+      "top_confusions": {
+        "en": 61,
+        "lt": 26,
+        "und": 14
+      }
+    },
+    "pt": {
+      "1-3 words": 0.29,
+      "4-10 words": 0.635,
+      "11+ words": 0.94,
+      "top_confusions": {
+        "en": 69,
+        "es": 56,
+        "scn": 20
+      }
+    },
+    "ru": {
+      "1-3 words": 0.845,
+      "4-10 words": 0.84,
+      "11+ words": 0.785,
+      "top_confusions": {
+        "bg": 74,
+        "und": 8,
+        "mk": 8
+      }
+    },
+    "sv": {
+      "1-3 words": 0.415,
+      "4-10 words": 0.665,
+      "11+ words": 0.92,
+      "top_confusions": {
+        "en": 61,
+        "de": 45,
+        "es": 35
+      }
+    },
+    "th": {
+      "1-3 words": 0.95,
+      "4-10 words": 1.0,
+      "11+ words": 1.0,
+      "top_confusions": {
+        "und": 8,
+        "en": 2
+      }
+    },
+    "tr": {
+      "1-3 words": 0.545,
+      "4-10 words": 0.86,
+      "11+ words": 0.955,
+      "top_confusions": {
+        "en": 54,
+        "es": 13,
+        "de": 9
+      }
+    },
+    "zh": {
+      "1-3 words": 0.65,
+      "4-10 words": 0.985,
+      "11+ words": 0.985,
+      "top_confusions": {
+        "und": 63,
+        "en": 9,
+        "it": 1
+      }
+    }
+  },
+  "regional_variety_named_on_long_samples": {
+    "zh->zh-Hant": 47
+  },
+  "limits": "News and Wikipedia text translated from English or German. Only languages the detector knows are included, so this doesn't show how it handles unsupported languages. Close pairs that matter here: es/gl/pt, cs/pl, ru/bg. PUD Chinese is written in Traditional characters, so zh-Hant in the regional count is the right script variant."
+}
