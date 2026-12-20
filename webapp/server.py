@@ -29,6 +29,7 @@ from linguaforge.learning.flashcard import FlashcardDeck
 from linguaforge.linguistics.grammar import GrammarChecker
 from linguaforge.linguistics.language_detector import LanguageDetector
 from linguaforge.linguistics.morphology import MorphologyEngine
+from linguaforge.linguistics.register import register_notes
 from linguaforge.linguistics.understanding import LinguisticPipeline, morphology_payload, grammar_payload
 from linguaforge.linguistics.conjugation import (
     conjugate,
@@ -403,6 +404,7 @@ def _detect(self: Handler, data: dict) -> None:
             "automatic_routing_allowed": evidence is None,
             "name": result.name,
             "dialect": result.dialect,
+            "regional_cues": result.regional_cues,
             "script": result.script,
             "confidence": result.confidence,
             "is_mixed": result.is_mixed,
@@ -446,7 +448,13 @@ def _analyze(self: Handler, data: dict) -> None:
         )
     except ValueError as error:
         return self._send_json({"error": str(error)}, 400)
-    self._send_json(result.to_dict(morph, checker))
+    payload = result.to_dict(morph, checker)
+    payload["register"] = register_notes(
+        payload["morphology"]["tokens"],
+        payload["lang"],
+        data.get("target") if isinstance(data.get("target"), str) else None,
+    )
+    self._send_json(payload)
 
 
 def _extract(self: Handler, data: dict) -> None:

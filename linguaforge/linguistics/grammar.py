@@ -658,11 +658,56 @@ class SpellingPatternRule(GrammarRule):
 
 
 class PassiveVoiceRule(GrammarRule):
-    """Flags passive voice constructions (style suggestion)."""
+    """Flags passive voice constructions (style suggestion).
+
+    With a dependency parse, aux:pass and nsubj:pass arcs decide, and a
+    copula arc (cop) or an ADJ tag rules a match out ("was tired"). Without
+    a parse, or where the parse labels are plain aux/nsubj, a regex finds
+    "be + participle" and a list of common adjectival participles is
+    skipped unless a by-phrase follows.
+    """
 
     rule_id = "EN_PASSIVE"
     category = "style"
     languages = ["en"]
+    uses_parse = True
+
+    # Participles that usually describe a state after "be" (adjectives):
+    # "I was tired", "she is interested in music".
+    _adjectival = {
+        "tired",
+        "interested",
+        "worried",
+        "excited",
+        "bored",
+        "married",
+        "pleased",
+        "surprised",
+        "scared",
+        "frightened",
+        "amazed",
+        "annoyed",
+        "confused",
+        "disappointed",
+        "embarrassed",
+        "exhausted",
+        "satisfied",
+        "shocked",
+        "delighted",
+        "depressed",
+        "concerned",
+        "relaxed",
+        "determined",
+        "supposed",
+        "located",
+        "related",
+        "qualified",
+        "experienced",
+        "dressed",
+        "finished",
+        "done",
+    }
+    _passive_relations = {"aux:pass", "nsubj:pass", "csubj:pass", "obl:agent"}
 
     # An optional adverb may sit between the verb and the participle:
     # "was quickly eaten".
@@ -712,11 +757,55 @@ class PassiveVoiceRule(GrammarRule):
         "wed",
     }
 
-    def check(self, text: str) -> list[GrammarError]:
-        errors = []
-        for m in self._passive.finditer(text):
-            if m.group(2).lower() in self._not_participles:
+    def _parse_verdict(self, parse, aux_span, participle_span):
+        """True/False if the parse decides passive vs. adjective, else None."""
+        arcs = (parse or {}).get("arcs") or []
+        tokens = (parse or {}).get("tokens") or []
+        by_span = {tuple(a["span"]): a for a in arcs if a.get("span")}
+        aux = by_span.get(aux_span)
+        participle = by_span.get(participle_span)
+        if aux is None or participle is None:
+            return None
+        index = participle["token_index"]
+        dependents = {a["relation"] for a in arcs if a.get("head_token_index") == index}
+        if aux["relation"] == "aux:pass" or dependents & self._passive_relations:
+            return True
+        pos = tokens[index].get("pos") if index < len(tokens) else None
+        if aux["relation"] == "cop" or pos == "ADJ":
+            return False
+        return None
+
+    def _parse_only_passives(self, parse, covered):
+        """Passives found by aux:pass arcs that the regex didn't match."""
+        arcs = (parse or {}).get("arcs") or []
+        found = []
+        for arc in arcs:
+            if arc.get("relation") != "aux:pass" or arc.get("head_token_index") is None:
                 continue
+            head = next((a for a in arcs if a["token_index"] == arc["head_token_index"]), None)
+            if not head or not arc.get("span") or not head.get("span"):
+                continue
+            span = (min(arc["span"][0], head["span"][0]), max(arc["span"][1], head["span"][1]))
+            if not any(left < span[1] and span[0] < right for left, right in covered):
+                found.append(span)
+        return found
+
+    def check(self, text: str, parse: Optional[dict] = None) -> list[GrammarError]:
+        errors = []
+        covered = []
+        for m in self._passive.finditer(text):
+            participle = m.group(2).lower()
+            if participle in self._not_participles:
+                continue
+            verdict = self._parse_verdict(parse, m.span(1), m.span(2))
+            if verdict is None:
+                # Regex fallback: skip "was tired" style adjectives unless an
+                # agent follows ("was surprised by the result").
+                followed_by_agent = re.match(r"\s+by\b", text[m.end() :], re.IGNORECASE)
+                verdict = participle not in self._adjectival or bool(followed_by_agent)
+            if not verdict:
+                continue
+            covered.append(m.span())
             errors.append(
                 self._make_error(
                     f"Passive voice: '{m.group()}' — consider active voice for clarity",
@@ -724,6 +813,15 @@ class PassiveVoiceRule(GrammarRule):
                     severity=Severity.STYLE,
                 )
             )
+        for span in self._parse_only_passives(parse, covered):
+            errors.append(
+                self._make_error(
+                    f"Passive voice: '{text[span[0] : span[1]]}' — consider active voice for clarity",
+                    span,
+                    severity=Severity.STYLE,
+                )
+            )
+        errors.sort(key=lambda e: e.span[0])
         return errors[:3]  # cap at 3 to avoid noise on heavily passive texts
 
 
@@ -888,6 +986,7 @@ class GrammarChecker:
         text: str,
         lang: str = "en",
         severities: Optional[list[str]] = None,
+        parse: Optional[dict] = None,
     ) -> GrammarResult:
         """Check text for grammar issues.
 
@@ -895,6 +994,9 @@ class GrammarChecker:
             text:        input text
             lang:        BCP 47 language code (e.g., "en", "es-MX")
             severities:  filter to specific severities; None = all
+            parse:       optional dependency parse, {"arcs": [...], "tokens": [...]}
+                         as built by syntax_payload(); only rules with
+                         uses_parse = True read it
 
         Returns:
             GrammarResult with errors, score, and summary.
@@ -909,7 +1011,11 @@ class GrammarChecker:
             if not applies:
                 continue
             try:
-                errors = rule.check(text)
+                errors = (
+                    rule.check(text, parse=parse)
+                    if getattr(rule, "uses_parse", False)
+                    else rule.check(text)
+                )
                 if not isinstance(errors, list) or any(
                     not isinstance(error, GrammarError)
                     or not isinstance(error.span, tuple)

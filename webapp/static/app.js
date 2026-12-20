@@ -205,7 +205,7 @@ async function runTranslate() {
   goSpinner.classList.remove("hidden");
 
   try {
-    const analysis = await api("/api/analyze", { text, lang: sourceCode || "auto",input_evidence:sourceEvidence });
+    const analysis = await api("/api/analyze", { text, lang: sourceCode || "auto",input_evidence:sourceEvidence, target: targetCode });
     const detectResult = analysis.detection;
     const effectiveSrc = analysis.lang;
     const morph = analysis.morphology;
@@ -230,6 +230,7 @@ async function runTranslate() {
     renderTranslation(trans, effectiveSrc);
     renderWords(morph, effectiveSrc);
     renderGrammar(gram, effectiveSrc);
+    document.getElementById("body-grammar").innerHTML += renderRegister(analysis.register);
     renderVocab(morph, effectiveSrc, analysis);
     renderAdvanced(morph, effectiveSrc);
     renderAttention(trans?.attention || null);
@@ -281,7 +282,7 @@ function renderDetect(r, analysisLang, sourceEvidence) {
     <div class="det-row">
       <span class="det-code">${escHtml(r.language)}</span>
       <span class="det-name">${escHtml(r.name)}</span>
-      <span class="det-meta">${escHtml(r.script)} script${r.dialect ? `, ${escHtml(r.dialect)}` : ""}${r.is_mixed ? `, <span class="det-mixed">mixed script</span>` : ""}</span>
+      <span class="det-meta">${escHtml(r.script)} script${r.regional_cues?.points_to?.length ? `, regional vocabulary cues: ${escHtml(r.regional_cues.points_to.join(" / "))} (${escHtml(r.regional_cues.strength)})` : ""}${r.is_mixed ? `, <span class="det-mixed">mixed script</span>` : ""}</span>
       ${score}
     </div>
     ${disagrees ? `<div class="low-conf-warn">Automatic detection says ${escHtml(r.language)}, but you selected ${used}. Analysis uses your selection; check that it matches the text.</div>` : ''}
@@ -557,6 +558,18 @@ function renderGrammar(r, lang) {
       ${e.suggestion ? `<p class="gi-fix">Suggestion: ${escHtml(e.suggestion)}</p>` : ""}
     </li>`).join("")}</ol>${footnote}`;
   if (r.limited_note) body.innerHTML += `<p class="unavail-note">${escHtml(r.limited_note)}</p>`;
+}
+
+// Formal / informal "you" notes (rule-based, from the analysis "register" field).
+function renderRegister(reg) {
+  const notes = reg?.notes || [];
+  if (!notes.length) return "";
+  return `<ol class="grammar-list gloss-section">${notes.map(n => `
+    <li class="grammar-issue style">
+      <span class="gi-sev">formal / informal you</span> <span class="gi-cat">${escHtml((n.surfaces || []).join(", "))}</span>
+      ${evBadge("checked", "grammar rule", escHtml(reg.note || ""))}
+      <p>${escHtml(n.note)}</p>
+    </li>`).join("")}</ol>`;
 }
 
 // ── Render: key vocabulary ────────────────────────────────────────────────────

@@ -17,6 +17,7 @@ def detection_payload(result, evidence=None):
         "language": result.language,
         "name": result.name,
         "dialect": result.dialect,
+        "regional_cues": getattr(result, "regional_cues", None),
         "script": result.script,
         "confidence": result.confidence,
         "is_mixed": result.is_mixed,
@@ -210,13 +211,18 @@ class LinguisticPipeline:
         selected = selected.lower()
         morphology = self.morphology.analyze(text, selected)
         syntax = syntax_payload(morphology, self.morphology.dependency_parsers)
+        parse = (
+            {"arcs": syntax["arcs"], "tokens": [a.to_dict() for a in morphology.analyses]}
+            if syntax["arcs"]
+            else None
+        )
         return UnderstandingResult(
             text,
             selected,
             selection,
             detection,
             morphology,
-            self.grammar.check(text, selected),
+            self.grammar.check(text, selected, parse=parse),
             syntax,
             evidence,
         )

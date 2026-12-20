@@ -24,6 +24,8 @@ By default the app loads the speech model installed at `checkpoints/best.pt` (se
 
 After a local transcription, **Save transcript for training** stores the WAV and whatever is in the text box, corrected or not, in `data/speech_corrections/`. That folder stays on the computer; git ignores it. Write numbers and symbols as words ("three", not "3"), like the training text. Corrections that don't are skipped at training time.
 
+The analysis panel also shows short notes on formal and informal "you" (tú / usted / vos, tu / vous, du / Sie, tu / você) when the text uses them, or when English text with "you" is being translated into Spanish, French, German or Portuguese. `/api/analyze` returns them in a `register` field; pass `target` with the translation target to get the English note. The language line shows "regional vocabulary cues" (with a weak or moderate strength) instead of a dialect label, because a few words can't tell where a writer is from.
+
 Text that came from a model (a transcript or a translation) carries a marker through every step (`linguaforge/core/input_evidence.py`). The UI labels it, and it's never used as the answer key for an exercise.
 
 ## Learning

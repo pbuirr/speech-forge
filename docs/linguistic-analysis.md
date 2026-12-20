@@ -6,7 +6,11 @@ What the app shows about a sentence: language, each word's lemma, part of speech
 
 ## Components
 
-**Language detection** (`language_detector.py`). Unicode script first (Thai, Hangul, Georgian and similar scripts decide the language on their own), then distinctive characters and frequent n-grams within the script, then dialect markers (colour/color, vosotros/ustedes). This is hand-written rules and it's the weakest part of the pipeline: on short text or recognition output it's often wrong. Generated text is never routed automatically; the user picks or confirms the language.
+**Language detection** (`language_detector.py`). Unicode script first (Thai, Hangul, Georgian and similar scripts decide the language on their own), then distinctive characters and frequent n-grams within the script, then regional vocabulary cues (colour/color, vosotros, voseo). This is hand-written rules and it's the weakest part of the pipeline: on short text or recognition output it's often wrong. On UD PUD sentences in 20 languages it gets 51.5% of 1-3 word snippets, 74.0% of 4-10 word snippets and 89.2% of 11+ word snippets right (`results/language_id.json`, `scripts/analysis/evaluate_language_id.py`); Galician, Finnish, Italian and Russian (often read as Bulgarian) are the weakest. Generated text is never routed automatically; the user picks or confirms the language.
+
+The regional cues are not dialect identification. A cue is a word or form that is more common in some regions. Cues shared by several regions (voseo in Argentina, Uruguay, Paraguay and much of Central America; -our spellings across the Commonwealth) list all of them, a variety is only named when several cues agree, and the strength label stops at "moderate". Pan-Hispanic words (piso, vale, conducir, coger) and vulgar words are not used as cues.
+
+**Formal and informal "you"** (`register.py`). For Spanish (tú, usted, vos, vosotros, ustedes), French (tu, vous), German (du, ihr, Sie) and Portuguese (tu, você, o senhor) the analysis gets a `register` field with a short note per form found, such as "usted is the formal 'you' for one person. It takes third-person verb forms: usted habla." Evidence is UD features (Person=2, Polite=Form) when the lexicon has them, otherwise the pronoun or an unambiguous verb ending (-áis/-éis). For English text being translated into one of these languages, a note says that "you" hides the choice. These are grammar-reference rules (provenance "rule"), not model output.
 
 **Lexicon** (`resources.py`). Compiled from a treebank's training split. For each word form it stores every attested lemma, UPOS tag and feature set, plus where it came from. CoNLL-U has no morpheme boundaries, so the lexicon doesn't invent any. BPE subwords are shown separately and aren't presented as morphemes.
 
@@ -14,7 +18,7 @@ What the app shows about a sentence: language, each word's lemma, part of speech
 
 **Dependency parsing** (`dependency.py`). An arc-standard transition parser trained with an averaged perceptron and a static oracle, using POS, features, frequent word forms and attachment distance. It always produces a single-rooted tree, but can't represent non-projective structures.
 
-**Grammar checks** (`grammar.py`). Pattern rules: English agreement, a/an, common confusions (then/than, should of, whose/who's), wordy phrases and punctuation, plus a few Spanish and French rules. Passive voice and long sentences are style hints and don't lower the score.
+**Grammar checks** (`grammar.py`). Pattern rules: English agreement, a/an, common confusions (then/than, should of, whose/who's), wordy phrases and punctuation, plus a few Spanish and French rules. Passive voice and long sentences are style hints and don't lower the score. When a dependency parse is available, the passive hint follows the parser's aux:pass / nsubj:pass arcs and skips copula + adjective ("was tired"). Without a parse it falls back to a "be + participle" pattern that skips common adjectival participles (tired, interested, worried, married...) unless a by-phrase follows. The English parser often labels passives as plain aux/nsubj (aux:pass LAS is 40% on EWT test), so in those cases the fallback still decides.
 
 ## Results
 
