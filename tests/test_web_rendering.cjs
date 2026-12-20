@@ -242,3 +242,16 @@ assert.doesNotMatch(elements.get('detect-card').innerHTML,/95%/);
 vm.runInContext('renderDetect(detection,"gd",null)',context);
 assert.match(elements.get('detect-card').innerHTML,/95%/);
 console.log('Language identification UI distinguishes transcript hypotheses from acoustic evidence.');
+
+context.result={tokens:[],analysis_note:'',clauses:{status:'rule_over_predicted_parse',note:'Not semantic roles.',sentences:[{sentence_index:0,clauses:[
+  {form:'was <b>written',label:'past simple, passive',explanation:'was written: past simple, passive. A finished action.',constructions:[],
+   arguments:[{function:'patient-like',text:'The letter',via:null},{function:'agent-like',text:'by Ann',via:null}]}]}]}};
+vm.runInContext('renderAdvanced(result,"en")',context);
+assert.match(elements.get('body-advanced').innerHTML,/Clauses: tense, aspect and who did what \(1\)/);
+assert.match(elements.get('body-advanced').innerHTML,/rules over a predicted parse/);
+assert.match(elements.get('body-advanced').innerHTML,/agent-like: by Ann/);
+assert.doesNotMatch(elements.get('body-advanced').innerHTML,/<b>written/);
+context.result.clauses={status:'unavailable',sentences:[]};
+vm.runInContext('renderAdvanced(result,"en")',context);
+assert.doesNotMatch(elements.get('body-advanced').innerHTML,/Clauses:/);
+console.log('Clause panel shows labels, frames and the predicted-parse badge, escaped.');

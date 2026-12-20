@@ -663,6 +663,22 @@ function renderSyntax(r) {
   }).join("")}</ul>${syntax.skipped_sentences.length ? `<p>Some sentences exceeded the parser's token limit.</p>` : ""}</details>`;
 }
 
+// Tense, aspect, voice and a voice-normalised frame per clause, read off the parse by rules.
+function renderClauses(r) {
+  const info = r.clauses;
+  if (!info || info.status === "unavailable") return "";
+  const items = (info.sentences || []).flatMap(s => s.clauses.map(c => {
+    const args = (c.arguments || []).filter(a => a.function !== "clausal complement")
+      .map(a => `${escHtml(a.function)}: ${escHtml(a.text)}${a.via ? ` (shared through ${escHtml(a.via)})` : ""}`).join(" · ");
+    const notes = (c.constructions || []).map(escHtml).join("; ");
+    return `<li><b>${escHtml(c.form)}</b> · ${escHtml(c.label)}<br>${escHtml(c.explanation)}${args ? `<br>${args}` : ""}${notes ? `<br>${notes}` : ""}</li>`;
+  }));
+  if (!items.length) return "";
+  const kind = info.status === "rule" ? "checked" : "predicted";
+  const label = info.status === "rule" ? "rules over a checked parse" : "rules over a predicted parse";
+  return `<details><summary>Clauses: tense, aspect and who did what (${items.length})</summary>${evBadge(kind, label, escHtml(info.note))}<ul>${items.join("")}</ul></details>`;
+}
+
 function renderAdvanced(r, lang) {
   const body = document.getElementById("body-advanced");
   if (!r) { body.innerHTML = `<p class="adv-limited">No data.</p>`; return; }
@@ -683,7 +699,7 @@ function renderAdvanced(r, lang) {
   body.innerHTML = `${r.capabilities?.tokenization === "characters" ? `<p class="adv-limited">Character-level tokenization: these are not validated words or morphemes. POS labels use limited heuristics.</p>` : ""}<div class="adv-table-wrap"><table>
     <thead><tr><th>Surface</th><th>Lemma / proposed stem</th><th>POS</th><th>Proposed morphemes</th><th>Features</th><th>BPE subwords</th><th>Analysis &amp; evidence</th></tr></thead>
     <tbody>${rows}</tbody>
-  </table></div>${renderFormRelationships(r)}${renderSyntax(r)}
+  </table></div>${renderFormRelationships(r)}${renderSyntax(r)}${renderClauses(r)}
   <div class="adv-limited">${escHtml(r.analysis_note || "Analyses need review.")} ${r.limited ? escHtml(r.limited_note || "") : ""}</div>`;
 }
 
