@@ -35,6 +35,8 @@ from linguaforge.linguistics.conjugation import (
     conjugate,
     lookup_form,
     TENSE_NAMES,
+    TENSE_NOTES,
+    PERSON_NOTES,
     PERSONS,
     EN_PERSONS,
 )
@@ -624,7 +626,8 @@ def _dedup_words(text: str) -> str:
 def _conjugate(self: Handler, data: dict) -> None:
     """
     POST /api/conjugate  { "verb": "hablar" }
-    Returns full conjugation table across 6 tenses and 6 persons.
+    Returns the conjugation table (simple, imperative and compound tenses) in
+    6 persons; predicted tables also carry per-form confidence.
     Also accepts any conjugated form — returns the table for its infinitive.
     """
     verb = data.get("verb", "").strip().lower()
@@ -643,11 +646,21 @@ def _conjugate(self: Handler, data: dict) -> None:
             return self._send_json({"error": f"unknown verb: {verb}"}, 404)
 
     tenses_out = {}
+    cell_conf = table.cell_confidence or {}
+    low = {tuple(cell) for cell in table.low_confidence}
     for tense_key, forms in table.tenses.items():
+        probs = cell_conf.get(tense_key) or [None] * len(forms)
         tenses_out[tense_key] = {
             "name": TENSE_NAMES.get(tense_key, tense_key),
+            "note": TENSE_NOTES.get(tense_key, ""),
             "forms": [
-                {"person_es": PERSONS[i], "person_en": EN_PERSONS[i], "form": f}
+                {
+                    "person_es": PERSONS[i],
+                    "person_en": EN_PERSONS[i],
+                    "form": f,
+                    "confidence": probs[i],
+                    "low_confidence": (tense_key, i) in low,
+                }
                 for i, f in enumerate(forms)
             ],
         }
@@ -663,7 +676,11 @@ def _conjugate(self: Handler, data: dict) -> None:
             "verb_class": table.verb_class,
             "is_regular": table.is_regular,
             "predicted": getattr(table, "predicted", False),
+            "confidence": table.confidence,
+            "confidence_threshold": table.confidence_threshold,
+            "low_confidence_cells": len(low),
             "notes": table.notes,
+            "person_notes": PERSON_NOTES,
             "tenses": tenses_out,
         }
     )

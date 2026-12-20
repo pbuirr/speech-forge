@@ -493,12 +493,28 @@ function renderWords(r, lang) {
 
 function renderConjugationTable(d) {
   const TENSE_ORDER = ["present","preterite","imperfect","future","conditional","subjunctive"];
-  // Tables for verbs outside the verified list are generated from the regular pattern.
+  // Predicted tables come from the learned inflection model (or the regular pattern without it).
+  const conf = d.confidence == null ? "" : ` Lowest cell confidence ${Math.round(d.confidence * 100)}%; ${d.low_confidence_cells || 0} forms below ${Math.round((d.confidence_threshold || 0) * 100)}% are marked ?.`;
   const badge = d.predicted
-    ? evBadge("predicted", "predicted forms", `${escHtml(d.verb_class || "predicted")}. These forms follow the regular pattern and have not been checked against a reference.`)
+    ? evBadge("predicted", "predicted forms", `${escHtml(d.verb_class || "predicted")}. These forms have not been checked against a reference.${conf}`)
     : d.is_regular
       ? `<span class="conj-badge regular">regular ${escHtml(d.verb_class)}</span>`
       : `<span class="conj-badge irregular">irregular</span>`;
+  const notes = d.person_notes || {};
+  const personCell = (f) => {
+    const key = f.person_es.includes("usted") ? "usted" : f.person_es === "vosotros" ? "vosotros" : "";
+    const label = escHtml(f.person_es) + (key === "vosotros" ? "<sup>Spain</sup>" : "");
+    return key && notes[key] ? `<td class="cp-es" title="${escHtml(notes[key])}">${label}</td>` : `<td class="cp-es">${label}</td>`;
+  };
+  const formCell = (f) => {
+    const form = f.form ? escHtml(f.form) : "—";
+    const low = f.low_confidence
+      ? `<sup class="cp-low" title="Model confidence ${Math.round((f.confidence || 0) * 100)}%">?</sup>` : "";
+    return `${form}${low}`;
+  };
+  const tenseBlock = (t, rows) => `<div class="conj-tense">
+      <div class="conj-tense-name"${t.note ? ` title="${escHtml(t.note)}"` : ""}>${escHtml(t.name)}</div>
+      <table class="conj-table">${rows}</table></div>`;
 
   let html = `<div class="conj-header">
     <span class="conj-inf">${escHtml(d.infinitive)}</span>
@@ -518,19 +534,37 @@ function renderConjugationTable(d) {
   for (const tk of TENSE_ORDER) {
     const t = d.tenses[tk];
     if (!t) continue;
-    html += `<div class="conj-tense">
-      <div class="conj-tense-name">${escHtml(t.name)}</div>
-      <table class="conj-table">`;
-    for (const f of t.forms) {
-      html += `<tr>
-        <td class="cp-es">${escHtml(f.person_es)}</td>
+    html += tenseBlock(t, t.forms.map(f => `<tr>
+        ${personCell(f)}
         <td class="cp-en">${escHtml(f.person_en)}</td>
-        <td class="cp-form">${escHtml(f.form)}</td>
-      </tr>`;
-    }
-    html += `</table></div>`;
+        <td class="cp-form">${formCell(f)}</td>
+      </tr>`).join(""));
+  }
+  // Imperfect subjunctive: -ra and -se side by side.
+  const ra = d.tenses.imperfect_subjunctive, se = d.tenses.imperfect_subjunctive_se;
+  if (ra) {
+    html += tenseBlock({...ra, name: "Imperfect subjunctive (-ra / -se)", note: se ? se.note : ra.note},
+      ra.forms.map((f, i) => `<tr>${personCell(f)}
+        <td class="cp-form">${formCell(f)}${se ? ` / ${formCell(se.forms[i])}` : ""}</td></tr>`).join(""));
+  }
+  const imp = d.tenses.imperative;
+  if (imp) {
+    html += tenseBlock(imp, imp.forms.filter(f => f.form).map(f => `<tr>${personCell(f)}
+        <td class="cp-form">${formCell(f)}</td></tr>`).join("") +
+      `<tr><td colspan="2" class="cp-en">Negative: no + present subjunctive</td></tr>`);
+  }
+  // Compound tenses: haber in three tenses + the participle.
+  const compound = ["present_perfect", "pluperfect", "future_perfect"].filter(k => d.tenses[k]);
+  if (compound.length) {
+    const aux = (k, i) => escHtml(d.tenses[k].forms[i].form.split(" ")[0]);
+    html += `<div class="conj-tense conj-compound">
+      <div class="conj-tense-name" title="haber + past participle">Compound tenses: haber + <b>${escHtml(d.participle_es)}</b></div>
+      <table class="conj-table"><tr><td></td>${compound.map(k => `<td class="cp-en">${escHtml(d.tenses[k].name.split(" (")[0])}</td>`).join("")}</tr>
+      ${d.tenses[compound[0]].forms.map((f, i) => `<tr>${personCell(f)}${compound.map(k => `<td class="cp-form">${aux(k, i)}</td>`).join("")}</tr>`).join("")}
+      </table></div>`;
   }
   html += `</div>`;
+  if (notes.vosotros) html += `<p class="conj-notes">${escHtml(notes.vosotros)} ${escHtml(notes.usted || "")}</p>`;
   return html;
 }
 
