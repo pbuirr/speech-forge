@@ -300,15 +300,21 @@ def test_real_speech_warm_start_binds_data_and_preserves_tokenizer(tmp_path, mon
         for name, digest in config.accepted_manifest_sha256.items():
             assert hashlib.sha256((output / (name + ".tsv")).read_bytes()).hexdigest() == digest
         torch.save({"model": model.state_dict(), "config": config.__dict__}, output / "best.pt")
-        return {}
+        return {"train_losses": [2.0], "val_losses": [1.5], "epoch_elapsed_s": [3.0]}
 
     monkeypatch.setattr(driver, "train", train_stub)
     monkeypatch.setattr(driver, "evaluate_dataset", lambda *args: {"n_examples": 1})
-    monkeypatch.setattr(sys, "argv", args + ["--warm-start", str(checkpoint)])
+    summary = tmp_path / "summary.json"
+    run_args = args + ["--warm-start", str(checkpoint), "--summary", str(summary)]
+    monkeypatch.setattr(sys, "argv", run_args)
     driver.main()
     assert (output / "tokenizer.json").read_bytes() == (old / "tokenizer.json").read_bytes()
     report = json.loads((output / "evaluation.json").read_text())
     assert report["counts"] == {"train": 1, "dev": 1, "test": 1}
+    assert report["command"] == ["python", *run_args]
+    assert report["epochs"] == [{"epoch": 1, "train_loss": 2.0, "val_loss": 1.5, "seconds": 3.0}]
+    saved = json.loads(summary.read_text())
+    assert saved["command"] == report["command"] and saved["best_epoch"] == 1
 
 
 def test_unavailable_cuda_is_rejected_before_data_or_outputs(tmp_path, monkeypatch):

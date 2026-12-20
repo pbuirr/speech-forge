@@ -19,6 +19,7 @@ from linguaforge.speech.train import TrainConfig, train, load_checkpoint
 from linguaforge.speech.decode import greedy_decode
 from linguaforge.speech.evaluate import evaluate_dataset
 from scripts.speech.prepare_real_speech import validate_disjoint
+from scripts.speech.summarize_speech_run import epoch_table, git_state, write_summary
 from linguaforge.speech.corpus import (
     load_metadata,
     validate_partitions,
@@ -136,7 +137,13 @@ def main():
     )
     p.add_argument("--train-max-duration", type=float, default=10)
     p.add_argument("--eval-max-duration", type=float, default=10)
+    p.add_argument(
+        "--summary",
+        type=Path,
+        help="Also write a small run summary here (e.g. results/<run>_train_config.json) to commit",
+    )
     args = p.parse_args()
+    command = ["python", *sys.argv]
     dimensions = {
         "compact": ((16, 32, 64), 128, 2),
         "wide": ((16, 32, 64), 256, 2),
@@ -397,11 +404,19 @@ def main():
         ),
         flush=True,
     )
+    first_epoch = 1
+    if args.resume and Path(args.resume).exists():
+        first_epoch = (
+            torch.load(args.resume, map_location="cpu", weights_only=True).get("epoch", -1) + 2
+        )
     history = train(
         model, loaders["train"], loaders["dev"], config, device, resume_from=args.resume
     )
     load_checkpoint(args.output / "best.pt", model, device=device)
     report = {
+        "command": command,
+        "git": git_state(),
+        "resumed_from": str(args.resume) if args.resume else None,
         "data": "Explicit attributed corpus metadata"
         if metadata
         else "Mini LibriSpeech SLR31; CC BY 4.0; original CNN/BiLSTM CTC",
@@ -442,6 +457,9 @@ def main():
         "balance_corpora": args.balance_corpora,
         "metadata_sha256": metadata_digest(args.metadata) if args.metadata else None,
         "history": history,
+        # Epoch numbers count from the start of the schedule, also after --resume.
+        # Losses of epochs before a resume are only in that earlier run's log.
+        "epochs": epoch_table(history, first_epoch),
         "development": evaluate_dataset(model, loaders["dev"], tok, greedy_decode, device),
         "held_out_speakers": None
         if args.skip_test
@@ -449,6 +467,8 @@ def main():
         "limits": "English read-speech experiment; no multilingual/noisy speech claim; batch-one evaluation avoids padded-context decoding",
     }
     (args.output / "evaluation.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if args.summary:
+        write_summary(report, args.output, args.summary)
     print(json.dumps(report), flush=True)
 
 
