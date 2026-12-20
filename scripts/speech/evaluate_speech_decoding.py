@@ -91,6 +91,13 @@ def main():
     p.add_argument("--word-bonuses", type=float, nargs="+", default=[0.5, 1.0, 2.0])
     p.add_argument("--word-order", type=int, choices=(3, 4, 5), default=3)
     p.add_argument(
+        "--word-oov-penalties",
+        type=float,
+        nargs="+",
+        help="Also try lookahead word scoring (modes word_w*_b*_la_o*) with these "
+        "penalties for words no known word starts with",
+    )
+    p.add_argument(
         "--allow-text-overlap",
         action="store_true",
         help="Score even if evaluation sentences appear in the LM training text",
@@ -205,17 +212,19 @@ def main():
     acoustic_elapsed = time.perf_counter() - acoustic_started
     audio_seconds = sum(sf.info(path).duration for path, _ in rows)
     variants = {
-        "greedy": (0, 0, 0, 0),
-        "beam": (0, 0, 0, 0),
-        "lm01": (0.1, 0.1, 0, 0),
-        "lm02": (0.2, 0.2, 0, 0),
+        "greedy": (0, 0, 0, 0, None),
+        "beam": (0, 0, 0, 0, None),
+        "lm01": (0.1, 0.1, 0, 0, None),
+        "lm02": (0.2, 0.2, 0, 0, None),
     }
     if a.mode == "word":
         for w in a.word_weights:
             for b in a.word_bonuses:
-                variants[f"word_w{w:g}_b{b:g}"] = (0.2, 0.2, w, b)
+                variants[f"word_w{w:g}_b{b:g}"] = (0.2, 0.2, w, b, None)
+                for o in a.word_oov_penalties or []:
+                    variants[f"word_w{w:g}_b{b:g}_la_o{o:g}"] = (0.2, 0.2, w, b, o)
     metrics = {}
-    for mode, (weight, reward, word_weight, word_bonus) in variants.items():
+    for mode, (weight, reward, word_weight, word_bonus, oov) in variants.items():
         if a.mode == "greedy_lm02" and mode not in ("greedy", "lm02"):
             continue
         if a.mode == "word" and not (mode == "lm02" or mode.startswith("word_")):
@@ -238,6 +247,8 @@ def main():
                     word_lm=word_lm,
                     word_weight=word_weight,
                     word_bonus=word_bonus,
+                    word_lookahead=oov is not None,
+                    word_oov_penalty=oov or 0.0,
                 )
             )
         metrics[mode] = {
@@ -248,6 +259,8 @@ def main():
             "token_reward": reward,
             "word_weight": word_weight,
             "word_bonus": word_bonus,
+            "word_lookahead": oov is not None,
+            "word_oov_penalty": oov or 0.0,
             "rows": [
                 {
                     "file": path,

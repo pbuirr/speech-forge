@@ -17,6 +17,35 @@ import numpy as np
 # Greedy CTC decode
 
 
+def word_prefix_scores(word_lm) -> dict:
+    """Best unigram backoff score of any known word starting with each prefix.
+
+    Cached on the model. Uses the same stupid-backoff unigram score that
+    ``NgramLM.score`` falls back to, so the estimate and the final score are
+    on one scale.
+    """
+    cached = getattr(word_lm, "_prefix_scores", None)
+    if cached is not None:
+        return cached
+    if not word_lm._finalized:
+        word_lm.finalize()
+    total = max(word_lm._total, 1)
+    best: dict[str, float] = {}
+    for word, count in word_lm._uni.items():
+        score = word_lm._log_alpha2 + math.log(count / total)
+        for end in range(1, len(word) + 1):
+            prefix = word[:end]
+            if score > best.get(prefix, float("-inf")):
+                best[prefix] = score
+    cached = {
+        "best": best,
+        "words": set(word_lm._uni),
+        "floor": word_lm._log_alpha2 + math.log(1 / (total + 1)),
+    }
+    word_lm._prefix_scores = cached
+    return cached
+
+
 def greedy_decode(
     log_probs: torch.Tensor,
     tokenizer,
@@ -69,6 +98,8 @@ def prefix_beam_search(
     word_lm=None,
     word_weight: float = 0.0,
     word_bonus: float = 0.0,
+    word_lookahead: bool = False,
+    word_oov_penalty: float = 0.0,
 ) -> str:
     """CTC prefix beam search for a single sequence.
 
@@ -82,6 +113,12 @@ def prefix_beam_search(
         word_weight:  scale for the word score
         word_bonus:   reward per completed word, so the word score doesn't
                       simply favour fewer, longer words
+        word_lookahead: also score the word being spelled, with the best
+                      unigram score of any known word it could still become.
+                      Without it, a prefix that never adds a space escapes
+                      the word score and long glued strings win.
+        word_oov_penalty: with lookahead, subtracted once for a word, or a
+                      partial word, that no known word starts with
 
     Returns:
         str — the most probable decoded text
@@ -112,7 +149,7 @@ def prefix_beam_search(
 
     After each time step, prune beam to top beam_width by log(Pb + Pn).
     """
-    if beam_width < 1 or lm_weight < 0 or word_weight < 0:
+    if beam_width < 1 or lm_weight < 0 or word_weight < 0 or word_oov_penalty < 0:
         raise ValueError("Beam width must be positive and LM weights nonnegative")
     # Optional training-only character n-gram shallow fusion. Backoff scores
     # are ranking scores, not calibrated probabilities or verified corrections.
@@ -126,8 +163,23 @@ def prefix_beam_search(
         size = getattr(word_lm, "context_size", 2)
         return ["<s>"] * max(0, size - len(words)) + list(words[-size:])
 
+    prefixes = word_prefix_scores(word_lm) if use_words and word_lookahead else None
+
     def word_score(word, words):
-        return word_weight * word_lm.score(word, word_context(words)) + word_bonus
+        score = word_weight * word_lm.score(word, word_context(words)) + word_bonus
+        if prefixes is not None and word not in prefixes["words"]:
+            score -= word_oov_penalty
+        return score
+
+    def partial_score(partial):
+        # Estimate for the word still being spelled; replaced by word_score
+        # once a space (or the end) completes it.
+        if prefixes is None or not partial:
+            return 0.0
+        best = prefixes["best"].get(partial)
+        if best is None:
+            return word_weight * prefixes["floor"] - word_oov_penalty
+        return word_weight * best
 
     def words_for(prefix):
         if prefix not in word_state:
@@ -157,7 +209,8 @@ def prefix_beam_search(
         else:
             bonus = 0.0
         if use_words:
-            bonus += words_for(prefix)[0]
+            total, _, partial = words_for(prefix)
+            bonus += total + partial_score(partial)
         return _logsumexp(*probabilities) + bonus + token_reward * len(prefix)
 
     def final_rank(key, probabilities):
@@ -165,7 +218,7 @@ def prefix_beam_search(
         if use_words:
             _, words, partial = words_for(key[0])
             if partial:
-                score += word_score(partial, words)
+                score += word_score(partial, words) - partial_score(partial)
         return score
 
     BLANK = tokenizer.blank_id
@@ -245,6 +298,8 @@ def beam_decode(
     word_lm=None,
     word_weight: float = 0.0,
     word_bonus: float = 0.0,
+    word_lookahead: bool = False,
+    word_oov_penalty: float = 0.0,
 ) -> list[str]:
     """Run ``prefix_beam_search`` on each element of a batch.
 
@@ -275,6 +330,8 @@ def beam_decode(
             word_lm=word_lm,
             word_weight=word_weight,
             word_bonus=word_bonus,
+            word_lookahead=word_lookahead,
+            word_oov_penalty=word_oov_penalty,
         )
         results.append(text)
 

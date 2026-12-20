@@ -131,7 +131,11 @@ class LocalCTCRecognizer:
                     lm.finalize()
                 word_lm = None
                 if decoder.get("word_weight"):
-                    if not 0 < decoder["word_weight"] <= 1 or not 0 <= decoder["word_bonus"] <= 10:
+                    if (
+                        not 0 < decoder["word_weight"] <= 1
+                        or not 0 <= decoder["word_bonus"] <= 10
+                        or not 0 <= decoder.get("word_oov_penalty", 0.0) <= 50
+                    ):
                         raise ValueError("Invalid speech decoding configuration")
                     word_lm = NgramLM(min_count=1, order=decoder.get("word_lm_order", 3))
                     word_lm.train(
@@ -158,5 +162,7 @@ class LocalCTCRecognizer:
                         word_lm=word_lm,
                         word_weight=decoder.get("word_weight", 0.0),
                         word_bonus=decoder.get("word_bonus", 0.0),
+                        word_lookahead=bool(decoder.get("word_lookahead", False)),
+                        word_oov_penalty=decoder.get("word_oov_penalty", 0.0),
                     )[0].strip()
                 return greedy_decode(logits, tokenizer)[0].strip()

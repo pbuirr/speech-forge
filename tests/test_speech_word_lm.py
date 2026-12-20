@@ -76,3 +76,53 @@ def test_last_word_is_scored_without_a_trailing_space():
     assert out == "hi yo"
     assert ("hi", ("<s>", "<s>")) in counter.words
     assert ("yo", ("<s>", "hi")) in counter.words
+
+
+def test_lookahead_scores_known_prefixes_by_their_best_word():
+    from linguaforge.speech.decode import word_prefix_scores
+
+    lm = word_model()
+    table = word_prefix_scores(lm)
+    the = lm.score("the", ("zzz", "zzz"))  # no context: falls back to the unigram score
+    assert table["best"]["th"] == the and table["best"]["the"] == the
+    assert table["best"]["a"] == max(table["best"]["axe"], table["best"]["acts"])
+    assert "xa" not in table["best"] and table["floor"] < min(table["best"].values())
+    assert word_prefix_scores(lm) is table  # cached on the model
+
+
+def test_lookahead_keeps_the_word_choice_and_spaces():
+    tok = CharTokenizer()
+    logits = sound_alike(tok)
+    for penalty in (0.0, 3.0):
+        fused = prefix_beam_search(
+            logits,
+            tok,
+            beam_width=10,
+            word_lm=word_model(),
+            word_weight=1.0,
+            word_lookahead=True,
+            word_oov_penalty=penalty,
+        )
+        assert fused == "the axe"
+
+
+def test_oov_penalty_only_applies_with_lookahead():
+    tok = CharTokenizer()
+    logits = frames(tok, [{"z": 0.99}, {"q": 0.99}])
+
+    def decode(lookahead, penalty):
+        return prefix_beam_search(
+            logits,
+            tok,
+            beam_width=4,
+            word_lm=word_model(),
+            word_weight=1.0,
+            word_lookahead=lookahead,
+            word_oov_penalty=penalty,
+        )
+
+    assert decode(False, 0.0) == decode(False, 5.0) == "zq"
+    assert decode(True, 0.0) == "zq"
+    # A large penalty can outweigh clear audio and drop an unknown word,
+    # which is why the penalty is chosen on dev, where deletions count.
+    assert decode(True, 5.0) == ""

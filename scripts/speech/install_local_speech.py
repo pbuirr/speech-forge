@@ -18,7 +18,7 @@ def main():
     p.add_argument("--development-report", type=Path, required=True)
     p.add_argument("--test-report", type=Path, required=True)
     p.add_argument(
-        "--mode", required=True, help="greedy, beam, lm01, lm02 or a word_w<weight>_b<bonus> mode"
+        "--mode", required=True, help="greedy, beam, lm01, lm02, word_w<weight>_b<bonus> or word_w<weight>_b<bonus>_la_o<penalty>"
     )
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
@@ -81,6 +81,8 @@ def main():
                 word_weight=metrics["word_weight"],
                 word_bonus=metrics["word_bonus"],
                 word_lm_order=word_order,
+                word_lookahead=metrics.get("word_lookahead", False),
+                word_oov_penalty=metrics.get("word_oov_penalty", 0.0),
             )
     config["evaluation_summary"] = {
         n: {k: r["metrics"][a.mode][k] for k in ["wer", "cer"]} for n, r in reports.items()
