@@ -1,0 +1,59 @@
+{
+  "purpose": "Promotion decisions only. Not for training, tuning decoders or reporting results.",
+  "sets": {
+    "clean": {
+      "split": "dev-clean",
+      "examples": 162,
+      "speakers": 27,
+      "audio_hours": 0.3155652951388889,
+      "excluded": {
+        "speaker_in_excluded_data": 849,
+        "duration": 62
+      },
+      "excluded_speakers": [
+        "1272",
+        "174",
+        "1993",
+        "2412",
+        "251",
+        "3000",
+        "3576",
+        "5338",
+        "5895",
+        "6295",
+        "777",
+        "7976",
+        "84"
+      ],
+      "content_sha256": "6e5c8b1b91956bdb98ce3bf3c63b4cfe302586ca882c77ec032153aa3cf3e0dc",
+      "manifest_sha256": "42c55b8143956453c2545ac2b3cdde54f2b95d891f6094d6312bb6aec40d4af8"
+    },
+    "other": {
+      "split": "dev-other",
+      "examples": 198,
+      "speakers": 33,
+      "audio_hours": 0.35580557291666665,
+      "excluded": {
+        "duration": 67
+      },
+      "excluded_speakers": [],
+      "content_sha256": "2d2b5e15d5c32aa887aa7931626084eb634a8606ac4cd23178a87758767ce37e",
+      "manifest_sha256": "283d556699f29eb3c47f4886a5a94ecd1a666048298aab7dd080172a1654f581"
+    }
+  },
+  "selection": "Up to 6 clips per speaker, ranked by sha256('LinguaForge-promotion-2026:' + clip name); 1-18 s; transcript must survive text normalisation.",
+  "speakers_in_excluded_data": 1185,
+  "exclusion_sources": [
+    {
+      "path": "data/speech_scale/460h/train.tsv",
+      "content_sha256": "7273afcde41e0756d40f998b7dd06b073c82627df9a50e5d8291b6adb07c3205"
+    },
+    {
+      "path": "data/speech_scale/460h/dev.tsv",
+      "content_sha256": "ab8245c0c4455e6bc786e4007a98141d889c425e47008f67f98d987b4ea70341"
+    }
+  ],
+  "source": "https://openslr.org/12/",
+  "license": "CC BY 4.0",
+  "limits": "LibriSpeech read audiobook speech only; no regional or conversational speech."
+}

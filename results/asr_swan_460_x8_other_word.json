@@ -1,0 +1,2214 @@
+{
+  "checkpoint_sha256": "0cf5dd393c723c05ff5286d36b8197a9bc034aa25cc06ac38063a669b57037d4",
+  "manifest_sha256": "18fc1dcab964cf4549693e7c01fef2dc03143dff58744522061673fbfd830c44",
+  "content_sha256": "be52145fde373863c24b008e02106167cfc8c7d5e5b8b88f57dc0cf64829eec5",
+  "manifest_path": "data/speech_challenge/test.tsv",
+  "text_overlap": {
+    "evaluation_sentences": 132,
+    "training_lines": 133192,
+    "exact_matches": 0,
+    "short_exact_matches": 0,
+    "min_words": 4,
+    "examples": [],
+    "ngram_order": 8,
+    "evaluation_ngrams": 1393,
+    "shared_ngrams": 15,
+    "shared_ngram_rate": 0.010768126346015794
+  },
+  "training_manifest_sha256": "ed857d3e59be39d6e1ab59b615c80e346ca3a322483f67191025071e2194f580",
+  "lm_training_manifest_path": "data/training/asr_swan_460_x8/train.tsv",
+  "lm_training_manifest_sha256": "ed857d3e59be39d6e1ab59b615c80e346ca3a322483f67191025071e2194f580",
+  "examples": 132,
+  "split": "dev",
+  "metrics": {
+    "lm02": {
+      "wer": 0.3318719859710653,
+      "cer": 0.14182834872490044,
+      "decode_elapsed_s": 54.622936584986746,
+      "lm_weight": 0.2,
+      "token_reward": 0.2,
+      "word_weight": 0,
+      "word_bonus": 0,
+      "rows": [
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0026.flac",
+          "reference": "personally as you call it and all",
+          "hypothesis": "personly as he call it and dol",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0057.flac",
+          "reference": "margaret bent over and said bessy don't be impatient with your life whatever it is or may have been",
+          "hypothesis": "margra bent over and said bessie don't be impatient with you life whatever it is or may have been",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0092.flac",
+          "reference": "i am sure at any rate she would not like strangers to know anything about it",
+          "hypothesis": "i'm sure at any rate she would not like strangest to know anything about it",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0085.flac",
+          "reference": "very good but we must first catch our house mother",
+          "hypothesis": "very good but we must first catch our house mother",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29455/1998-29455-0019.flac",
+          "reference": "you stick to that said beale radiant with delight you're a fair masterpiece you are you earned it honest if ever a kid done",
+          "hypothesis": "you stick to that said beat radian was delied your fam as apes youre you and it honest of evercate done",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29454/1998-29454-0014.flac",
+          "reference": "i shall catch it a fair treat as it is",
+          "hypothesis": "i shal catch it a fair treet as it is",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29455/1998-29455-0014.flac",
+          "reference": "dickie quick to imitate touched his",
+          "hypothesis": "dicky quick imitate touched his",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29454/1998-29454-0031.flac",
+          "reference": "they could put a man away for less than that",
+          "hypothesis": "they could put a men away furles and that",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164914/2033-164914-0013.flac",
+          "reference": "when it was the seventy third night",
+          "hypothesis": "when it was the seventy third night",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164915/2033-164915-0007.flac",
+          "reference": "she said it hath reached me o auspicious king that when the stoker girthed his ass for flight and bespake himself saying oh would i knew what is become of him",
+          "hypothesis": "she said it oth reached me o a specious king that when the stocker garthis he's as for lied and distake himself saying of would i now wat he's become of him",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164915/2033-164915-0011.flac",
+          "reference": "twas as i feared the coming ills discerning but unto allah we are all returning",
+          "hypothesis": "wels as they feared the commineals descerning but on to alaw we are all returning",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164915/2033-164915-0006.flac",
+          "reference": "the chamberlain called the castrato and charged him to do accordingly so he replied i hear and i obey and he took his pages with him and went out in search of the stoker till he found him in the rear of the caravan girthing his ass and preparing for flight",
+          "hypothesis": "the chamberment coldicus thrattle and charged him to do accordingly so he deplied i hear and i obey and he took his pages with him and went out in search of the stoker feel he found him in the rear of the cater on girdding he's as and prebating for flights",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/128291/2414-128291-0026.flac",
+          "reference": "thou evil flatterer",
+          "hypothesis": "thou evees cacture",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/128292/2414-128292-0031.flac",
+          "reference": "thou poor rover and rambler thou tired butterfly",
+          "hypothesis": "though poor road and grambler no dired put a sigh",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/128292/2414-128292-0028.flac",
+          "reference": "beware lest in the end a narrow faith capture thee a hard rigorous delusion",
+          "hypothesis": "viria list into aid a nattle state capture de a hard facres dilution",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/159411/2414-159411-0027.flac",
+          "reference": "where was the tiger then",
+          "hypothesis": "they was to tag looked in",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/169640/2609-169640-0010.flac",
+          "reference": "i soon saw both proas and glad enough was i to perceive that they had not approached materially nearer",
+          "hypothesis": "i shant shaw both proc in grun enough was on to perceive that they had not approach neterily near",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/157645/2609-157645-0004.flac",
+          "reference": "on one occasion he was at saint mary's church nottingham for a confirmation",
+          "hypothesis": "on one occasant he was out sate marse church non and ham for account for matson",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/157645/2609-157645-0011.flac",
+          "reference": "six arms the nearest within reach presented with an obedient start as many tobacco pouches to the man of office",
+          "hypothesis": "six harms the net wit in reached presented with i ombedient stop and as many d back a pouches through the man of office",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/169640/2609-169640-0015.flac",
+          "reference": "kite went aft and returned with three or four muskets and as many pikes",
+          "hypothesis": "kintment aft then turned with three or form asket and as many pikes",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163399/3005-163399-0020.flac",
+          "reference": "has he come no says her husband",
+          "hypothesis": "has he come no says her husband",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163391/3005-163391-0007.flac",
+          "reference": "the young chap was mighty thankful said it was tough work toting his baggage such weather",
+          "hypothesis": "the young chant was mighty thankful said i was tough work toting his bag at such weather",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163390/3005-163390-0011.flac",
+          "reference": "greenhorns flatheads",
+          "hypothesis": "breen hords fly heads",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163399/3005-163399-0013.flac",
+          "reference": "pretty soon she made the cold chills streak all down my back because she says",
+          "hypothesis": "berty soon she made the cold chill streek all down by a bat because she says",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5040/3080-5040-0030.flac",
+          "reference": "you must give me leave to entertain you thus with discourses of the family for i can tell you nothing else from hence",
+          "hypothesis": "you must give me leave tried a tain youth us with discloses or to famity for i can tell you nothing else from hence",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5032/3080-5032-0010.flac",
+          "reference": "i think my youngest brother comes down with him",
+          "hypothesis": "i think my youngest breather comes down with him",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5040/3080-5040-0021.flac",
+          "reference": "you are satisfied i hope ere this that i scaped drowning",
+          "hypothesis": "you are satisfied i hope of this that i scape drowning",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5040/3080-5040-0033.flac",
+          "reference": "ever since this adventure i have had so great a belief in all things of this nature that i could not forbear laying a peas cod with nine peas in't under my door yesterday and was informed by it that my husband's name should be thomas how do you like that",
+          "hypothesis": "evison's disadvanture i've had so great of belief and all things with his nature that i could not forbear laying a pease caught with nine keys into under my dull yesterday it was informed by it that my husband's name should be thomas how do you like that",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159605/3331-159605-0040.flac",
+          "reference": "i don't mean to be prying but i really thought he did",
+          "hypothesis": "i don't mean to be praying but i reagly thought he did",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159609/3331-159609-0016.flac",
+          "reference": "said fanny turning hopeful all at once",
+          "hypothesis": "said funny turning hopeful or it ans",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159605/3331-159605-0019.flac",
+          "reference": "at a street corner a black eyed school boy was parting from a rosy faced school girl whose music roll he was reluctantly surrendering",
+          "hypothesis": "at the street coner at black lad school poy was party from a rosy face schoolgir was music wal he was roduct in place andlane",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159609/3331-159609-0020.flac",
+          "reference": "if fanny wanted to show him what she could do toward making a pleasant home she certainly succeeded better than she suspected for in spite of many failures and discouragements behind the scenes the little house became a most attractive place to mister sydney at least for he was more the house friend than ever and seemed determined to prove that change of fortune made no difference to him",
+          "hypothesis": "if fenny wanded to show him what she could do to what making a blessent home she suddenly succeeded but and she suspected tonspite of many famours and discouragements behind the scenes the little house became a most attractive place to mister signeed these for he was more the house fond then ever and seemed determined to prove that change of fortune made not difference to him",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0072.flac",
+          "reference": "think father fauvent if she were to work miracles here",
+          "hypothesis": "think father prevent if she were to work miracles here",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0026.flac",
+          "reference": "no did you not hear the bell",
+          "hypothesis": "no did you not hear the bell",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0098.flac",
+          "reference": "the prioress took breath then turned to fauchelevent",
+          "hypothesis": "the priers took breath ventured to farshlemo",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0107.flac",
+          "reference": "the peal which orders the doctor for the dead to be summoned has already been rung",
+          "hypothesis": "the peel which orders the doctor for the deat to be sumon has already been run",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163622/3538-163622-0020.flac",
+          "reference": "when they had travelled a long long way the foal said dost thou see anything",
+          "hypothesis": "when they had chaveled a long long way be full said gust a seny thing",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163622/3538-163622-0002.flac",
+          "reference": "hast thou watched faithfully and well the whole day long said the king when the lad came into his presence in the evening",
+          "hypothesis": "hast thy watch faithfully and well the whole day long said the king when the lid ten into this presents from the evening",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163624/3538-163624-0010.flac",
+          "reference": "so sigurd said that sword would do",
+          "hypothesis": "so sigret said that sword would do",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163624/3538-163624-0005.flac",
+          "reference": "he is no bigger than other dragons said the tutor and if you were as brave as your father you would not fear him",
+          "hypothesis": "he is no bigger than other gagon said the tuter and if yours bravas your father he would not fear him",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/293981/367-293981-0001.flac",
+          "reference": "i say so continued don quixote because i hate taking away anyone's good name",
+          "hypothesis": "i say so continue don quixoody because i hate taking away any one's good nam",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/130732/367-130732-0010.flac",
+          "reference": "king of shell fish",
+          "hypothesis": "king of shelfish",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/130732/367-130732-0013.flac",
+          "reference": "gobey's passed with the fire and the little restaurant bearing his name and in charge of his widow in union square avenue has not attained the fame of the old place",
+          "hypothesis": "gopes passed with the fire and the little restron bearing his name and in charge of his widow an uninscravine has not attain the falo of the old place",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/293981/367-293981-0020.flac",
+          "reference": "sancho took it and as he was raising it to his mouth he was stopped by the cries of his master exclaiming sancho my son drink not water drink it not my son for it will kill thee see here i have the blessed balsam and he held up the flask of liquor and with drinking two drops of it thou wilt certainly be restored",
+          "hypothesis": "sanchor took it and as he was raisied to his mouth he was stop by the cries of his master exclaiming sancho my son drink not wan or drinkin out my son for it will kill thee see here i had the blessed bosom and he held up the flask of liquor and with drinking two jops what thou wilt certainly be restore",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168670/3764-168670-0008.flac",
+          "reference": "and she will hold her tongue i answer for that",
+          "hypothesis": "and she will hold her tom i answer for that",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168670/3764-168670-0019.flac",
+          "reference": "what is that empty coffin",
+          "hypothesis": "mors is that empty coffin",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168671/3764-168671-0008.flac",
+          "reference": "to be buried in pere lachaise is equivalent to having furniture of mahogany it is recognized as elegant",
+          "hypothesis": "to be buried in pathless shase is equiverence o have in funature of moginy it is recognized as enegant",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168670/3764-168670-0001.flac",
+          "reference": "cosette had waked up",
+          "hypothesis": "cosettes had waked up",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/180294/3997-180294-0020.flac",
+          "reference": "how why",
+          "hypothesis": "how why",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/182399/3997-182399-0004.flac",
+          "reference": "please mister buzzard please tell us the story he begged",
+          "hypothesis": "please mister falsers please tell us the story he bagged",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/180294/3997-180294-0000.flac",
+          "reference": "the duke comes every morning they will tell him when he comes that i am asleep and perhaps he will wait until i wake",
+          "hypothesis": "the joke comes every morning they will tell him when he comes that i am asleep and perhaps he will waits until i awake",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/180294/3997-180294-0019.flac",
+          "reference": "the woman becomes the man's mistress and loves him",
+          "hypothesis": "the woman become somi's mistress and loves him",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/12259/4198-12259-0026.flac",
+          "reference": "i was wont heretofore to drink out all but now i leave nothing",
+          "hypothesis": "i was want here to for to dreak out all but now i leave nothin",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/61336/4198-61336-0009.flac",
+          "reference": "for three years he conducted vigorous campaigns in the western land where he met with vigorous resistance",
+          "hypothesis": "for three years he conducted viguas campaigns in the wester land whe he meant with vigorous resistance",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/12259/4198-12259-0004.flac",
+          "reference": "by the belly of sanct buff let us talk of our drink i never drink but at my hours like the pope's mule",
+          "hypothesis": "by the beller saying boff let us talk of a drink i never drink bet an my hours like the popes mule",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/61336/4198-61336-0023.flac",
+          "reference": "he condemned israel for its idolatries and cried",
+          "hypothesis": "he condened is roll for its adolities in cried",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/35475/4294-35475-0011.flac",
+          "reference": "he could see the ogre standing powerless to hurt him on the other side of the chasm and gnashing his teeth each one of which was as big as a millston",
+          "hypothesis": "he could see the oger standing powerless to hurt him on the other side of the casp and nashing is tea each one of which was as big as in millsto",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/9934/4294-9934-0002.flac",
+          "reference": "he affirmed to himself that he would not he declared to himself that he would not doubt and he began to doubt in spite of himself",
+          "hypothesis": "he affirmed to himself that he would not he declared to himself that he would not doubt and he began to doubt in spite of himself",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/35475/4294-35475-0002.flac",
+          "reference": "but the king laughed him to scorn thou a sword he quoth",
+          "hypothesis": "but the king laughed him to scorn thou a sword he quap",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/9934/4294-9934-0007.flac",
+          "reference": "he feared after having taken so many steps which had brought him nearer to his father to now take a step which should estrange him from that father",
+          "hypothesis": "he feared after having taken so many steps which had brought him nearer to his father to now take a step which he distrange him from that father",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/10919/4350-10919-0026.flac",
+          "reference": "this is the third time you've asked me the same thing",
+          "hypothesis": "tisis the third ton you to ask me the same thing",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/9170/4350-9170-0023.flac",
+          "reference": "footnote the fact that in america the abuses of authority exist in spite of the small number of their troops not only fails to disprove this position but positively confirms it",
+          "hypothesis": "footnots this fact that in america the buss of authorite exist in spite of the small number of their troops not only fail to disprove his position but positibly confirms it",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/9170/4350-9170-0037.flac",
+          "reference": "but with universal military service it comes to pass that men after making every sacrifice to get rid of the cruelty of strife and the insecurity of existence are called upon to face all the perils they had meant to avoid",
+          "hypothesis": "but with universal multary service it comes to pass that men after making every sacrificed to git art of the qualty of strife and the insecurity of existence a called upon to face all the parals they had met to avoid",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/9170/4350-9170-0050.flac",
+          "reference": "without the state men would not have been able to form the social institutions needed for doing any thing",
+          "hypothesis": "without the state men would not have been able to form the social institutions needed for doing anything",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28311/4852-28311-0008.flac",
+          "reference": "think he really needs it he pursued",
+          "hypothesis": "thinking really mean sent in pursuit",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28311/4852-28311-0019.flac",
+          "reference": "all at once he wondered how his mother was and everything in him pinched and tightened itself",
+          "hypothesis": "all at once you wondered how his mother was in everything and him and pinced and tightened thatself",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28319/4852-28319-0007.flac",
+          "reference": "mister wicker waited patiently beside him for a few moments for chris to get up his courage",
+          "hypothesis": "mister worker waited patiently beside in for a tew moments for christo it up his courage",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28311/4852-28311-0001.flac",
+          "reference": "chris looked from a nickel plated flashlight to a car jack and spark plug",
+          "hypothesis": "chris looked from indicomplated flash like to a carjack can spark blug",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131556/533-131556-0001.flac",
+          "reference": "for none could injure me as he has done oh",
+          "hypothesis": "for none coul in jumias he as then o",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131562/533-131562-0006.flac",
+          "reference": "mister huntingdon then went up stairs",
+          "hypothesis": "misser hansoned and then way tho stairs",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131564/533-131564-0024.flac",
+          "reference": "milicent flew to thank me overflowing with gratitude",
+          "hypothesis": "milison fled to thank me overwhelming it's gratitude",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131564/533-131564-0017.flac",
+          "reference": "i sought out and put into his hands two of milicent's letters one dated from london and written during one of his wildest seasons of reckless dissipation the other in the country during a lucid interval",
+          "hypothesis": "i set how than pot into his hands two of militance latters one dat it from london and reat and buting one of his waldest seasons of reckles decipation the addrid the country during the lucy then tovel",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41169/5442-41169-0017.flac",
+          "reference": "but one's work is thrown in for nothing",
+          "hypothesis": "but one's walk as ston and for nothing",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41168/5442-41168-0024.flac",
+          "reference": "and the marshal disappeared through a side door",
+          "hypothesis": "and the martial disappeared through a side door",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41169/5442-41169-0003.flac",
+          "reference": "i have told him so but it makes no difference only think of it",
+          "hypothesis": "i've donld him so but it makes no difference only think of it",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41169/5442-41169-0022.flac",
+          "reference": "to my thinking i'd cut down that lime tree",
+          "hypothesis": "to my thinking i'd got down the lantery",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24317/5484-24317-0026.flac",
+          "reference": "hermon listened to the pair in silence",
+          "hypothesis": "harm almost into the parent silence",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24318/5484-24318-0027.flac",
+          "reference": "so archias intended to leave the city on one of his own ships that very day",
+          "hypothesis": "sor is intended to leave the city on one of his own ships sat very day",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24317/5484-24317-0017.flac",
+          "reference": "we women are only as old as we look and the leeches and tiring women of this beauty of forty practise arts which give her the appearance of twenty five yet perhaps the king values her intellect more than her person and the wisdom of a hundred serpents is certainly united in this woman's head",
+          "hypothesis": "we woman or olies old as be look and the leaches and tiring woman of this beauty of forty practious arts which give her the appearance of twenty five yet perhaps the king values her intellect more than heapesan and the wisdom of a hundred serpents is certainly united in this woman's head",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24317/5484-24317-0000.flac",
+          "reference": "when he came from the bath proclus visited him again",
+          "hypothesis": "when he came from the bath procless visited him again",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0026.flac",
+          "reference": "man advances and necessarily advances through experience",
+          "hypothesis": "man advances and necessaritily exaces tro expedience",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0058.flac",
+          "reference": "has the bible made the people of georgia kind and merciful",
+          "hypothesis": "has the bal but made the people of george of kind danvercephum",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0055.flac",
+          "reference": "let me refer to just one fact showing the influence of a belief in the bible on human beings",
+          "hypothesis": "let me refer though just long fact showing the infulence of a believing the bibe on the human beas",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0087.flac",
+          "reference": "failure seems to be the trademark of nature why",
+          "hypothesis": "pada seems to be the trade mark of nature i",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0004.flac",
+          "reference": "in an instant the schoolmaster with a leap resembling in strength and agility the spring of a tiger seized seyton with one hand by the throat and exclaimed your money or i will fling you into this hole",
+          "hypothesis": "in an instant the schoolmaster with a lee presembling in strength an ogility the spring of a tigar seized seating with one hend by the throat and exclaimed you'll money are i will fling ointo this hole",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0000.flac",
+          "reference": "they're done for said the schoolmaster in a low key to the chouette out with your vitriol and mind your eye",
+          "hypothesis": "the done far said the schoolmaster in the lukey to the shwed out withy of vitril and mind your eye",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0002.flac",
+          "reference": "by means of this stratagem they followed so closely that although within a few steps of sarah and tom they did not hear them",
+          "hypothesis": "by means of this strategin they followed so closely that odo within a few steps of seven tom they did not hear them",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0015.flac",
+          "reference": "in the plain of saint denis",
+          "hypothesis": "in the plain of saint dene",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0004.flac",
+          "reference": "he was tall and lean and dressed throughout in black his shirt collar was low and wide and the triangle of linen a little crumpled exhibited by the opening of his waistcoat was adorned by a pin containing a small red stone",
+          "hypothesis": "he was tall and lean and dress through out in black his shadcutter was low and wide and the triangle of linen an ital crampold exhibited by the opening of hs waist coat was and oned by him pen containing a small of red staled",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0000.flac",
+          "reference": "the gentleman had not even needed to sit down to become interested apparently he had taken up the volume from a table as soon as he came in and standing there after a single glance round the apartment had lost himself in its pages",
+          "hypothesis": "the gentleman had not of a needy to sit down to become intrusted a poundly he had taken up liko him from a table a sinacy came in and stunding the after a single glance fround the appatment had lost himself in his panges",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0002.flac",
+          "reference": "she is willing to risk that",
+          "hypothesis": "she is winning to his thout",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0016.flac",
+          "reference": "she hates it she would like to abolish it",
+          "hypothesis": "she hates it she wond like to a bonish it",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63722/6432-63722-0035.flac",
+          "reference": "before the big wind in ireland suggested thong with a nod at his irish compatriot slightly laughed the colonel",
+          "hypothesis": "before the big wind and iron suggested thom with the not of his irish compadred slagle to have the carel",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63722/6432-63722-0053.flac",
+          "reference": "in fact i have a feeling that i'll land my fish",
+          "hypothesis": "in fact i eve a feeling that how and my fish",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63723/6432-63723-0031.flac",
+          "reference": "it wouldn't do you know after that story came out for me and the vice chancellor who sat in the case as well as other judges and members of the bar to be seen there kenneth explained to the colonel",
+          "hypothesis": "it wouldn't do you know after that story came out for me in the vice chance futer who sat in the case as well as out the judges and members of the bar to be seen there cannoth explained to the colonel",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63722/6432-63722-0016.flac",
+          "reference": "the very pair i was going to buy",
+          "hypothesis": "the very pair i was going to buy",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0025.flac",
+          "reference": "he spoke to the rump convention",
+          "hypothesis": "he spoke to theirum conmention",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0028.flac",
+          "reference": "the will of millions of workers is now concentrated in this hall",
+          "hypothesis": "the ven of medience of workas is so consentrated in the hal",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0023.flac",
+          "reference": "the dumas and zemstvos were dropped",
+          "hypothesis": "did you miss an amstols ver dobbed",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0017.flac",
+          "reference": "by declaring the assembly extraordinary conference it had been planned to block the reelection of the executive committee",
+          "hypothesis": "my decludding the somedy extrartin any confidence it had been blan to blug the dreelection of tags agoda comide",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75788/7018-75788-0013.flac",
+          "reference": "next morning as soon as it was light he prayed the dawn prayer and after blessing mohammed the cream of all creatures betook himself to the house of sindbad the seaman and wished him a good day",
+          "hypothesis": "next morning at soon as it was light he pried the down pray and after blessing mahum on the cream of all creatures be took himself to the house of sing bad the same an and wished him a good day",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75789/7018-75789-0009.flac",
+          "reference": "i answered for allah's sake o my lord ere i speak give me somewhat to eat for i am starving and after ask me what thou wilt",
+          "hypothesis": "i answered for alas sake and my lord er i speak give me somewhat to wait for i am stobving and after ask me what there wilt",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75789/7018-75789-0013.flac",
+          "reference": "so i rose without stay or delay and kissed the king's hand and acquainted him with my longing to set out with the merchants for that i pined after my people and mine own land",
+          "hypothesis": "so i rise without sty o delighand kissed the king's hand and acquainted him with my longing to set out with the merchans for that i pined off to my pople and my nine land",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75789/7018-75789-0008.flac",
+          "reference": "o my brother answered he we are husbandmen and tillers of the soil who came out to water our fields and plantations and finding thee asleep on this raft laid hold of it and made it fast by us against thou shouldst awake at thy leisure",
+          "hypothesis": "on my brother answered he we ar husbandman and till us of the soil he came out to water our fields in plantations and finding thee asleep on this roft light hold of it and might at fast by us against thou should ust a wake at by lesare",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2330/7105-2330-0035.flac",
+          "reference": "the warders have a private band of their own said the governor but of course i couldn't allow the men themselves",
+          "hypothesis": "though our dust have a private band over their own said the governor but of choruse i couldn't allow them men themselves",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2340/7105-2340-0011.flac",
+          "reference": "the talk flitted nervously and hurriedly from one impersonal topic to another",
+          "hypothesis": "the talk fitted nervousty and hurredly from one impersonal topic to another",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2330/7105-2330-0026.flac",
+          "reference": "can't you get a strike permit asked the organiser",
+          "hypothesis": "can't you get this tri permit as there arganasher",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2340/7105-2340-0016.flac",
+          "reference": "we feel that we must live on cream for the rest of our lives",
+          "hypothesis": "we feel that you must live unqueen forderest of our lives",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96592/7902-96592-0034.flac",
+          "reference": "guinea said the boy think i'd do it for a guinea well then two",
+          "hypothesis": "ganes of the boy think i'll do it her gunny will then too",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96591/7902-96591-0021.flac",
+          "reference": "a narrow table against the wall in two places",
+          "hypothesis": "a narrow table against the wall and two places",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96595/7902-96595-0015.flac",
+          "reference": "eh i say where's your master",
+          "hypothesis": "the to say was your master",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96592/7902-96592-0037.flac",
+          "reference": "why your clothes don't fit you and your cap's put on all skew rew",
+          "hypothesis": "ly your close don't fit you in your kaps put on alskirop",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280063/7975-280063-0005.flac",
+          "reference": "i think he'll be rather tough meat for breakfast i replied he might be all right for dinner",
+          "hypothesis": "i think he'll we rather tok me for breakfast i replied he might be all riper dinner",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280076/7975-280076-0024.flac",
+          "reference": "helvin fickle and wife of greenton valley were attending the springs at that time and either of them will testify to the above for john and i sat in front of mister smith while he was preaching and was in his company for a few moments together with his wife and mister and missus fickle after service",
+          "hypothesis": "helven thickle in wife of grant and valley were attending the springs at that time and ever of they will testo fil to the above for john and as sed her frot of mister smas boy was preaching and was in his company for a few moments together with his wife and mister miss phicle after the service",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280076/7975-280076-0021.flac",
+          "reference": "poor john he has been hunted down and shot like a wild beast and never was a boy more innocent",
+          "hypothesis": "poor john he has been hunded down and shot like a whild beast and never was a boy more innocent",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280085/7975-280085-0008.flac",
+          "reference": "but they soon after got close enough so that one of them broke my walking stick with a shot",
+          "hypothesis": "but they soon after gar closen ough so that one of them broke my walking stake with a shot",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117016/8131-117016-0035.flac",
+          "reference": "colonel they'd kill me i don't know",
+          "hypothesis": "colonel they'd kill me i don't know",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117016/8131-117016-0053.flac",
+          "reference": "it fitted with the dire predictions of security and with the spying gordon was going to do according to them",
+          "hypothesis": "yet fitted with a diar predictions of security and with the spying gordon was going to do according to them",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117017/8131-117017-0029.flac",
+          "reference": "the little guy knew mars as few others did apparently from all sides",
+          "hypothesis": "the little guine mars is few others did apparently from all sides",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117016/8131-117016-0016.flac",
+          "reference": "two years gordon admitted",
+          "hypothesis": "two years gordon admitute",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/274364/8188-274364-0003.flac",
+          "reference": "the court which consisted of the chief officers of the army found the crime to be capital and condemned that nobleman to lose his head",
+          "hypothesis": "the court which consisted up the chemes visials of the army down the crowd to be cactual and condimed that nobleman to loses it",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/269290/8188-269290-0042.flac",
+          "reference": "am i my brother's keeper",
+          "hypothesis": "am i my brother's keepa",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/269288/8188-269288-0010.flac",
+          "reference": "i must pass in honors if i don't i shall die",
+          "hypothesis": "i must path in onest if i don't i shall die",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/269288/8188-269288-0017.flac",
+          "reference": "here is a letter for you annie cried leslie",
+          "hypothesis": "here's a lid for you any cried leisly",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0004.flac",
+          "reference": "there are some nice looking people on board remarked mister travilla in an undertone to his wife",
+          "hypothesis": "there so nice looking people on board remarked mister travela and an undertoine to his wife",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0000.flac",
+          "reference": "old mister dinsmore had accepted a pressing invitation from his granddaughter and her husband to join the party and with the addition of servants it was a large one",
+          "hypothesis": "old mister dens more had accepted a pressing anvitation from his grandaughter and her husband to join the party and with the addition of servants it was a large one",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0057.flac",
+          "reference": "it was the last game of cards for that trip",
+          "hypothesis": "it was the last came of cards for that trip",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0055.flac",
+          "reference": "what can it have been they asked each other",
+          "hypothesis": "who can it a been they asked each other",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/278226/8461-278226-0009.flac",
+          "reference": "how i wish you could get me a copy of that picture philip laura said entreatingly",
+          "hypothesis": "how i was she could get me a cope of that picts of philip nora sad entreating la",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/281231/8461-281231-0028.flac",
+          "reference": "during all this time isaac of york sat mournfully apart grieving for the loss of his dearly loved daughter rebecca",
+          "hypothesis": "jurinal the sty mysica orke sat mournfully apart grieving for the loss of his stayly love door to rebecca",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/278226/8461-278226-0000.flac",
+          "reference": "and laura had her own pet plans",
+          "hypothesis": "a lora had road pat plans",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/258277/8461-258277-0000.flac",
+          "reference": "when it was the seven hundred and eighteenth night",
+          "hypothesis": "when it was the seven hundred and a gains night",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        }
+      ],
+      "word_edit_counts": {
+        "substitutions": 631,
+        "deletions": 64,
+        "insertions": 62,
+        "matches": 1586
+      },
+      "character_edit_counts": {
+        "substitutions": 931,
+        "deletions": 522,
+        "insertions": 221,
+        "matches": 10350
+      },
+      "pipeline_real_time_factor": 0.0934582805632274,
+      "by_corpus": {
+        "LibriSpeech": {
+          "examples": 132,
+          "wer": 0.3318719859710653,
+          "cer": 0.14182834872490044
+        }
+      },
+      "by_dialect": {}
+    },
+    "word_w0.3_b2": {
+      "wer": 0.3077597544936431,
+      "cer": 0.13691434381089554,
+      "decode_elapsed_s": 73.07697668101173,
+      "lm_weight": 0.2,
+      "token_reward": 0.2,
+      "word_weight": 0.3,
+      "word_bonus": 2.0,
+      "rows": [
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0026.flac",
+          "reference": "personally as you call it and all",
+          "hypothesis": "personally as you call it and ol",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0057.flac",
+          "reference": "margaret bent over and said bessy don't be impatient with your life whatever it is or may have been",
+          "hypothesis": "margraventover and said bessie don't be impatient with your life whatever it is or may have been",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0092.flac",
+          "reference": "i am sure at any rate she would not like strangers to know anything about it",
+          "hypothesis": "i am sure at any rate she would not like strangest to know anything about it",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1688/142285/1688-142285-0085.flac",
+          "reference": "very good but we must first catch our house mother",
+          "hypothesis": "very good but we must first catch our house mother",
+          "speaker": "librispeech:1688",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29455/1998-29455-0019.flac",
+          "reference": "you stick to that said beale radiant with delight you're a fair masterpiece you are you earned it honest if ever a kid done",
+          "hypothesis": "you stick to that said beat radian was delied your famosapeseyoure you and it honest of evercate done",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29454/1998-29454-0014.flac",
+          "reference": "i shall catch it a fair treat as it is",
+          "hypothesis": "i shall catch it a fair treat as it is",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29455/1998-29455-0014.flac",
+          "reference": "dickie quick to imitate touched his",
+          "hypothesis": "dicky quick imitate touched his",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/1998/29454/1998-29454-0031.flac",
+          "reference": "they could put a man away for less than that",
+          "hypothesis": "they could put a man away furles and that",
+          "speaker": "librispeech:1998",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164914/2033-164914-0013.flac",
+          "reference": "when it was the seventy third night",
+          "hypothesis": "when it was the seventy third night",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164915/2033-164915-0007.flac",
+          "reference": "she said it hath reached me o auspicious king that when the stoker girthed his ass for flight and bespake himself saying oh would i knew what is become of him",
+          "hypothesis": "she said i doth reached me o a specious king that when the stake garthis he's as for lied and distake himself saying o would i now what he's become of him",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164915/2033-164915-0011.flac",
+          "reference": "twas as i feared the coming ills discerning but unto allah we are all returning",
+          "hypothesis": "was as they feared the commineals descerning but on to a law we are all returning",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2033/164915/2033-164915-0006.flac",
+          "reference": "the chamberlain called the castrato and charged him to do accordingly so he replied i hear and i obey and he took his pages with him and went out in search of the stoker till he found him in the rear of the caravan girthing his ass and preparing for flight",
+          "hypothesis": "the chamber met coldicusthrottle and charged him to do accordingly so he deplied i hear and i obey and he took his pages with him and went out in search of the stoker feel he found him in the rear of the cateron girdding he's as and prebating for flights",
+          "speaker": "librispeech:2033",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/128291/2414-128291-0026.flac",
+          "reference": "thou evil flatterer",
+          "hypothesis": "thou eve cacture",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/128292/2414-128292-0031.flac",
+          "reference": "thou poor rover and rambler thou tired butterfly",
+          "hypothesis": "though poor road and grambler no died put a sigh",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/128292/2414-128292-0028.flac",
+          "reference": "beware lest in the end a narrow faith capture thee a hard rigorous delusion",
+          "hypothesis": "virialist into aid a nattlestate capture de a hard facres delusion",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2414/159411/2414-159411-0027.flac",
+          "reference": "where was the tiger then",
+          "hypothesis": "they was a taglooked in",
+          "speaker": "librispeech:2414",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/169640/2609-169640-0010.flac",
+          "reference": "i soon saw both proas and glad enough was i to perceive that they had not approached materially nearer",
+          "hypothesis": "i shan't shaw both prop in gruntenough was on to perceive that they had not approach neterily near",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/157645/2609-157645-0004.flac",
+          "reference": "on one occasion he was at saint mary's church nottingham for a confirmation",
+          "hypothesis": "on one occasion he was out save mars church none and ham for account for matson",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/157645/2609-157645-0011.flac",
+          "reference": "six arms the nearest within reach presented with an obedient start as many tobacco pouches to the man of office",
+          "hypothesis": "six charms the net with in reached presented with a obedient stop and as many to back a pouches through the man of office",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/2609/169640/2609-169640-0015.flac",
+          "reference": "kite went aft and returned with three or four muskets and as many pikes",
+          "hypothesis": "kintment at then turned with three or formasket and as many paces",
+          "speaker": "librispeech:2609",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163399/3005-163399-0020.flac",
+          "reference": "has he come no says her husband",
+          "hypothesis": "has he come no says her husband",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163391/3005-163391-0007.flac",
+          "reference": "the young chap was mighty thankful said it was tough work toting his baggage such weather",
+          "hypothesis": "the young chant was mighty thankful said it was tough or toting his bag at such weather",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163390/3005-163390-0011.flac",
+          "reference": "greenhorns flatheads",
+          "hypothesis": "green hords flahads",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3005/163399/3005-163399-0013.flac",
+          "reference": "pretty soon she made the cold chills streak all down my back because she says",
+          "hypothesis": "berty soon she made the cold chill streek all down by a bad because she says",
+          "speaker": "librispeech:3005",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5040/3080-5040-0030.flac",
+          "reference": "you must give me leave to entertain you thus with discourses of the family for i can tell you nothing else from hence",
+          "hypothesis": "you must give me leave to attain youth us with discloses or to family for i can tell you nothing else from hence",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5032/3080-5032-0010.flac",
+          "reference": "i think my youngest brother comes down with him",
+          "hypothesis": "i think my youngest brother comes down with him",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5040/3080-5040-0021.flac",
+          "reference": "you are satisfied i hope ere this that i scaped drowning",
+          "hypothesis": "you are satisfied i hope of this that i scape drowning",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3080/5040/3080-5040-0033.flac",
+          "reference": "ever since this adventure i have had so great a belief in all things of this nature that i could not forbear laying a peas cod with nine peas in't under my door yesterday and was informed by it that my husband's name should be thomas how do you like that",
+          "hypothesis": "evison's disadvanture i've had so great of relief and all things with his nature that i could not forbear laying a peace caught with nine keys into under my dull yesterday it was informed by it that my husband's name should be thomas how do you like that",
+          "speaker": "librispeech:3080",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159605/3331-159605-0040.flac",
+          "reference": "i don't mean to be prying but i really thought he did",
+          "hypothesis": "i don't mean to be playing but i reagly thought he did",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159609/3331-159609-0016.flac",
+          "reference": "said fanny turning hopeful all at once",
+          "hypothesis": "said funny turning hopeful or it ans",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159605/3331-159605-0019.flac",
+          "reference": "at a street corner a black eyed school boy was parting from a rosy faced school girl whose music roll he was reluctantly surrendering",
+          "hypothesis": "at the street corner at black lad school boy was party from a rosy face schoolgirl was music wilhe was roductin place andlane",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3331/159609/3331-159609-0020.flac",
+          "reference": "if fanny wanted to show him what she could do toward making a pleasant home she certainly succeeded better than she suspected for in spite of many failures and discouragements behind the scenes the little house became a most attractive place to mister sydney at least for he was more the house friend than ever and seemed determined to prove that change of fortune made no difference to him",
+          "hypothesis": "i fenny wanded to show him what she could do to what making a blessent home she suddenly succeeded but hand she suspected tonspite of many famous and discouragements behind the scenes the little house became a most attractive place to mister signed these for he was more the house fond then ever and seemed determined to prove that change of fortune made not difference to him",
+          "speaker": "librispeech:3331",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0072.flac",
+          "reference": "think father fauvent if she were to work miracles here",
+          "hypothesis": "think father prevent if she were to work miracles here",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0026.flac",
+          "reference": "no did you not hear the bell",
+          "hypothesis": "no did you not hear the bell",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0098.flac",
+          "reference": "the prioress took breath then turned to fauchelevent",
+          "hypothesis": "the priers took breath ventured to farshlemo",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3528/168669/3528-168669-0107.flac",
+          "reference": "the peal which orders the doctor for the dead to be summoned has already been rung",
+          "hypothesis": "the peel which orders the doctor for the at to be summoned has already been run",
+          "speaker": "librispeech:3528",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163622/3538-163622-0020.flac",
+          "reference": "when they had travelled a long long way the foal said dost thou see anything",
+          "hypothesis": "when they had chaveled a long long way the full said gust a seen thing",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163622/3538-163622-0002.flac",
+          "reference": "hast thou watched faithfully and well the whole day long said the king when the lad came into his presence in the evening",
+          "hypothesis": "has the watch faithfully and well the whole day long said the king when the lad ten into this present on the evening",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163624/3538-163624-0010.flac",
+          "reference": "so sigurd said that sword would do",
+          "hypothesis": "so sigret said that sword would do",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3538/163624/3538-163624-0005.flac",
+          "reference": "he is no bigger than other dragons said the tutor and if you were as brave as your father you would not fear him",
+          "hypothesis": "he is no bigger than other gagon said the tutor and if yours braves your father he would not fear him",
+          "speaker": "librispeech:3538",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/293981/367-293981-0001.flac",
+          "reference": "i say so continued don quixote because i hate taking away anyone's good name",
+          "hypothesis": "i say so continue don quixote because i hate taking away any one's good name",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/130732/367-130732-0010.flac",
+          "reference": "king of shell fish",
+          "hypothesis": "king of selfish",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/130732/367-130732-0013.flac",
+          "reference": "gobey's passed with the fire and the little restaurant bearing his name and in charge of his widow in union square avenue has not attained the fame of the old place",
+          "hypothesis": "gopes passed with the fire and the little restron bearing his name and in charge of his widow and uninscravine has not attain the fame of the old place",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/367/293981/367-293981-0020.flac",
+          "reference": "sancho took it and as he was raising it to his mouth he was stopped by the cries of his master exclaiming sancho my son drink not water drink it not my son for it will kill thee see here i have the blessed balsam and he held up the flask of liquor and with drinking two drops of it thou wilt certainly be restored",
+          "hypothesis": "sancho took it and as he was raisied to his mouth he was stop by the cries of his master exclaiming sancho my son drink not water drinking out my son for it will kill thee see here i had the blessed bosom and he held up the flask of liquor and with drinking two jopswhat thou wilt certainly be restore",
+          "speaker": "librispeech:367",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168670/3764-168670-0008.flac",
+          "reference": "and she will hold her tongue i answer for that",
+          "hypothesis": "and she will hold her tone i answer for that",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168670/3764-168670-0019.flac",
+          "reference": "what is that empty coffin",
+          "hypothesis": "mars is that empty coffin",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168671/3764-168671-0008.flac",
+          "reference": "to be buried in pere lachaise is equivalent to having furniture of mahogany it is recognized as elegant",
+          "hypothesis": "to be buried in pathless case is equiverence o have in founature of moginy it is recognized as enegant",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3764/168670/3764-168670-0001.flac",
+          "reference": "cosette had waked up",
+          "hypothesis": "cosette had waked up",
+          "speaker": "librispeech:3764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/180294/3997-180294-0020.flac",
+          "reference": "how why",
+          "hypothesis": "how why",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/182399/3997-182399-0004.flac",
+          "reference": "please mister buzzard please tell us the story he begged",
+          "hypothesis": "please mister falsers please tell us the story he bagged",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/180294/3997-180294-0000.flac",
+          "reference": "the duke comes every morning they will tell him when he comes that i am asleep and perhaps he will wait until i wake",
+          "hypothesis": "the joke comes every morning they will tell him when he comes that i am a sleep and perhaps he will wait until i awake",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/3997/180294/3997-180294-0019.flac",
+          "reference": "the woman becomes the man's mistress and loves him",
+          "hypothesis": "the woman become somi's mistress and loves him",
+          "speaker": "librispeech:3997",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/12259/4198-12259-0026.flac",
+          "reference": "i was wont heretofore to drink out all but now i leave nothing",
+          "hypothesis": "i was want here to for to dreak out all but now i leave nothing",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/61336/4198-61336-0009.flac",
+          "reference": "for three years he conducted vigorous campaigns in the western land where he met with vigorous resistance",
+          "hypothesis": "for three years he conducted vaguas campaigns in the western land when he meant with vigorous resistance",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/12259/4198-12259-0004.flac",
+          "reference": "by the belly of sanct buff let us talk of our drink i never drink but at my hours like the pope's mule",
+          "hypothesis": "by the beller saying buff let us talk of a drink i never drink what an my hours like the pope's mule",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4198/61336/4198-61336-0023.flac",
+          "reference": "he condemned israel for its idolatries and cried",
+          "hypothesis": "he condemned is roll for its adolities in cried",
+          "speaker": "librispeech:4198",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/35475/4294-35475-0011.flac",
+          "reference": "he could see the ogre standing powerless to hurt him on the other side of the chasm and gnashing his teeth each one of which was as big as a millston",
+          "hypothesis": "he could see the oger standing powerless to hurt him on the other side of the cast and nashingis tea each one of which was as big as in millsto",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/9934/4294-9934-0002.flac",
+          "reference": "he affirmed to himself that he would not he declared to himself that he would not doubt and he began to doubt in spite of himself",
+          "hypothesis": "he affirmed to himself that he would not he declared to himself that he would not doubt and he began to doubt in spite of himself",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/35475/4294-35475-0002.flac",
+          "reference": "but the king laughed him to scorn thou a sword he quoth",
+          "hypothesis": "but the king laughed him to scorn thou a sword he quite",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4294/9934/4294-9934-0007.flac",
+          "reference": "he feared after having taken so many steps which had brought him nearer to his father to now take a step which should estrange him from that father",
+          "hypothesis": "he feared after having taken so many steps which had brought him nearer to his father do now take a step which he distrange him from that father",
+          "speaker": "librispeech:4294",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/10919/4350-10919-0026.flac",
+          "reference": "this is the third time you've asked me the same thing",
+          "hypothesis": "this is the third son you to ask me the same thing",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/9170/4350-9170-0023.flac",
+          "reference": "footnote the fact that in america the abuses of authority exist in spite of the small number of their troops not only fails to disprove this position but positively confirms it",
+          "hypothesis": "footnote this fact that in america the buss of authorite exist in spite of the small number of their troops not only fails to disprove his position but positively confirms it",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/9170/4350-9170-0037.flac",
+          "reference": "but with universal military service it comes to pass that men after making every sacrifice to get rid of the cruelty of strife and the insecurity of existence are called upon to face all the perils they had meant to avoid",
+          "hypothesis": "but with universal multary service it comes to pass that men after making every sacrifice to get art of the qualty of strife and the insecurity of existence a called upon to face all the perils they had met to avoid",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4350/9170/4350-9170-0050.flac",
+          "reference": "without the state men would not have been able to form the social institutions needed for doing any thing",
+          "hypothesis": "without the state men would not have been able to form the social institutions needed for doing anything",
+          "speaker": "librispeech:4350",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28311/4852-28311-0008.flac",
+          "reference": "think he really needs it he pursued",
+          "hypothesis": "thinking really mean sent in pursuit",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28311/4852-28311-0019.flac",
+          "reference": "all at once he wondered how his mother was and everything in him pinched and tightened itself",
+          "hypothesis": "all at once he wondered how his mother was in everything and him and pinched and tightened that self",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28319/4852-28319-0007.flac",
+          "reference": "mister wicker waited patiently beside him for a few moments for chris to get up his courage",
+          "hypothesis": "mister worker waited patiently beside in for a few moments for chris to get up his courage",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/4852/28311/4852-28311-0001.flac",
+          "reference": "chris looked from a nickel plated flashlight to a car jack and spark plug",
+          "hypothesis": "chris looked from indicomplated flash like to a carjack can spark blug",
+          "speaker": "librispeech:4852",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131556/533-131556-0001.flac",
+          "reference": "for none could injure me as he has done oh",
+          "hypothesis": "for none could in jumias he is then o",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131562/533-131562-0006.flac",
+          "reference": "mister huntingdon then went up stairs",
+          "hypothesis": "mister hansoned and then away the stairs",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131564/533-131564-0024.flac",
+          "reference": "milicent flew to thank me overflowing with gratitude",
+          "hypothesis": "milison fled to thank me overwhelming it's gratitude",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/533/131564/533-131564-0017.flac",
+          "reference": "i sought out and put into his hands two of milicent's letters one dated from london and written during one of his wildest seasons of reckless dissipation the other in the country during a lucid interval",
+          "hypothesis": "i set how than put into his hands two of militance latters one lit it from london and reat and buting one of his wildest seasons of reckles decipation the addrid the country during the lucy then to vol",
+          "speaker": "librispeech:533",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41169/5442-41169-0017.flac",
+          "reference": "but one's work is thrown in for nothing",
+          "hypothesis": "but one's walk as sonan for nothing",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41168/5442-41168-0024.flac",
+          "reference": "and the marshal disappeared through a side door",
+          "hypothesis": "and the martial disappeared through a side door",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41169/5442-41169-0003.flac",
+          "reference": "i have told him so but it makes no difference only think of it",
+          "hypothesis": "i have done him so but it makes no difference only think of it",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5442/41169/5442-41169-0022.flac",
+          "reference": "to my thinking i'd cut down that lime tree",
+          "hypothesis": "to my thinking i'd got down the lantery",
+          "speaker": "librispeech:5442",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24317/5484-24317-0026.flac",
+          "reference": "hermon listened to the pair in silence",
+          "hypothesis": "harm almost into the parent silence",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24318/5484-24318-0027.flac",
+          "reference": "so archias intended to leave the city on one of his own ships that very day",
+          "hypothesis": "sorcisintended to leave the city on one of his own ships at very day",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24317/5484-24317-0017.flac",
+          "reference": "we women are only as old as we look and the leeches and tiring women of this beauty of forty practise arts which give her the appearance of twenty five yet perhaps the king values her intellect more than her person and the wisdom of a hundred serpents is certainly united in this woman's head",
+          "hypothesis": "we woman or olies old as we look and the leeches and tiring woman of this beauty of forty practious arts which give her the appearance of twenty five yet perhaps the king values her intellect more than heapesan and the wisdom of a hundred serpents is certainly united in this woman's head",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5484/24317/5484-24317-0000.flac",
+          "reference": "when he came from the bath proclus visited him again",
+          "hypothesis": "when he came from the bath procless visited him again",
+          "speaker": "librispeech:5484",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0026.flac",
+          "reference": "man advances and necessarily advances through experience",
+          "hypothesis": "man advances and necessarily advances to experience",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0058.flac",
+          "reference": "has the bible made the people of georgia kind and merciful",
+          "hypothesis": "has the day but made the people of george of kind danvercepum",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0055.flac",
+          "reference": "let me refer to just one fact showing the influence of a belief in the bible on human beings",
+          "hypothesis": "let me refer though just long fact showing the infulence of a believing the bible on the human beans",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/5764/299665/5764-299665-0087.flac",
+          "reference": "failure seems to be the trademark of nature why",
+          "hypothesis": "pada seems to be the trade mark of nature i",
+          "speaker": "librispeech:5764",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0004.flac",
+          "reference": "in an instant the schoolmaster with a leap resembling in strength and agility the spring of a tiger seized seyton with one hand by the throat and exclaimed your money or i will fling you into this hole",
+          "hypothesis": "in an instant the schoolmaster with a la presembling in strength and agility the spring of a tigar seized seating with one hand by the throat and exclaimed you money are i will flingointo this whole",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0000.flac",
+          "reference": "they're done for said the schoolmaster in a low key to the chouette out with your vitriol and mind your eye",
+          "hypothesis": "the done far said the schoolmaster in the lukey to the shwed out with y of vitril and mind your eye",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0002.flac",
+          "reference": "by means of this stratagem they followed so closely that although within a few steps of sarah and tom they did not hear them",
+          "hypothesis": "by means of this strategin they followed so closely that old within a few steps of seven tom they did not hear them",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6070/63485/6070-63485-0015.flac",
+          "reference": "in the plain of saint denis",
+          "hypothesis": "in the plain of saint dine",
+          "speaker": "librispeech:6070",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0004.flac",
+          "reference": "he was tall and lean and dressed throughout in black his shirt collar was low and wide and the triangle of linen a little crumpled exhibited by the opening of his waistcoat was adorned by a pin containing a small red stone",
+          "hypothesis": "he was tall and lean and dress through out in black his shadcutter was low and wide and the triangle of linen and itsel crampold exhibited by the opening of hs waist coat was andoned by him pen containing a small of red staled",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0000.flac",
+          "reference": "the gentleman had not even needed to sit down to become interested apparently he had taken up the volume from a table as soon as he came in and standing there after a single glance round the apartment had lost himself in its pages",
+          "hypothesis": "the gentleman had not of a needy to sit down to become interested a poundly he had taken up livohim from a table a sinacy came in and stunding the after a single glance fround the appatment had lost himself in his pages",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0002.flac",
+          "reference": "she is willing to risk that",
+          "hypothesis": "she is winning to his thou",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6128/63240/6128-63240-0016.flac",
+          "reference": "she hates it she would like to abolish it",
+          "hypothesis": "she hates it she man like to a bonish it",
+          "speaker": "librispeech:6128",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63722/6432-63722-0035.flac",
+          "reference": "before the big wind in ireland suggested thong with a nod at his irish compatriot slightly laughed the colonel",
+          "hypothesis": "before the big wind and iron suggested than with the not of his irish compared sliggla to have the carel",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63722/6432-63722-0053.flac",
+          "reference": "in fact i have a feeling that i'll land my fish",
+          "hypothesis": "in fact i have a feeling that how and my fish",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63723/6432-63723-0031.flac",
+          "reference": "it wouldn't do you know after that story came out for me and the vice chancellor who sat in the case as well as other judges and members of the bar to be seen there kenneth explained to the colonel",
+          "hypothesis": "it wouldn't do you know after that story came out for me in the vice chance fate who sat in the case as well as of the judges and members of the bar to be seen there cannot explained to the colonel",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6432/63722/6432-63722-0016.flac",
+          "reference": "the very pair i was going to buy",
+          "hypothesis": "the very pair i was going to buy",
+          "speaker": "librispeech:6432",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0025.flac",
+          "reference": "he spoke to the rump convention",
+          "hypothesis": "he spoke to the rum conmention",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0028.flac",
+          "reference": "the will of millions of workers is now concentrated in this hall",
+          "hypothesis": "the van of medience of workas is so consentratetintehal",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0023.flac",
+          "reference": "the dumas and zemstvos were dropped",
+          "hypothesis": "did you miss an amstols verdrobbed",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/6938/70848/6938-70848-0017.flac",
+          "reference": "by declaring the assembly extraordinary conference it had been planned to block the reelection of the executive committee",
+          "hypothesis": "my decludding the somedy extrartin any confidence it had been blanto blugthe dreelection of tagsagooded comide",
+          "speaker": "librispeech:6938",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75788/7018-75788-0013.flac",
+          "reference": "next morning as soon as it was light he prayed the dawn prayer and after blessing mohammed the cream of all creatures betook himself to the house of sindbad the seaman and wished him a good day",
+          "hypothesis": "next morning at soon as it was light he prided the down pray and after blessing mahumod the cream of all creatures he took himself to the house of sing bad the same in and wished him a good day",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75789/7018-75789-0009.flac",
+          "reference": "i answered for allah's sake o my lord ere i speak give me somewhat to eat for i am starving and after ask me what thou wilt",
+          "hypothesis": "i answered for a la sake and my lord her i speak give me somewhat to wait for i am stobving and after ask me what there wilt",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75789/7018-75789-0013.flac",
+          "reference": "so i rose without stay or delay and kissed the king's hand and acquainted him with my longing to set out with the merchants for that i pined after my people and mine own land",
+          "hypothesis": "so i rise without sty or delighand kissed the king's hand and acquainted him with my longing to set out with the merchans for that i pined off to my pople and my nine land",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7018/75789/7018-75789-0008.flac",
+          "reference": "o my brother answered he we are husbandmen and tillers of the soil who came out to water our fields and plantations and finding thee asleep on this raft laid hold of it and made it fast by us against thou shouldst awake at thy leisure",
+          "hypothesis": "on my brother answered he we a husbandman and till us of the soil he came out to wateroufields and plantations and finding the asleep on this roft light hold of it and might at fast by us against thou should us a wake at by lesare",
+          "speaker": "librispeech:7018",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2330/7105-2330-0035.flac",
+          "reference": "the warders have a private band of their own said the governor but of course i couldn't allow the men themselves",
+          "hypothesis": "though our dust have a private band over their own said the governor but of choruse i couldn't allow them men themselves",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2340/7105-2340-0011.flac",
+          "reference": "the talk flitted nervously and hurriedly from one impersonal topic to another",
+          "hypothesis": "the talk fitted nervousty and hurredly from one in personal topic to another",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2330/7105-2330-0026.flac",
+          "reference": "can't you get a strike permit asked the organiser",
+          "hypothesis": "can't you get this try permit as there are ganeser",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7105/2340/7105-2340-0016.flac",
+          "reference": "we feel that we must live on cream for the rest of our lives",
+          "hypothesis": "we feel that you must live unqueen forderests of our lives",
+          "speaker": "librispeech:7105",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96592/7902-96592-0034.flac",
+          "reference": "guinea said the boy think i'd do it for a guinea well then two",
+          "hypothesis": "ganes of the boy think i'll do it her gunny will then too",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96591/7902-96591-0021.flac",
+          "reference": "a narrow table against the wall in two places",
+          "hypothesis": "a narrow table against the wall and two places",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96595/7902-96595-0015.flac",
+          "reference": "eh i say where's your master",
+          "hypothesis": "the to say i was your master",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7902/96592/7902-96592-0037.flac",
+          "reference": "why your clothes don't fit you and your cap's put on all skew rew",
+          "hypothesis": "like your close don't fit you in your kept put on ascerop",
+          "speaker": "librispeech:7902",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280063/7975-280063-0005.flac",
+          "reference": "i think he'll be rather tough meat for breakfast i replied he might be all right for dinner",
+          "hypothesis": "i think he'll we rather tok me for breakfast i replied he might be all riper dinner",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280076/7975-280076-0024.flac",
+          "reference": "helvin fickle and wife of greenton valley were attending the springs at that time and either of them will testify to the above for john and i sat in front of mister smith while he was preaching and was in his company for a few moments together with his wife and mister and missus fickle after service",
+          "hypothesis": "helen thickle in wife of grant and valley were attending the springs at that time and ever of them will testifiah to the above for john and as set her front of mister smas boy was preaching and was in his company for a few moments together with his wife and mister miss phicle after the service",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280076/7975-280076-0021.flac",
+          "reference": "poor john he has been hunted down and shot like a wild beast and never was a boy more innocent",
+          "hypothesis": "poor john he has been hunted down and shot like a wild beast and never was a boy more innocent",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/7975/280085/7975-280085-0008.flac",
+          "reference": "but they soon after got close enough so that one of them broke my walking stick with a shot",
+          "hypothesis": "but they soon after gar close enough so that one of them broke my walking stake with a shot",
+          "speaker": "librispeech:7975",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117016/8131-117016-0035.flac",
+          "reference": "colonel they'd kill me i don't know",
+          "hypothesis": "colonel they'd kill me i don't know",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117016/8131-117016-0053.flac",
+          "reference": "it fitted with the dire predictions of security and with the spying gordon was going to do according to them",
+          "hypothesis": "yet fitted with a diar predictions of security and with the spying gordon was going to do according to them",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117017/8131-117017-0029.flac",
+          "reference": "the little guy knew mars as few others did apparently from all sides",
+          "hypothesis": "the little guine mars is few others did apparently from all sides",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8131/117016/8131-117016-0016.flac",
+          "reference": "two years gordon admitted",
+          "hypothesis": "two years gordonadmitute",
+          "speaker": "librispeech:8131",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/274364/8188-274364-0003.flac",
+          "reference": "the court which consisted of the chief officers of the army found the crime to be capital and condemned that nobleman to lose his head",
+          "hypothesis": "the court which consisted of the chemesvisials of the army down the crowd to be cactual and condimed that nobleman to loses it",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/269290/8188-269290-0042.flac",
+          "reference": "am i my brother's keeper",
+          "hypothesis": "am i my brother's keep a",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/269288/8188-269288-0010.flac",
+          "reference": "i must pass in honors if i don't i shall die",
+          "hypothesis": "i must path in honest if i don't i shall die",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8188/269288/8188-269288-0017.flac",
+          "reference": "here is a letter for you annie cried leslie",
+          "hypothesis": "here is a lidif you any cried leisly",
+          "speaker": "librispeech:8188",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0004.flac",
+          "reference": "there are some nice looking people on board remarked mister travilla in an undertone to his wife",
+          "hypothesis": "there so nice looking people on board remarked mister travela in an undertone to his wife",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0000.flac",
+          "reference": "old mister dinsmore had accepted a pressing invitation from his granddaughter and her husband to join the party and with the addition of servants it was a large one",
+          "hypothesis": "old mister dinsmore had accepted a pressing invitation from his grand daughter and her husband to join the party and with the addition of servants it was a large one",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0057.flac",
+          "reference": "it was the last game of cards for that trip",
+          "hypothesis": "it was the last game of cards for that trip",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8280/266249/8280-266249-0055.flac",
+          "reference": "what can it have been they asked each other",
+          "hypothesis": "who can it had been they asked each other",
+          "speaker": "librispeech:8280",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/278226/8461-278226-0009.flac",
+          "reference": "how i wish you could get me a copy of that picture philip laura said entreatingly",
+          "hypothesis": "how i was she could get me a cope of that picts of philip nor a said entreating la",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/281231/8461-281231-0028.flac",
+          "reference": "during all this time isaac of york sat mournfully apart grieving for the loss of his dearly loved daughter rebecca",
+          "hypothesis": "jurinal the sty mysicalorke sat mournfully a part grieving for the loss of his stayly love door to rebecca",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/278226/8461-278226-0000.flac",
+          "reference": "and laura had her own pet plans",
+          "hypothesis": "a nora had road pat plans",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_challenge/LibriSpeech/test-other/8461/258277/8461-258277-0000.flac",
+          "reference": "when it was the seven hundred and eighteenth night",
+          "hypothesis": "when it was the seven hundred and a gains night",
+          "speaker": "librispeech:8461",
+          "corpus": "LibriSpeech",
+          "dialect": null
+        }
+      ],
+      "word_edit_counts": {
+        "substitutions": 551,
+        "deletions": 87,
+        "insertions": 64,
+        "matches": 1643
+      },
+      "character_edit_counts": {
+        "substitutions": 879,
+        "deletions": 527,
+        "insertions": 210,
+        "matches": 10397
+      },
+      "pipeline_real_time_factor": 0.11575115503692834,
+      "by_corpus": {
+        "LibriSpeech": {
+          "examples": 132,
+          "wer": 0.3077597544936431,
+          "cer": 0.13691434381089554
+        }
+      },
+      "by_dialect": {}
+    }
+  },
+  "lm_order": 5,
+  "word_lm_order": 3,
+  "lm_build_elapsed_s": 26.512600448098965,
+  "acoustic_and_feature_elapsed_s": 22.741822224110365,
+  "speaker_disjoint_from_training": true,
+  "evaluation_metadata_sha256": "6fed2eea9775d36a0b5888f03bd134157aa19fe5c8870f9cea28fd74567e68c9",
+  "evaluation_metadata_sources": [],
+  "audio_seconds": 827.7999375,
+  "device": "cpu",
+  "threads": 4,
+  "parameters": 4779233,
+  "synthetic_noise": null,
+  "limits": "CTC probabilities + optional training-only character and word n-gram backoff scores. No dictionary correction or pretrained weights. Decoding time excludes cached acoustic inference. Select settings on development only; limited English read-speech."
+}
