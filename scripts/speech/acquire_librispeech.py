@@ -18,7 +18,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--archive",
-        choices=("train-clean-100", "train-clean-360", "test-clean", "dev-clean", "dev-other"),
+        choices=(
+            "train-clean-100",
+            "train-clean-360",
+            "train-other-500",
+            "test-clean",
+            "dev-clean",
+            "dev-other",
+        ),
         default="train-clean-100",
     )
     args = parser.parse_args()
@@ -95,7 +102,7 @@ def main():
     if not marker.exists() or marker.read_text() != sha.hexdigest():
         with tarfile.open(archive) as package:
             members = package.getmembers()
-            bound = (40 if args.archive == "train-clean-360" else 30) * 1024**3
+            bound = (40 if args.archive in ("train-clean-360", "train-other-500") else 30) * 1024**3
             if sum(m.size for m in members) > bound:
                 raise ValueError("Extraction size exceeds bound")
             for m in members:
