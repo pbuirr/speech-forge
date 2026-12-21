@@ -73,6 +73,9 @@ def test_builds_frozen_sets_from_both_sources(tmp_path, monkeypatch):
     report = json.loads((out / "selection.json").read_text())
     assert report["sets"]["fleurs"]["excluded"]["text_needs_digits_or_symbols"] == 1
     assert "english20" in report["accent_missing_ids"]
+    from linguaforge.speech.corpus import load_metadata
+
+    assert len(load_metadata(out / "metadata.jsonl")) == 3  # the evaluator's own checks
     meta = [json.loads(line) for line in (out / "metadata.jsonl").read_text().splitlines()]
     assert any(m.get("birth_place") == "Chicago, Illinois, USA" for m in meta)
     # A rerun with the same inputs keeps the frozen selection.

@@ -135,7 +135,13 @@ def accent_sets(a, raw, audio_dir, tokenizer):
                 (
                     wav,
                     text,
-                    {"speaker": "accent:" + sid, "corpus": "SpeechAccentArchive", **details},
+                    {
+                        "speaker": "accent:" + sid,
+                        "corpus": "SpeechAccentArchive",
+                        "source": f"{ACCENT}/samples/{sid}/",
+                        "prompt_id": "accent:please-call-stella",
+                        **details,
+                    },
                 )
             )
             print(name, sid, details.get("birth_place", "?"), flush=True)
@@ -179,9 +185,10 @@ def fleurs_set(a, raw, audio_dir, tokenizer):
                     wav,
                     normalize_text(raw_text, tokenizer.normalization),
                     {
-                        "speaker": "fleurs:unknown",
+                        "speaker": "fleurs:" + name,  # FLEURS gives no speaker ids
                         "corpus": "FLEURS-en_us-" + a.fleurs_split,
-                        "sentence_id": sentence_id,
+                        "source": "https://huggingface.co/datasets/google/fleurs",
+                        "prompt_id": "fleurs:" + sentence_id,
                         "gender": gender,
                     },
                 )
