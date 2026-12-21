@@ -23,6 +23,7 @@ audio (16 kHz) → log-Mel (80 × T, 10 ms frames)
 | --- | --- | --- |
 | Training | LibriSpeech train-clean-100, train-clean-360 and train-other-500, Mini LibriSpeech, all eleven SLR83 regional archives | 292,332 recordings, 979 h, 2,368 speakers; audiobook speech plus 18.9 h of UK/Irish regional speech (Southern, Northern, Scottish, Welsh, Midlands and 122 Irish clips) |
 | Dev (choosing) | 80 Mini LibriSpeech + 95 SLR83 recordings | 175 recordings; speakers never in training |
+| Real-world (reporting) | Speech Accent Archive: native speakers english10, english20, ... english650 and the first 5 speakers of 12 other first languages, all reading the same paragraph; FLEURS English test | ordinary microphones, many accents, never trained on; `prepare_realworld_english.py`, audio not in git (CC BY-NC-SA) |
 | Promotion (deciding) | 162 LibriSpeech dev-clean + 198 dev-other recordings, 60 speakers | in no training or dev set; `data/speech_promotion/` |
 | Test (reporting) | 160 LibriSpeech test-clean recordings, 4 each from 40 speakers | frozen by hash before any candidate was scored; leaves out clips under 1 s or over 18 s and text with digits or symbols, so not comparable with published full test-clean WER |
 | Challenge only | LibriSpeech test-other sample, 26 VoxPopuli parliamentary clips | never used for training or choosing |
