@@ -1,0 +1,63 @@
+{
+  "source": "https://openslr.org/83",
+  "license": "CC BY-SA 4.0",
+  "archives": [
+    "irish_english_male",
+    "northern_english_female",
+    "scottish_english_female",
+    "midlands_english_female",
+    "midlands_english_male",
+    "northern_english_male",
+    "scottish_english_male",
+    "southern_english_female",
+    "southern_english_male",
+    "welsh_english_female",
+    "welsh_english_male"
+  ],
+  "train_prompts": "heldout",
+  "corpus_labels": "slr83",
+  "heldout_prompts": 128,
+  "counts": {
+    "train": 12718,
+    "dev": 175,
+    "test": 169
+  },
+  "dialect_counts": {
+    "train": 11199,
+    "dev": 95,
+    "test": 89
+  },
+  "dialect_hours": {
+    "train": 18.937007407407407,
+    "dev": 0.16256,
+    "test": 0.14321777777777775
+  },
+  "dialect_groups": {
+    "train": {
+      "Irish English": 122,
+      "Northern English": 1729,
+      "Scottish English": 1496,
+      "Midlands English": 180,
+      "Southern English": 5982,
+      "Welsh English": 1690
+    },
+    "dev": {
+      "Irish English": 38,
+      "Northern English": 29,
+      "Scottish English": 28
+    },
+    "test": {
+      "Irish English": 30,
+      "Northern English": 28,
+      "Scottish English": 31
+    }
+  },
+  "exclusions": {
+    "lexical_normalization_or_vocabulary_loss": 717,
+    "duration": 2,
+    "speaker_prompt_partition_intersection": 3614,
+    "held_out_speaker_in_added_archive": 2161
+  },
+  "metadata_sha256": "dbbff9a6efa05d3d89ce5bc760348b8883acd058cf5c058b952a8b33a518aca8",
+  "limits": "Elicited read speech; conservative anonymous code disjointness and SLR83 prompt-disjointness, not independently verified human identity. Dev/test come from one speaker code each in three regions. Legacy LibriSpeech uses utterance prompt IDs; no unseen-text claim for legacy evaluation."
+}
