@@ -1,0 +1,30 @@
+{
+  "purpose": "Reporting only: no training, tuning or promotion decisions on these sets.",
+  "sets": {
+    "accent_native": {
+      "examples": 65,
+      "audio_hours": 0.4181565625,
+      "content_sha256": "4778f0a7553029c0bfcd0c80ec5cf05d28fe29eeb8f9afe1688284ed73b8922e"
+    },
+    "accent_l2": {
+      "examples": 60,
+      "audio_hours": 0.5624346006944444,
+      "content_sha256": "054b8a4440928550cbddb5c15a87aa6fb6cc1b82e4fd17039b4e27a51719cf12"
+    },
+    "fleurs": {
+      "examples": 517,
+      "audio_hours": 1.3612833333333334,
+      "content_sha256": "02b16d7c9be32ce853182c08ac0421a8f6924df8ee230614bd116deb0148def5",
+      "excluded": {
+        "text_needs_digits_or_symbols": 130,
+        "missing_audio": 0
+      }
+    }
+  },
+  "accent_selection": "native: english10..english650 every 10; non-native: ids 1-5 of spanish, mandarin, arabic, french, german, hindi, korean, russian, portuguese, japanese, vietnamese, turkish",
+  "accent_missing_ids": [],
+  "sources": {
+    "accent": "https://accent.gmu.edu (Weinberger, Speech Accent Archive, George Mason University)",
+    "fleurs": "https://huggingface.co/datasets/google/fleurs (en_us)"
+  }
+}
