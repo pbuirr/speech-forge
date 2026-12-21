@@ -14,7 +14,7 @@ import soundfile as sf
 import torch
 from linguaforge.speech.dataset import load_manifest, build_dataloader
 from linguaforge.speech.tokenizer import CharTokenizer
-from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.models import ARCHITECTURES, build_model, model_settings
 from linguaforge.speech.train import TrainConfig, train, load_checkpoint
 from linguaforge.speech.decode import greedy_decode
 from linguaforge.speech.evaluate import evaluate_dataset
@@ -36,9 +36,10 @@ def main():
     p.add_argument("--epochs", type=int, default=8)
     p.add_argument(
         "--architecture",
-        choices=("compact", "wide", "full"),
+        choices=tuple(ARCHITECTURES),
         default="compact",
-        help="Original CNN/BiLSTM sizes: compact128x2, wide256x2 with compact CNN, full256x3 with 32/64/128 CNN",
+        help="CNN/BiLSTM sizes: compact128x2, wide256x2 with compact CNN, full256x3 with "
+        "32/64/128 CNN; Conformer: conformer (d256 x16, ~26M), conformer-small (d144 x16, ~9M)",
     )
     p.add_argument(
         "--time-reduction",
@@ -48,6 +49,12 @@ def main():
         help="Checkpoint-bound encoder stride; legacy models use two",
     )
     p.add_argument("--peak-lr", type=float, default=1e-3)
+    p.add_argument(
+        "--warmup-steps",
+        type=int,
+        default=30,
+        help="Linear learning-rate warmup before the cosine decay (Conformers need thousands)",
+    )
     p.add_argument(
         "--device",
         choices=("auto", "cpu", "cuda"),
@@ -144,11 +151,11 @@ def main():
     )
     args = p.parse_args()
     command = ["python", *sys.argv]
-    dimensions = {
-        "compact": ((16, 32, 64), 128, 2),
-        "wide": ((16, 32, 64), 256, 2),
-        "full": ((32, 64, 128), 256, 3),
-    }[args.architecture]
+    settings = dict(ARCHITECTURES[args.architecture])
+    if settings["model_type"] == "cnn_bilstm":
+        settings["time_reduction"] = args.time_reduction
+    elif args.time_reduction != 4:
+        raise ValueError("Conformer models reduce time fourfold; pass --time-reduction 4")
     if (
         args.train_limit < 1
         or args.eval_limit < 1
@@ -217,12 +224,10 @@ def main():
         previous = torch.load(
             args.warm_start or args.resume, map_location="cpu", weights_only=True
         )["config"]
-        restored = (
-            tuple(previous["cnn_channels"]),
-            previous["hidden_size"],
-            previous["num_lstm_layers"],
-        )
-        if restored != dimensions:
+        restored = model_settings(previous)
+        if {k: v for k, v in restored.items() if k != "time_reduction"} != {
+            k: v for k, v in model_settings(settings).items() if k != "time_reduction"
+        }:
             raise ValueError(
                 "Restored architecture differs; use matching architecture or train from scratch"
             )
@@ -335,13 +340,13 @@ def main():
         ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
     )
     config = TrainConfig(
-        cnn_channels=dimensions[0],
-        hidden_size=dimensions[1],
-        num_lstm_layers=dimensions[2],
+        cnn_channels=settings.get("cnn_channels", ()),
+        hidden_size=settings.get("hidden_size", 0),
+        num_lstm_layers=settings.get("num_lstm_layers", 0),
         batch_size=args.batch_size,
         max_epochs=args.epochs,
         peak_lr=args.peak_lr,
-        warmup_steps=30,
+        warmup_steps=args.warmup_steps,
         save_every=1,
         log_every=50,
         checkpoint_dir=str(args.output),
@@ -354,6 +359,8 @@ def main():
     config.accepted_manifest_sha256 = accepted_hashes
     config.asr_language = "en"
     config.time_reduction = args.time_reduction
+    for key, value in settings.items():
+        setattr(config, key, value)
     config.transcript_normalization = tok.normalization
     config.masked_batch_norm = args.masked_batch_norm
     config.feature_masking = args.feature_masking
@@ -381,14 +388,11 @@ def main():
         previous = torch.load(args.resume, map_location="cpu", weights_only=True)["config"]
         if previous.get("tokenizer_sha256", config.tokenizer_sha256) != config.tokenizer_sha256:
             raise ValueError("Resume tokenizer does not match checkpoint training")
-    model = CTCModel(
-        tok.vocab_size,
-        cnn_channels=config.cnn_channels,
-        hidden_size=config.hidden_size,
-        num_lstm_layers=config.num_lstm_layers,
-        time_reduction=args.time_reduction,
-    ).to(device)
-    model.encoder.masked_batch_norm = args.masked_batch_norm
+    model = build_model(tok.vocab_size, config.__dict__).to(device)
+    if hasattr(model, "encoder"):
+        model.encoder.masked_batch_norm = args.masked_batch_norm
+    elif args.masked_batch_norm:
+        raise ValueError("--masked-batch-norm applies to the CNN/BiLSTM model only")
     parameter_count = sum(p.numel() for p in model.parameters())
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()

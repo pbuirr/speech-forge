@@ -60,7 +60,7 @@ def audit_data(folder, tok):
     return report
 
 
-from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.models import build_model
 from linguaforge.speech.evaluate import evaluate_dataset
 from linguaforge.speech.decode import greedy_decode
 
@@ -75,13 +75,7 @@ def main():
         json.dumps(audit_data(folder, tok), indent=2), encoding="utf-8"
     )
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = CTCModel(
-        tok.vocab_size,
-        cnn_channels=tuple(cfg["cnn_channels"]),
-        hidden_size=cfg["hidden_size"],
-        num_lstm_layers=cfg["num_lstm_layers"],
-        time_reduction=cfg.get("time_reduction", 2),
-    ).to(device)
+    model = build_model(tok.vocab_size, cfg).to(device)
     model.load_state_dict(checkpoint["model"])
     original = copy.deepcopy(model.state_dict())
     train_rows = load_manifest(folder / "train.tsv")

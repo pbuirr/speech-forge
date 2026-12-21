@@ -123,6 +123,10 @@ python scripts/speech/install_local_speech.py --directory data/training/asr_swan
 
 Run any script with `--help` for the full option list.
 
+## Conformer model
+
+`--architecture conformer` trains a Conformer encoder (Gulati et al., 2020) with the same CTC output, character tokenizer, decoder and app integration: d_model 256, 16 blocks, 4 attention heads, convolution kernel 31, about 26M parameters (`conformer-small`: d_model 144, about 9M). Two stride-2 convolutions reduce time fourfold, so it needs `--time-reduction 4`. It uses absolute sinusoidal positions and LayerNorm in the convolution module, and masks padded frames in every layer, so an utterance's output doesn't depend on what it's batched with. Conformers need a long learning-rate warmup: `--warmup-steps` (the CNN/BiLSTM runs used 30). Checkpoints record `model_type`; older ones load as the CNN/BiLSTM.
+
 ## Improving the model over time
 
 A new model only replaces the one the app uses if it does clearly better on the **promotion set**. The test sets are kept for reporting and never decide. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.

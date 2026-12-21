@@ -65,7 +65,7 @@ class LocalCTCRecognizer:
         }
 
     def transcribe(self, samples: np.ndarray) -> str:
-        from linguaforge.speech.model_ctc import CTCModel
+        from linguaforge.speech.models import build_model
         from linguaforge.speech.tokenizer import CharTokenizer
         from linguaforge.speech.features import log_mel_spectrogram
         from linguaforge.speech.decode import greedy_decode
@@ -91,13 +91,7 @@ class LocalCTCRecognizer:
                     raise ValueError(
                         "Configured speech language does not match checkpoint training"
                     )
-                model = CTCModel(
-                    vocab_size=tokenizer.vocab_size,
-                    cnn_channels=tuple(config["cnn_channels"]),
-                    hidden_size=config["hidden_size"],
-                    num_lstm_layers=config["num_lstm_layers"],
-                    time_reduction=config.get("time_reduction", 2),
-                )
+                model = build_model(tokenizer.vocab_size, config)
                 model.load_state_dict(checkpoint["model"], strict=True)
                 model.eval()
                 decoder = config.get("asr_decoder", {})

@@ -14,7 +14,7 @@ from linguaforge.speech.audio import preprocess
 from linguaforge.speech.features import log_mel_spectrogram
 from linguaforge.speech.dataset import load_manifest, build_dataloader
 from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
-from linguaforge.speech.model_ctc import CTCModel
+from linguaforge.speech.models import build_model
 from linguaforge.speech.train import load_checkpoint
 from linguaforge.speech.decode import greedy_decode, beam_decode
 from linguaforge.speech.evaluate import char_error_rate, word_error_rate, edit_counts
@@ -118,13 +118,7 @@ def main():
     path = a.directory / "best.pt"
     ckpt = torch.load(path, map_location="cpu", weights_only=True)
     cfg = ckpt["config"]
-    model = CTCModel(
-        tok.vocab_size,
-        cnn_channels=tuple(cfg["cnn_channels"]),
-        hidden_size=cfg["hidden_size"],
-        num_lstm_layers=cfg["num_lstm_layers"],
-        time_reduction=cfg.get("time_reduction", 2),
-    )
+    model = build_model(tok.vocab_size, cfg)
     load_checkpoint(path, model)
     model.eval()
     metadata = None
