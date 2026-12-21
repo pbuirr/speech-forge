@@ -18,7 +18,9 @@ def main():
     p.add_argument("--development-report", type=Path, required=True)
     p.add_argument("--test-report", type=Path, required=True)
     p.add_argument(
-        "--mode", required=True, help="greedy, beam, lm01, lm02, word_w<weight>_b<bonus> or word_w<weight>_b<bonus>_la_o<penalty>"
+        "--mode",
+        required=True,
+        help="greedy, beam, lm01, lm02, word_w<weight>_b<bonus> or word_w<weight>_b<bonus>_la_o<penalty>",
     )
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
@@ -77,6 +79,18 @@ def main():
             if word_order not in (3, 4, 5) or reports["test"].get("word_lm_order") != word_order:
                 raise ValueError("Decoder evaluation word context order differs")
             # The word n-grams come from the same transcripts as the character LM.
+            word_lm_sha = reports["development"].get("word_lm_sha256")
+            if reports["test"].get("word_lm_sha256") != word_lm_sha:
+                raise ValueError("Decoder evaluation word models differ")
+            if word_lm_sha:
+                word_lm_source = Path(reports["development"]["word_lm_path"])
+                if digest(word_lm_source) != word_lm_sha:
+                    raise ValueError("Word model file changed since evaluation")
+                # Copied beside the model (below), like the transcripts.
+                config["asr_decoder"].update(
+                    word_lm_file=a.output.with_suffix(".wordlm.npz").name,
+                    word_lm_sha256=word_lm_sha,
+                )
             config["asr_decoder"].update(
                 word_weight=metrics["word_weight"],
                 word_bonus=metrics["word_bonus"],
@@ -95,6 +109,8 @@ def main():
     a.output.with_suffix(".tokenizer.json").write_bytes(tokenizer.read_bytes())
     if "asr_decoder" in config:
         a.output.with_suffix(".lm.tsv").write_bytes(lm_manifest.read_bytes())
+        if config["asr_decoder"].get("word_lm_file"):
+            a.output.with_suffix(".wordlm.npz").write_bytes(word_lm_source.read_bytes())
     metadata = {
         "checkpoint_sha256": digest(a.output),
         "source_checkpoint_sha256": checksum,

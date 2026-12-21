@@ -92,7 +92,28 @@ def test_speech_packaging_requires_matching_evaluation_and_development_selection
         2.0,
         3,
     )
+    # A compact word model is copied beside the installed checkpoint.
+    from linguaforge.core.compact_lm import CompactNgramLM
+
+    compact = tmp_path / "word.npz"
+    CompactNgramLM.from_sentences([["a", "b"]]).save(compact)
+    with_file = {
+        **word_report,
+        "word_lm_path": str(compact),
+        "word_lm_sha256": installer.digest(compact),
+    }
+    for path in [dev, test]:
+        path.write_text(json.dumps(with_file), encoding="utf-8")
+    installer.main()
+    decoder = torch.load(output, weights_only=True)["config"]["asr_decoder"]
+    copied = output.with_suffix(".wordlm.npz")
+    assert decoder["word_lm_file"] == copied.name
+    assert installer.digest(copied) == decoder["word_lm_sha256"] == installer.digest(compact)
+    test.write_text(json.dumps({**with_file, "word_lm_sha256": "other"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="word models differ"):
+        installer.main()
     test.write_text(json.dumps({**word_report, "word_lm_order": 5}), encoding="utf-8")
+    dev.write_text(json.dumps(word_report), encoding="utf-8")
     with pytest.raises(ValueError, match="word context order"):
         installer.main()
     monkeypatch.setattr(sys, "argv", args + ["--mode", "lm02"])

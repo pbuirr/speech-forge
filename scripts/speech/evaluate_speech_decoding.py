@@ -18,6 +18,7 @@ from linguaforge.speech.models import build_model
 from linguaforge.speech.train import load_checkpoint
 from linguaforge.speech.decode import greedy_decode, beam_decode
 from linguaforge.speech.evaluate import char_error_rate, word_error_rate, edit_counts
+from linguaforge.core.compact_lm import CompactNgramLM
 from linguaforge.core.lm import NgramLM
 from scripts.speech.prepare_real_speech import speaker
 from linguaforge.speech.corpus import load_metadata, record_for, metadata_digest
@@ -91,6 +92,11 @@ def main():
     p.add_argument("--word-bonuses", type=float, nargs="+", default=[0.5, 1.0, 2.0])
     p.add_argument("--word-order", type=int, choices=(3, 4, 5), default=3)
     p.add_argument(
+        "--word-lm",
+        type=Path,
+        help="Compact word trigram model (build_word_lm.py) instead of one from the transcripts",
+    )
+    p.add_argument(
         "--word-oov-penalties",
         type=float,
         nargs="+",
@@ -146,9 +152,16 @@ def main():
     word_lm = None
     if a.mode == "word":
         # Word n-grams from the same training-only transcripts as the character LM.
-        word_lm = NgramLM(min_count=1, order=a.word_order)
-        word_lm.train([normalize_text(text, tok.normalization).split() for _, text in lm_training])
-        word_lm.finalize()
+        if a.word_lm:
+            word_lm = CompactNgramLM.load(a.word_lm)
+            if word_lm.info.get("normalization", tok.normalization) != tok.normalization:
+                raise ValueError("Word model text normalisation differs from the tokenizer's")
+        else:
+            word_lm = NgramLM(min_count=1, order=a.word_order)
+            word_lm.train(
+                [normalize_text(text, tok.normalization).split() for _, text in lm_training]
+            )
+            word_lm.finalize()
     manifest = a.manifest or a.directory / (a.split + ".tsv")
     rows = load_manifest(manifest)[: a.limit]
     if not rows:
@@ -314,7 +327,10 @@ def main():
         "split": a.split,
         "metrics": metrics,
         "lm_order": a.lm_order,
-        "word_lm_order": a.word_order if word_lm else None,
+        "word_lm_order": (3 if a.word_lm else a.word_order) if word_lm else None,
+        "word_lm_path": str(a.word_lm.resolve()) if a.word_lm else None,
+        "word_lm_sha256": hashlib.sha256(a.word_lm.read_bytes()).hexdigest() if a.word_lm else None,
+        "word_lm_info": word_lm.info if a.word_lm else None,
         "lm_build_elapsed_s": lm_build_elapsed,
         "acoustic_and_feature_elapsed_s": acoustic_elapsed,
         "speaker_disjoint_from_training": True,

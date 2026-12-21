@@ -123,6 +123,10 @@ python scripts/speech/install_local_speech.py --directory data/training/asr_swan
 
 Run any script with `--help` for the full option list.
 
+## Word model from the LibriSpeech text corpus
+
+`build_word_lm.py` counts word trigrams over the LibriSpeech language-model corpus (OpenSLR 11, about 800M words from public-domain books, with LibriSpeech's dev and test books already removed) plus the training transcripts, and saves them as one `.npz` file (`linguaforge.core.compact_lm`). It scores exactly like the transcript-only `NgramLM` (a test compares 2,000 random queries), but keeps n-grams as sorted int64 keys, so counting runs in vectorised chunks and the model loads in seconds. Every corpus sentence that equals, or shares eight consecutive words with, a sentence of a manifest passed with `--exclude` is dropped; pass every promotion, test and real-world manifest. Evaluate with `--word-lm`; `install_local_speech.py` copies the file beside the installed model as `best.wordlm.npz`, checked by its sha256.
+
 ## Conformer model
 
 `--architecture conformer` trains a Conformer encoder (Gulati et al., 2020) with the same CTC output, character tokenizer, decoder and app integration: d_model 256, 16 blocks, 4 attention heads, convolution kernel 31, about 26M parameters (`conformer-small`: d_model 144, about 9M). Two stride-2 convolutions reduce time fourfold, so it needs `--time-reduction 4`. It uses absolute sinusoidal positions and LayerNorm in the convolution module, and masks padded frames in every layer, so an utterance's output doesn't depend on what it's batched with. Conformers need a long learning-rate warmup: `--warmup-steps` (the CNN/BiLSTM runs used 30). Checkpoints record `model_type`; older ones load as the CNN/BiLSTM.

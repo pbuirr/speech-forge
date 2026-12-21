@@ -131,14 +131,25 @@ class LocalCTCRecognizer:
                         or not 0 <= decoder.get("word_oov_penalty", 0.0) <= 50
                     ):
                         raise ValueError("Invalid speech decoding configuration")
-                    word_lm = NgramLM(min_count=1, order=decoder.get("word_lm_order", 3))
-                    word_lm.train(
-                        [
-                            normalize_text(text, tokenizer.normalization).split()
-                            for _, text in load_manifest(manifest)
-                        ]
-                    )
-                    word_lm.finalize()
+                    if decoder.get("word_lm_file"):
+                        from linguaforge.core.compact_lm import CompactNgramLM
+
+                        path = self.checkpoint.parent / decoder["word_lm_file"]
+                        if (
+                            hashlib.sha256(path.read_bytes()).hexdigest()
+                            != decoder["word_lm_sha256"]
+                        ):
+                            raise ValueError("Speech decoding word model fingerprint changed")
+                        word_lm = CompactNgramLM.load(path)
+                    else:
+                        word_lm = NgramLM(min_count=1, order=decoder.get("word_lm_order", 3))
+                        word_lm.train(
+                            [
+                                normalize_text(text, tokenizer.normalization).split()
+                                for _, text in load_manifest(manifest)
+                            ]
+                        )
+                        word_lm.finalize()
                 self._runtime = model, tokenizer, decoder, (lm, word_lm)
                 self._checkpoint_sha256 = hashlib.sha256(payload).hexdigest()
             model, tokenizer, decoder, (lm, word_lm) = self._runtime

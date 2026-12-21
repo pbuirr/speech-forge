@@ -101,6 +101,24 @@ def test_original_ctc_checkpoint_inference_roundtrip(tmp_path, monkeypatch):
     )
     assert calls[-1]["word_weight"] == 0.3 and calls[-1]["word_bonus"] == 2.0
     assert calls[-1]["word_lm"].score("a", ["<s>", "<s>"]) == 0.0
+    # A compact word model file beside the checkpoint replaces the transcript one.
+    from linguaforge.core.compact_lm import CompactNgramLM
+
+    compact = tmp_path / "model.wordlm.npz"
+    CompactNgramLM.from_sentences([["a", "b"], ["a"]]).save(compact)
+    checkpoint["config"]["asr_decoder"].update(
+        word_lm_file=compact.name, word_lm_sha256=hashlib.sha256(compact.read_bytes()).hexdigest()
+    )
+    torch.save(checkpoint, path)
+    assert (
+        LocalCTCRecognizer(path, tokenizer_path, "en").transcribe(read_pcm_wav(wav_bytes())) == "a"
+    )
+    assert isinstance(calls[-1]["word_lm"], CompactNgramLM)
+    compact.write_bytes(compact.read_bytes() + b"x")
+    with pytest.raises(ValueError, match="word model fingerprint"):
+        LocalCTCRecognizer(path, tokenizer_path, "en").transcribe(read_pcm_wav(wav_bytes()))
+    checkpoint["config"]["asr_decoder"].pop("word_lm_file")
+    torch.save(checkpoint, path)
     manifest.write_text("unused.wav\tb\n", encoding="utf-8")
     with pytest.raises(ValueError, match="manifest fingerprint"):
         LocalCTCRecognizer(path, tokenizer_path, "en").transcribe(read_pcm_wav(wav_bytes()))
