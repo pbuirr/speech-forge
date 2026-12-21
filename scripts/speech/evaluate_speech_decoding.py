@@ -234,11 +234,13 @@ def main():
         "lm02": (0.2, 0.2, 0, 0, None),
     }
     if a.mode == "word":
+        # Name the word model's source so a decision never mixes the two.
+        source = "_books" if a.word_lm else ""
         for w in a.word_weights:
             for b in a.word_bonuses:
-                variants[f"word_w{w:g}_b{b:g}"] = (0.2, 0.2, w, b, None)
+                variants[f"word_w{w:g}_b{b:g}{source}"] = (0.2, 0.2, w, b, None)
                 for o in a.word_oov_penalties or []:
-                    variants[f"word_w{w:g}_b{b:g}_la_o{o:g}"] = (0.2, 0.2, w, b, o)
+                    variants[f"word_w{w:g}_b{b:g}_la_o{o:g}{source}"] = (0.2, 0.2, w, b, o)
     metrics = {}
     for mode, (weight, reward, word_weight, word_bonus, oov) in variants.items():
         if a.mode == "greedy_lm02" and mode not in ("greedy", "lm02"):

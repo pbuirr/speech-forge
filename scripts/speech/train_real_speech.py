@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import random
 import sys
 from pathlib import Path
@@ -13,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 import soundfile as sf
 import torch
 from linguaforge.speech.dataset import load_manifest, build_dataloader
-from linguaforge.speech.tokenizer import CharTokenizer
+from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
 from linguaforge.speech.models import ARCHITECTURES, build_model, model_settings
 from linguaforge.speech.train import TrainConfig, train, load_checkpoint
 from linguaforge.speech.decode import greedy_decode
@@ -27,6 +28,46 @@ from linguaforge.speech.corpus import (
     metadata_digest,
     balanced_weights,
 )
+
+
+def clip_durations(paths, cache_path):
+    """Audio durations in seconds, remembered by file size and modification time.
+
+    Opening every clip on a shared network file system takes about an hour for
+    the 980-hour set, so later runs and resumes reuse the remembered values.
+    """
+    try:
+        cache = json.loads(Path(cache_path).read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        cache = {}
+    durations, changed = {}, False
+    for path in paths:
+        key = str(path)
+        stat = os.stat(path)
+        stamp = [stat.st_size, stat.st_mtime_ns]
+        entry = cache.get(key)
+        if entry and entry[:2] == stamp:
+            durations[key] = entry[2]
+        else:
+            durations[key] = sf.info(path).duration
+            cache[key] = [*stamp, durations[key]]
+            changed = True
+    if changed:
+        temporary = Path(str(cache_path) + f".{os.getpid()}.tmp")
+        temporary.write_text(json.dumps(cache), encoding="utf-8")
+        os.replace(temporary, cache_path)
+    return durations
+
+
+def ctc_fits(text, seconds, time_reduction, fastest_speed=1.0):
+    """Whether the encoder emits enough frames for every character and repeat.
+
+    Counts conservatively: 10 ms frames of the fastest speed-perturbed copy,
+    divided by the encoder's time reduction and rounded down.
+    """
+    chars = normalize_text(text)
+    needed = len(chars) + sum(a == b for a, b in zip(chars, chars[1:]))
+    return needed <= int(seconds * 100 / fastest_speed) // time_reduction
 
 
 def main():
@@ -198,20 +239,34 @@ def main():
         raise ValueError("Duration bounds must be within 1..29 seconds")
     accepted = {}
     durations = {}
+    too_fast = {}
+    clip_seconds = clip_durations(
+        [path for rows in partitions.values() for path, _ in rows],
+        args.data / "clip_durations.json",
+    )
+    reduction = settings.get("time_reduction", args.time_reduction)
     for name, rows in partitions.items():
         # Filter rather than truncating audio while retaining its complete transcript.
         rows = [
             (path, text)
             for path, text in rows
             if 1
-            <= sf.info(path).duration
+            <= clip_seconds[str(path)]
             <= (args.train_max_duration if name == "train" else args.eval_max_duration)
         ]
+        # Speech too fast for the encoder's output rate cannot be aligned by CTC.
+        fits = [
+            (path, text)
+            for path, text in rows
+            if ctc_fits(text, clip_seconds[str(path)], reduction, max(speed_factors))
+        ]
+        too_fast[name] = len(rows) - len(fits)
+        rows = fits
         random.Random(839).shuffle(rows)
         accepted[name] = rows[: args.train_limit if name == "train" else args.eval_limit]
         if not accepted[name]:
             raise ValueError("No usable speech in " + name)
-        durations[name] = sum(sf.info(path).duration for path, text in accepted[name])
+        durations[name] = sum(clip_seconds[str(path)] for path, text in accepted[name])
     args.output.mkdir(parents=True, exist_ok=True)
     if metadata and any(
         record_for(p, metadata)["language"].split("-")[0] != "en" for p, _ in accepted["train"]
@@ -297,6 +352,7 @@ def main():
             {
                 "accepted_manifest_sha256": accepted_hashes,
                 "audio_hours": {name: seconds / 3600 for name, seconds in durations.items()},
+                "dropped_too_fast_for_ctc": too_fast,
                 "train_max_duration": args.train_max_duration,
                 "eval_max_duration": args.eval_max_duration,
             }
@@ -403,6 +459,7 @@ def main():
             {
                 "counts": {name: len(rows) for name, rows in accepted.items()},
                 "audio_hours": {name: seconds / 3600 for name, seconds in durations.items()},
+                "dropped_too_fast_for_ctc": too_fast,
                 "warm_start": str(args.warm_start) if args.warm_start else None,
             }
         ),
@@ -432,6 +489,7 @@ def main():
         "spec_augment": args.spec_augment,
         "speed_factors": list(speed_factors),
         "audio_hours": {name: seconds / 3600 for name, seconds in durations.items()},
+        "dropped_too_fast_for_ctc": too_fast,
         "train_max_duration": args.train_max_duration,
         "eval_max_duration": args.eval_max_duration,
         "warm_start_sha256": hashlib.sha256(args.warm_start.read_bytes()).hexdigest()

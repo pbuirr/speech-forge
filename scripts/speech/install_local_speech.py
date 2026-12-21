@@ -20,7 +20,8 @@ def main():
     p.add_argument(
         "--mode",
         required=True,
-        help="greedy, beam, lm01, lm02, word_w<weight>_b<bonus> or word_w<weight>_b<bonus>_la_o<penalty>",
+        help="greedy, beam, lm01, lm02, word_w<weight>_b<bonus> or word_w<weight>_b<bonus>_la_o<penalty>, "
+        "with _books when the word model came from --word-lm",
     )
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
