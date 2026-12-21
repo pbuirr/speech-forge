@@ -54,6 +54,13 @@ def main():
     )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument(
+        "--max-seconds",
+        type=float,
+        default=30,
+        help="Longest clip to score; clips are decoded one at a time, so long "
+        "read passages only cost time",
+    )
+    p.add_argument(
         "--noise-snr",
         type=float,
         help="Evaluation-only synthetic white noise SNR in dB; not real recording diversity",
@@ -115,6 +122,8 @@ def main():
         help="Exact matches shorter than this are only counted, not treated as overlap",
     )
     a = p.parse_args()
+    if not 1 <= a.max_seconds <= 600:
+        p.error("--max-seconds must be within 1..600")
     if a.limit is not None and a.limit < 1:
         p.error("--limit must be positive")
     if a.noise_snr is not None and not -5 <= a.noise_snr <= 40:
@@ -195,7 +204,7 @@ def main():
         tok,
         batch_size=1,
         shuffle=False,
-        max_frames=3000,
+        max_frames=int(a.max_seconds * 100),
         cache_dir=a.directory / "decoding_features" / a.split,
     )
     cached = []
@@ -325,6 +334,7 @@ def main():
         "lm_training_manifest_sha256": hashlib.sha256(lm_manifest.read_bytes()).hexdigest(),
         "examples": len(rows),
         "split": a.split,
+        "max_seconds": a.max_seconds,
         "metrics": metrics,
         "lm_order": a.lm_order,
         "word_lm_order": (3 if a.word_lm else a.word_order) if word_lm else None,
