@@ -14,15 +14,16 @@ audio (16 kHz) → log-Mel (80 × T, 10 ms frames)
 - Code: `linguaforge/speech/features.py`, `model_ctc.py`, `train.py`, `decode.py`, and `linguaforge/core/lm.py`.
 - Sizes: `compact` (0.8M parameters), `wide` (3.0M) and `full` (4.8M). The selected model is `full`.
 - Output units are characters (a–z, space, apostrophe, hyphen), so there's no fixed word vocabulary.
-- Decoding: beam width 10, character 5-gram stupid-backoff LM built from the training transcripts only, LM weight 0.2, per-character reward 0.2. With the current model this beats greedy decoding by about 5 WER points on dev (43.5% → 38.4%) and on test (18.7% → 14.1%).
-- Word-level option: a word 3-gram model built from the same training transcripts, added each time the beam completes a word, with a small reward per word so it doesn't just favour fewer words (`evaluate_speech_decoding.py --mode word` tries several weights on dev). With weight 0.3 and a word bonus of 2 it lowers test WER from 14.1% to 12.3%. Higher weights make things much worse because of a flaw in how the word score is added: it only counts when a space completes a word, so the beam learns to avoid spaces and glues words together ("foftendegreeswelightrain…" for "fifteen degrees with light rain" at weight 0.8). The planned fix is to score the partial word while it's being spelled.
+- Decoding: beam width 10, character 5-gram stupid-backoff LM built from the training transcripts only, LM weight 0.2, per-character reward 0.2.
+- Word model: a word 3-gram model built from the same training transcripts, with a small reward per word so it doesn't just favour fewer words. With lookahead (`--word-oov-penalties`), the word being spelled is also scored, using the best unigram score of any known word it could still become, and letter sequences no known word starts with get a penalty. Without lookahead the beam could avoid the word score by leaving out spaces, which glued words together at higher weights. The app uses weight 0.5, bonus 1 and penalty 3 (mode `word_w0.5_b1_la_o3`), chosen on dev.
 
 ## Data
 
 | Use | Data | Notes |
 | --- | --- | --- |
-| Training | LibriSpeech train-clean-100 + train-clean-360, Mini LibriSpeech, SLR83 dialect recordings | 133,192 recordings, 465 h; audiobook speech plus 1.25 h of UK/Irish regional speech |
+| Training | LibriSpeech train-clean-100, train-clean-360 and train-other-500, Mini LibriSpeech, all eleven SLR83 regional archives | 292,332 recordings, 979 h, 2,368 speakers; audiobook speech plus 18.9 h of UK/Irish regional speech (Southern, Northern, Scottish, Welsh, Midlands and 122 Irish clips) |
 | Dev (choosing) | 80 Mini LibriSpeech + 95 SLR83 recordings | 175 recordings; speakers never in training |
+| Promotion (deciding) | 162 LibriSpeech dev-clean + 198 dev-other recordings, 60 speakers | in no training or dev set; `data/speech_promotion/` |
 | Test (reporting) | 160 LibriSpeech test-clean recordings, 4 each from 40 speakers | frozen by hash before any candidate was scored; leaves out clips under 1 s or over 18 s and text with digits or symbols, so not comparable with published full test-clean WER |
 | Challenge only | LibriSpeech test-other sample, 26 VoxPopuli parliamentary clips | never used for training or choosing |
 
@@ -38,7 +39,7 @@ Every split is speaker-disjoint. The test sample was picked by hashing file name
 - Mixed precision is available on CUDA (`--amp`). The selected run used it; the October run on the RTX 3050 didn't.
 - Checkpoints save model, optimizer, sampler and RNG state, so a resumed run matches an uninterrupted one exactly (there's a test for this).
 
-The selected run: 384 cycles × 4,166 utterances (about 1.6M draws, roughly 12 passes over the data), batch size 16, seed 839, on one NVIDIA L40S on UNL's HCC Swan cluster, in about 3.5 hours. The earlier October run used 96 cycles on an RTX 3050 (8 GB). Each run's settings are saved in its `evaluation.json`.
+The selected run: 768 cycles × 4,166 utterances (about 3.2M draws, roughly 11 passes over the 979 h data), batch size 16, seed 839, on one GPU on UNL's HCC Swan cluster, in about 6.4 hours. Training features were computed on the fly (`--no-train-feature-cache --num-workers 8`) rather than cached, and the job asked for 128 GB of memory (peak 68 GB). The earlier October run used 96 cycles on an RTX 3050 (8 GB). Each run's settings and command are saved in its `evaluation.json` and `results/<run>_train_config.json`.
 
 ## What changed the results
 
@@ -47,12 +48,17 @@ The selected run: 384 cycles × 4,166 utterances (about 1.6M draws, roughly 12 p
 3. **More data.** Adding train-clean-360 (102 h → 465 h) with the 4.8M model gave 48.2% dev and 22.5% test WER.
 4. **Training length, again.** That model was also stopped early. On the Swan cluster, a rerun of the 96-cycle recipe scored 24.0% test WER (1.4 points worse than the October run: one seed, mixed precision, a different GPU). Training 4× longer on the same machine took that to 14.1%, and dev WER to 38.4%.
 5. **Word decoding.** A word 3-gram model in the decoder took test WER to 12.3% with no retraining.
+6. **Training length, a third time.** 768 cycles instead of 384: test 10.7%, promotion set 9.9% clean / 27.6% other.
+7. **Lookahead word decoding.** Scoring the partial word removed the word gluing and took the promotion set to 9.4% / 25.1% and test to 9.2%, with no retraining.
+8. **More varied data.** Adding train-other-500 and all SLR83 regions (979 h): promotion set 9.2% / 23.0%, test-other 25.8%, Northern English dev 45.0% → 32.2%. Clean speech didn't improve (test 9.7%).
 
 The full table is in [RESULTS.md](../RESULTS.md).
 
 ## Limitations
 
-- English read speech only. On regional speech the current model's dev WER is 33.7% (Scottish), 50.7% (Northern English) and 70.6% (Irish) with word decoding. All three regions' dev recordings share one anonymous speaker code in SLR83, so each number rests on very few voices. Only 1.25 h of the 465 h of training audio is regional.
+- English read speech only. On regional dev speech the current model scores 24.5% (Scottish), 32.2% (Northern English) and 64.2% (Irish). All three regions' dev recordings share one anonymous speaker code in SLR83, so each number rests on very few voices. Irish has only 122 training clips.
+- Clean read speech didn't improve with the 979 h data, and may be slightly worse (test 9.2% → 9.7%).
+- The test sets have been scored 6 times each, so they are no longer untouched; promotions use the promotion set.
 - Noisy, spontaneous and conversational speech hasn't been tested on real recordings.
 - Every result comes from one training seed.
 - The dev set is mostly regional speech, so dev WER runs much higher than test WER. It's for comparing models, not for reporting accuracy.
@@ -70,12 +76,16 @@ python scripts/speech/acquire_librispeech.py --archive dev-other
 python scripts/speech/prepare_promotion_set.py \
     --exclude-manifest data/speech_scale/460h/train.tsv --exclude-manifest data/speech_scale/460h/dev.tsv
 
-# the selected run: 384 cycles, mixed precision (about 3.5 h on one L40S)
-python scripts/speech/train_real_speech.py --data data/speech_scale/460h \
-    --metadata data/speech_scale/460h/metadata.jsonl --output data/training/asr_swan_460_x4 \
-    --architecture full --epochs 384 --samples-per-epoch 4166 --batch-size 16 \
-    --train-limit 200000 --eval-limit 200 --train-max-duration 18 --eval-max-duration 18 \
-    --bucket-batches --spec-augment --speed-perturb --amp --device cuda --skip-test
+# the selected run: 979 h, 768 cycles, mixed precision (about 6.4 h on one Swan GPU).
+# --train-limit must be above the 292,332 training rows or the set is silently cut.
+python scripts/speech/train_real_speech.py --data data/speech_scale/980h \
+    --metadata data/speech_scale/980h/metadata.jsonl --output data/training/asr_swan_980_x8 \
+    --architecture full --epochs 768 --samples-per-epoch 4166 --batch-size 16 \
+    --train-limit 400000 --eval-limit 200 --train-max-duration 18 --eval-max-duration 18 \
+    --bucket-batches --spec-augment --speed-perturb --amp --device cuda --skip-test --seed 839 \
+    --no-train-feature-cache --num-workers 8
+# the 465 h runs used --data data/speech_scale/460h --train-limit 200000, cached
+# features, and --epochs 384 (x4) or 768 (x8)
 
 # next data set (about 980 h): add train-other-500 and every SLR83 region.
 # Dev, test and the promotion set's speakers stay out of training.
@@ -130,7 +140,7 @@ A new model only replaces the one the app uses if it does clearly better on the 
 
    ```bash
    python scripts/speech/promote_speech_model.py --candidate data/training/<new run> \
-       --mode word_w0.3_b2 \
+       --mode word_w0.5_b1_la_o3 \
        --report promo-clean=results/<new run>_promo_clean.json \
        --report promo-other=results/<new run>_promo_other.json \
        --test-report clean=results/<new run>_fresh160.json \
@@ -139,6 +149,7 @@ A new model only replaces the one the app uses if it does clearly better on the 
 
    The exit status is 0 only when it's promoted.
 4. **Install it for the app** with `install_local_speech.py --output checkpoints/best.pt`. The model, its tokenizer and the LM transcripts are written side by side, so the `checkpoints/` folder can be copied to another computer as it is.
+5. **Keep a copy.** Model files aren't in git. Copy each promoted run's `best.pt`, `tokenizer.json` and `train.tsv` off the training machine; the reports' checksums need the original `best.pt`, so keep it unmodified.
 
 Before training an LM on new text, check it against every frozen evaluation set and drop overlapping lines: `check_text_overlap.py <text> --filter-output <filtered text>`.
 
