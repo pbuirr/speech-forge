@@ -50,6 +50,7 @@ class TrainConfig:
     feature_masking: bool = False
     spec_augment: bool = False  # stronger multi-mask policy (augment.spec_augment)
     amp: bool = False  # CUDA mixed precision; CTC loss stays float32
+    wave_augment: dict | None = None  # noise/reverb/phone settings (speech.wave_augment)
     augmentation_seed: int = 839
 
     # Output

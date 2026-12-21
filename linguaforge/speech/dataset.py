@@ -58,6 +58,7 @@ class ASRDataset(Dataset):
         sample_rate: int = SAMPLE_RATE,
         cache_dir: Optional[Path] = None,
         speed_factors: tuple[float, ...] = (1.0,),
+        augment=None,
     ) -> None:
         if not examples:
             raise ValueError("examples list is empty — nothing to load")
@@ -70,6 +71,11 @@ class ASRDataset(Dataset):
         # Index space is (speed slot, recording): index = slot * len(examples) + recording.
         # Deterministic per index, so samplers, workers and caches agree on what was drawn.
         self.speed_factors = tuple(float(f) for f in speed_factors)
+        # Waveform augmentation (linguaforge.speech.wave_augment) differs on every
+        # draw, so it cannot share a feature cache.
+        if augment is not None and getattr(augment, "active", True) and cache_dir is not None:
+            raise ValueError("Waveform augmentation needs the feature cache turned off")
+        self.augment = augment if augment is not None and getattr(augment, "active", True) else None
         self.examples = examples
         self.tokenizer = tokenizer
         self.max_frames = max_frames
@@ -164,6 +170,11 @@ class ASRDataset(Dataset):
             waveform = normalize_amplitude(
                 resample(waveform, round(self.sample_rate * speed), self.sample_rate)
             )
+        if self.augment is not None:
+            # Drawn from torch's generator, which DataLoader seeds per worker and
+            # epoch, so runs repeat under the same seed while draws still differ.
+            rng = np.random.default_rng(int(torch.randint(0, 2**31 - 1, (1,)).item()))
+            waveform = self.augment(waveform, rng)
         return log_mel_spectrogram(waveform, sample_rate=self.sample_rate)
 
     def __repr__(self) -> str:
@@ -293,6 +304,7 @@ def build_dataloader(
     seed: int = 839,
     lengths: list[float] | None = None,
     speed_factors: tuple[float, ...] = (1.0,),
+    augment=None,
 ) -> DataLoader:
     """Build the DataLoader used for training and evaluation.
 
@@ -310,6 +322,8 @@ def build_dataloader(
                          length-bucketed batches
         speed_factors:   training-only speed perturbation; each draw picks one
                          factor uniformly (requires a sample budget)
+        augment:         training-only waveform augmentation (``WaveAugment``);
+                         requires ``cache_dir=None``
     """
     if tuple(speed_factors) != (1.0,) and samples_per_epoch is None:
         raise ValueError("Speed perturbation requires an explicit sample budget")
@@ -319,6 +333,7 @@ def build_dataloader(
         max_frames=max_frames,
         cache_dir=cache_dir,
         speed_factors=tuple(speed_factors),
+        augment=augment,
     )
     copies = len(dataset.speed_factors)
     if sampling_weights is not None:

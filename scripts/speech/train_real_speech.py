@@ -15,6 +15,7 @@ import soundfile as sf
 import torch
 from linguaforge.speech.dataset import load_manifest, build_dataloader
 from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
+from linguaforge.speech.wave_augment import WaveAugment, read_file_list
 from linguaforge.speech.models import ARCHITECTURES, build_model, model_settings
 from linguaforge.speech.train import TrainConfig, train, load_checkpoint
 from linguaforge.speech.decode import greedy_decode
@@ -179,6 +180,30 @@ def main():
         help="Two frequency masks (<=27 bins) and two time masks (<=5%% of length)",
     )
     p.add_argument(
+        "--noise-list",
+        type=Path,
+        help="Background noise files, one per line (download_rirs_noises.py writes one)",
+    )
+    p.add_argument("--rir-list", type=Path, help="Room impulse responses, one per line")
+    p.add_argument(
+        "--noise-prob", type=float, default=0.0, help="Share of training draws with noise added"
+    )
+    p.add_argument(
+        "--noise-snr",
+        type=float,
+        nargs=2,
+        default=(5.0, 20.0),
+        metavar=("LOW", "HIGH"),
+        help="Speech-to-noise ratio range in dB",
+    )
+    p.add_argument("--reverb-prob", type=float, default=0.0, help="Share of draws with room echo")
+    p.add_argument(
+        "--phone-prob",
+        type=float,
+        default=0.0,
+        help="Share of draws turned into 8 kHz narrowband mu-law phone audio",
+    )
+    p.add_argument(
         "--speed-perturb",
         action="store_true",
         help="Training-only speed perturbation 0.9/1.0/1.1 (cached as float16)",
@@ -217,6 +242,20 @@ def main():
     torch.manual_seed(args.seed)
     random.seed(args.seed)
     speed_factors = (1.0, 0.9, 1.1) if args.speed_perturb else (1.0,)
+    wave_augment = WaveAugment(
+        noise_files=read_file_list(args.noise_list) if args.noise_list else [],
+        rir_files=read_file_list(args.rir_list) if args.rir_list else [],
+        noise_prob=args.noise_prob,
+        reverb_prob=args.reverb_prob,
+        phone_prob=args.phone_prob,
+        snr_db=tuple(args.noise_snr),
+    )
+    if wave_augment.active and not (args.no_train_feature_cache and args.samples_per_epoch):
+        raise ValueError(
+            "Noise, reverb and phone augmentation need --no-train-feature-cache "
+            "and --samples-per-epoch"
+        )
+    augment_settings = wave_augment.settings() if wave_augment.active else None
     partitions = {
         name: load_manifest(args.data / f"{name}.tsv") for name in ["train", "dev", "test"]
     }
@@ -324,6 +363,7 @@ def main():
             ("spec_augment", args.spec_augment, False),
             ("speed_factors", list(speed_factors), [1.0]),
             ("amp", args.amp, False),
+            ("wave_augment", augment_settings, None),
         ):
             if previous.get(key, default) != value:
                 raise ValueError(f"Resume {key} changed; use explicit warm-start instead")
@@ -389,6 +429,7 @@ def main():
             num_workers=args.num_workers if name == "train" else 0,
             lengths=lengths if name == "train" else None,
             speed_factors=speed_factors if name == "train" else (1.0,),
+            augment=wave_augment if name == "train" else None,
         )
         for name, rows in accepted.items()
     }
@@ -426,6 +467,7 @@ def main():
     config.augmentation_seed = args.seed
     config.bucket_batches = args.bucket_batches
     config.speed_factors = list(speed_factors)
+    config.wave_augment = augment_settings
     config.samples_per_epoch = args.samples_per_epoch
     config.balance_corpora = args.balance_corpora
     if args.metadata:
@@ -488,6 +530,7 @@ def main():
         "amp": args.amp,
         "spec_augment": args.spec_augment,
         "speed_factors": list(speed_factors),
+        "wave_augment": augment_settings,
         "audio_hours": {name: seconds / 3600 for name, seconds in durations.items()},
         "dropped_too_fast_for_ctc": too_fast,
         "train_max_duration": args.train_max_duration,

@@ -133,6 +133,10 @@ Run any script with `--help` for the full option list.
 
 Fourfold reduction leaves 25 output frames per second, and CTC needs one per character plus one between repeated letters, so very fast speech can't be aligned (worse for speed-perturbed copies at 1.1×). The trainer drops such clips before training and records how many in `dropped_too_fast_for_ctc`; at twofold reduction none are dropped in practice. Clip durations are remembered in `clip_durations.json` in the data folder, keyed by file size and modification time, because opening all 292k clips on Swan's shared storage took about an hour.
 
+## Noise, echo and phone audio
+
+Training can mix three waveform effects into each draw, each with its own probability (`linguaforge/speech/wave_augment.py`): background noise at a random speech-to-noise ratio (`--noise-prob`, `--noise-snr 5 20`), room echo from a random impulse response aligned on its direct path (`--reverb-prob`), and telephone audio: 8 kHz, 300-3400 Hz, 8-bit mu-law (`--phone-prob`). `download_rirs_noises.py` fetches OpenSLR 28 (Apache 2.0) and writes `data/augment/rirs.txt` (simulated rooms) and `noises.txt` (point-source noises) for `--rir-list` and `--noise-list`. The effects change on every draw, so they need `--no-train-feature-cache` and `--samples-per-epoch`; draws come from torch's per-worker generator, so a run repeats under the same seed. The settings are stored in the checkpoint and a resume must match them. Evaluation audio is never altered.
+
 ## Improving the model over time
 
 A new model only replaces the one the app uses if it does clearly better on the **promotion set**. The test sets are kept for reporting and never decide. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.
