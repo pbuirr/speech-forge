@@ -941,7 +941,7 @@ if (localTranscribe && localSpeechStatus && localAudio) {
 // control are off so the audio resembles what the model was trained on.
 const micBtn    = document.getElementById("mic-btn");
 const micStatus = document.getElementById("mic-status");
-const MAX_RECORDING_S = 55;  // a 16 kHz 16-bit WAV of this length stays under the 2 MB limit
+const MAX_RECORDING_S = 29;  // the server takes clips of at most 30 s
 let _recorder = null;
 let _micTimer = null;
 

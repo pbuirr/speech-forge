@@ -200,7 +200,7 @@ A new model only replaces the one the app uses if it does clearly better on the 
 
 Before training an LM on new text, check it against every frozen evaluation set and drop overlapping lines: `check_text_overlap.py <text> --filter-output <filtered text>`.
 
-In the app, the microphone button records in the browser (with its noise suppression and gain control off, so the audio is closer to the training recordings), converts it to a 16 kHz WAV and sends it only to the local server, which runs the installed model; recordings stop after 55 s to stay under the 2 MB limit. Nothing goes to a browser speech service. After a transcript, fix it in the text box and select **Save transcript for training**.
+In the app, the microphone button records in the browser (with its noise suppression and gain control off, so the audio is closer to the training recordings), converts it to a 16 kHz WAV and sends it only to the local server, which runs the installed model; recordings stop after 29 s, since the server takes clips of at most 30 s. Nothing goes to a browser speech service. After a transcript, fix it in the text box and select **Save transcript for training**.
 
 Corrections saved from the app become extra training data:
 
