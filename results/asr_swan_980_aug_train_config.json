@@ -1,0 +1,302 @@
+{
+  "run": "asr_swan_980_aug",
+  "directory": "data/training/asr_swan_980_aug",
+  "command": [
+    "python",
+    "scripts/speech/train_real_speech.py",
+    "--data",
+    "data/speech_scale/980h",
+    "--metadata",
+    "data/speech_scale/980h/metadata.jsonl",
+    "--output",
+    "data/training/asr_swan_980_aug",
+    "--architecture",
+    "full",
+    "--epochs",
+    "256",
+    "--samples-per-epoch",
+    "4166",
+    "--batch-size",
+    "16",
+    "--peak-lr",
+    "3e-4",
+    "--train-limit",
+    "400000",
+    "--eval-limit",
+    "200",
+    "--train-max-duration",
+    "18",
+    "--eval-max-duration",
+    "18",
+    "--bucket-batches",
+    "--spec-augment",
+    "--speed-perturb",
+    "--amp",
+    "--device",
+    "cuda",
+    "--skip-test",
+    "--seed",
+    "839",
+    "--no-train-feature-cache",
+    "--num-workers",
+    "8",
+    "--noise-list",
+    "data/augment/noises.txt",
+    "--rir-list",
+    "data/augment/rirs.txt",
+    "--noise-prob",
+    "0.4",
+    "--noise-snr",
+    "5",
+    "20",
+    "--reverb-prob",
+    "0.3",
+    "--phone-prob",
+    "0.15",
+    "--summary",
+    "results/asr_swan_980_aug_train_config.json",
+    "--resume",
+    "data/training/asr_swan_980_aug/latest.pt"
+  ],
+  "git": {
+    "commit": "273d56a9b7d14ab32a6ac32534356887f32c3c76",
+    "uncommitted_changes": true
+  },
+  "data": "Explicit attributed corpus metadata",
+  "counts": {
+    "train": 292332,
+    "dev": 175,
+    "test": 169
+  },
+  "audio_hours": {
+    "train": 979.3792279976852,
+    "dev": 0.28321694444444445,
+    "test": 0.25682055555555555
+  },
+  "settings": {
+    "architecture": "full",
+    "parameters": 4779233,
+    "time_reduction": 2,
+    "seed": 839,
+    "batch_size": 16,
+    "peak_lr": 0.0003,
+    "samples_per_epoch": 4166,
+    "bucket_batches": true,
+    "amp": true,
+    "spec_augment": true,
+    "feature_masking": false,
+    "speed_factors": [
+      1.0,
+      0.9,
+      1.1
+    ],
+    "balance_corpora": false,
+    "train_corpus": null,
+    "train_max_duration": 18.0,
+    "eval_max_duration": 18.0,
+    "device": "cuda"
+  },
+  "checkpoint_sha256": "096fbeb8f41241b513003d3d386325eb44dd752cd9208355d6dfd7ceabb9022d",
+  "accepted_manifest_sha256": {
+    "train": "1587005ee2d7adbc8d94c7d5b021bdc5544afa1e5c3d9c4709b13344bb0e1574",
+    "dev": "f2a9770fc43f2d54d9406af83b767f4d6075382664580eb1163ad9eeedb23659",
+    "test": "5b37bb19fa88a1fdeb615bdfc39cca540392de3f78b5e86e0819f4c4e8e0cbd5"
+  },
+  "metadata_sha256": "aac8ad2ce17886ff8ec10c09666efd0745c4e74a5603fb1561b856e22cfb9161",
+  "resumed_from": "data/training/asr_swan_980_aug/latest.pt",
+  "epochs": [
+    {
+      "epoch": 226,
+      "train_loss": 0.7232,
+      "val_loss": 0.584,
+      "seconds": 37.1
+    },
+    {
+      "epoch": 227,
+      "train_loss": 0.7184,
+      "val_loss": 0.5841,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 228,
+      "train_loss": 0.7243,
+      "val_loss": 0.584,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 229,
+      "train_loss": 0.7148,
+      "val_loss": 0.5834,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 230,
+      "train_loss": 0.7218,
+      "val_loss": 0.5837,
+      "seconds": 32.6
+    },
+    {
+      "epoch": 231,
+      "train_loss": 0.7198,
+      "val_loss": 0.5835,
+      "seconds": 32.2
+    },
+    {
+      "epoch": 232,
+      "train_loss": 0.7114,
+      "val_loss": 0.5832,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 233,
+      "train_loss": 0.7169,
+      "val_loss": 0.5835,
+      "seconds": 32.5
+    },
+    {
+      "epoch": 234,
+      "train_loss": 0.713,
+      "val_loss": 0.583,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 235,
+      "train_loss": 0.7175,
+      "val_loss": 0.5825,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 236,
+      "train_loss": 0.7226,
+      "val_loss": 0.5819,
+      "seconds": 32.0
+    },
+    {
+      "epoch": 237,
+      "train_loss": 0.7113,
+      "val_loss": 0.5832,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 238,
+      "train_loss": 0.7098,
+      "val_loss": 0.5816,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 239,
+      "train_loss": 0.706,
+      "val_loss": 0.5826,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 240,
+      "train_loss": 0.7207,
+      "val_loss": 0.5827,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 241,
+      "train_loss": 0.7112,
+      "val_loss": 0.5832,
+      "seconds": 32.1
+    },
+    {
+      "epoch": 242,
+      "train_loss": 0.7092,
+      "val_loss": 0.5827,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 243,
+      "train_loss": 0.6954,
+      "val_loss": 0.5839,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 244,
+      "train_loss": 0.7191,
+      "val_loss": 0.5834,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 245,
+      "train_loss": 0.7187,
+      "val_loss": 0.5837,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 246,
+      "train_loss": 0.7151,
+      "val_loss": 0.5828,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 247,
+      "train_loss": 0.7159,
+      "val_loss": 0.5831,
+      "seconds": 32.2
+    },
+    {
+      "epoch": 248,
+      "train_loss": 0.711,
+      "val_loss": 0.5829,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 249,
+      "train_loss": 0.7203,
+      "val_loss": 0.583,
+      "seconds": 32.1
+    },
+    {
+      "epoch": 250,
+      "train_loss": 0.7175,
+      "val_loss": 0.5835,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 251,
+      "train_loss": 0.714,
+      "val_loss": 0.5828,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 252,
+      "train_loss": 0.7072,
+      "val_loss": 0.5832,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 253,
+      "train_loss": 0.7096,
+      "val_loss": 0.5828,
+      "seconds": 32.4
+    },
+    {
+      "epoch": 254,
+      "train_loss": 0.7153,
+      "val_loss": 0.5829,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 255,
+      "train_loss": 0.7116,
+      "val_loss": 0.5835,
+      "seconds": 32.3
+    },
+    {
+      "epoch": 256,
+      "train_loss": 0.7111,
+      "val_loss": 0.5836,
+      "seconds": 32.3
+    }
+  ],
+  "best_epoch": 238,
+  "best_val_loss": 0.5816,
+  "development_greedy": {
+    "wer": 0.40698151950718686,
+    "cer": 0.1549234135667396
+  },
+  "note": null
+}

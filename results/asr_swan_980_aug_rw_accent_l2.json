@@ -1,0 +1,1613 @@
+{
+  "checkpoint_sha256": "c0593d0b9cfaff18b14c75dd315a4a278449a7da930073e4584ba712afc1234e",
+  "manifest_sha256": "1fa9482a22055b0cfd219818b66a17dd70aefa83c66854f7a0856dd0a756619e",
+  "content_sha256": "054b8a4440928550cbddb5c15a87aa6fb6cc1b82e4fd17039b4e27a51719cf12",
+  "manifest_path": "data/speech_realworld/accent_l2.tsv",
+  "text_overlap": {
+    "evaluation_sentences": 60,
+    "training_lines": 292332,
+    "exact_matches": 0,
+    "short_exact_matches": 0,
+    "min_words": 4,
+    "examples": [],
+    "ngram_order": 8,
+    "evaluation_ngrams": 62,
+    "shared_ngrams": 11,
+    "shared_ngram_rate": 0.1774193548387097
+  },
+  "training_manifest_sha256": "1587005ee2d7adbc8d94c7d5b021bdc5544afa1e5c3d9c4709b13344bb0e1574",
+  "lm_training_manifest_path": "data/training/asr_swan_980_aug_e226/train.tsv",
+  "lm_training_manifest_sha256": "1587005ee2d7adbc8d94c7d5b021bdc5544afa1e5c3d9c4709b13344bb0e1574",
+  "examples": 60,
+  "split": "rw_accent_l2",
+  "max_seconds": 180.0,
+  "metrics": {
+    "lm02": {
+      "wer": 0.5584541062801932,
+      "cer": 0.2599217986314761,
+      "decode_elapsed_s": 241.52391343005002,
+      "lm_weight": 0.2,
+      "token_reward": 0.2,
+      "word_weight": 0,
+      "word_bonus": 0,
+      "word_lookahead": false,
+      "word_oov_penalty": 0.0,
+      "rows": [
+        {
+          "file": "data/speech_realworld/audio/accent/spanish1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "prese cal as tella as heard to ren these things with her from the stor six aspools or freshest no piece fie thick as lave of blowcheese a mabre as nack for hair brother but we also need as mar brasty isnake an a big toy frock for the kise she can't a scoop this tins into treared backs and we will go met her quest they and the train estation",
+          "speaker": "accent:spanish1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "place costala ask here to bren these things with her from the star see spons offeration snow beast fife five thief slaps of lucies and may be us nack for her brother but we also meant as more blasty snake and a bid to from frog for the gets she can scoop this thens into three direk max and we will go met hair wence they and e train station",
+          "speaker": "accent:spanish2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "least cally tella as her to wanthese thinks with her from the stark six sponth of fresh as now beans fy thinks a slaps of blue shees and many as back for her brother book we alson either as my blassic is madam bet toy frog for the kets she can scoop this thes things intoler bread bags i we will we we go meet hair was they at the prastish",
+          "speaker": "accent:spanish3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleased cold is saila as her sprang these things with her with her from that thor six esporth of each snow piece five things as laps of blow shees in may be ast lack for her brother for he o son it a smole blastic as noting a big toy fro for that kits she king is co these things into three red bats and we go meet there made her winsta at that twain estation",
+          "speaker": "accent:spanish4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella ask her to bring these things from ask you to bring these things with her from the store sixpons of fresh snow peace five this labes of blue cheese and mabe us nack for her brother bob well so need a small clastic snake and the big toy frog for the kids she can scoop these things into three read bags and we will go meet her wend sday at the train station",
+          "speaker": "accent:spanish5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please course della ask her to bring thee things with her from the store sixpose of rege snopies far thicks laps of blow cheese and made as nake for her brother bob we also need a small plastic snake and abic torfrog from the cave she cascop they things into three red backs and we will go meet her was they add the treen station",
+          "speaker": "accent:mandarin1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "place cause della ask her two bring the things with her from the star sixplors of fresh snow peans five this slabors of blow cheese and the maybe as nack for her brother bob we also need a smal blastic snake and i big ti frog for her for the keats she kins coop this things into seredred backs and well go meet her whence day at their chan station",
+          "speaker": "accent:mandarin2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pease call stella ask her to bring these things with her from the store six spons of fresh snow piece five thick slabus of broches and may be us nake for her brother bob we also need a small plustiges nat as nake for a bite and a bete poy frog fathe kits she can scoop thouse things into three red backs and we well go meet her whence they eithe their tween station",
+          "speaker": "accent:mandarin3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please corse dallar as her to bring thee slings with her frondestor six esponserf brash now peace five this lapser of blue cheese and may be as nack for her broad of bo we areso need as marblastic snake and a big to frog for the kits she can scoop theet things into try ret backs an we will go meat her was day at the train station",
+          "speaker": "accent:mandarin4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please costella as her to bring his teens of is her from store six sprinced as poins over fresh snow piece five stick sleps of a blue cheese and a maybe as neg for her brother bob the oso neither small place this nake and the big a toy frog for the keys she case cold this since into sweet bride bags and the vevy got met her mense they at a tree station",
+          "speaker": "accent:mandarin5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "blease con still ask care the lang this things with here for mistort six sporn or fresh snow beast five fixed slip of floches and may be as nake for head o brother but we also need a small blastic snake and the make doof rog fort of the kise she lance cop this thinks and to theated bags and we will go me ter one is the at the dan station",
+          "speaker": "accent:arabic1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please called stell ask her to bring these things with her from the store sixpose of fresh no pease five thick slabs of blue cheese and may be a snack for her brother bob we also need a small's plastic snake and a big toy frog for the kits she can scoop these things into the three red bags and we will go meat her wense day at the train station",
+          "speaker": "accent:arabic2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this cal still stilla ask her to bringles things with here from the store sixpons of fresh snow piece fight thiss loves of blow cheese and may be a snack for her brother bup he alsonied us mall plistic snack and big toy fro fork for of that kits for ekets she cans cop these things into her it begs and we will ago ned meter on his day at the thrand station",
+          "speaker": "accent:arabic3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please god stilla asked here to bring these things with her from the star six spoons or fresh no piece five fix laps of flucheese and may be us not for her brother book well so need us more plastic snake a the picto froke for of the kits she cans gove these things into there red bags and well go neat here when as they at the thren station",
+          "speaker": "accent:arabic4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these golfer as cur to bring these things with her from the store sixpoose of fresh no pies fie thick slibes of lucies and maybe a snack for her of brather rob weal so nethe esperse more blastic snake and the big toy frog for the kits she can scooplease thinks into three a red backs and we will go met herm when they ad distrain fation",
+          "speaker": "accent:arabic5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please costed up as cure to brings his things with her from the star six pons of first note fresh snow peace by thick slapes of goocies and mabe as mak for her brother book we al so need of smables tisnake and a bit to a frog for the kits she gains comes his things into three red bags and we will go meet meet hers when is day a the twin station",
+          "speaker": "accent:french1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please goods tilla ask her to bring this thinks with the her er with her fron lister he sixpose of fresh snow beast a five fer thick slaps of for bloches and the may be a snack before her brother bob re onsolent as mall plastic snake and the a vigdo frog for the kits she can't scoop ber this thinks into ther ito redred the backs and though we will go nit her widness day at the twain station",
+          "speaker": "accent:french2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please gols della as go to bring these sings wither from the stol sixpoms of fresh not tes with thick slaps of groucheese and mabe as neck for her brother bove the also need a small bestic snake and a big to a frog from forther cats she can scooped these things into three red bags and we will go meet her when stared the twin station",
+          "speaker": "accent:french3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "prese please carsdellar haster to bring these thank off if her from the star six moon of fresh snow piece fith tick slaps of buches and mabees nack for her bread a bab we also knee the small plast it is morplasic snig and a big to frock for the kith she come school i dis think into to a red bags and you will go met her waste a the trenstition",
+          "speaker": "accent:french4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "blease golstella ats her to blean as the weelf from the star six spond of fresh no pies five thicks slaps off bluchese and may be is knack for her brother bub we also need a small plasty snake and a bigo frog for her for the gates she can scoot days things into three fred bad and we will god met her whenesty at the turn station",
+          "speaker": "accent:french5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please called stella ask her to bwing these sings with her from the store six spons of flesh snow piece five six slaps of blucheese and may be a snack for her bother bob we also need a small plastic snake and a big tie flog for the kits she can scoop these sings into slee led bags and we will go me to wends day at the tant station",
+          "speaker": "accent:german1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "plice cards della ask car to bring these things with her from the store sixporns or fresh no peace five six laps of blue cheese and mabe as neck for a brother bub we are tone dust more plastic snake in a big toy frog for the kids she canes cup to things into three red begs and will go met her went stay a dirate train station",
+          "speaker": "accent:german2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call steller ask her to bring these things with her from the stor six bonds afresh now peace frivetis am slaps of blo jes and may reas nake for ha brother bob be also need as more blastics naken a big to frock for the kits we can scoop this things into three red bags and me will go me to e wensday the trand station",
+          "speaker": "accent:german3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cal stella ask her to bring these things with her from the store six spoons of first no piece fire think slaps of blue chief and mania snack for her brother bop we also meet a small plar six negan a beg tire frock for the kit she can scoop these things into three red bef and we'll go met her when a they at a train station",
+          "speaker": "accent:german4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cal stella ask her to bring these things with her from the store six spoons a fresh snow peace five thick slaps of blue cheese and may be a snacke for ha brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her whence day at the train station",
+          "speaker": "accent:german5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lis costella asked her to bring these things that of from the store sixpones are first nor beast five this lips or blogies and maybe as tack of snack for her a brother of bob the also need a small lastics nake and a big do frog for the kits she can schoold thestings and door three red bags and even go met o vancedy and a drin stition",
+          "speaker": "accent:hindi1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "fleece call stella ask her a bring these things with her from the store sexpluents of fresh no peace fiftic slabs of blue cheese and maybe as fact for her brother bob we also lead a small clastic snake and a big toy frog for the kits she can scoop these things it in three red backs and will go man or when state at the trainstation",
+          "speaker": "accent:hindi2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella ask her to bring these things frither from the store six spools of fresh smokies five thicks labs of blucheese and may be a smack for her brother bob the also ned a small plastic snake and a victoy frog for the kits she can scoop these things into three dead bags and yevil go meet her of asily at the it had the trainstition",
+          "speaker": "accent:hindi3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "he's cause telle ask her to ring these things with her from the stor six foons or fresh snow pies five six laps of bucies and may be as mack for her brother bub we also need a small plastic snake and a big tars rong for the kits she can scof these things into three red backs and we will go meet her redness day and the trainstition",
+          "speaker": "accent:hindi4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these constalar askin boding these king swither from the strod six once or fresh snobies fraid tik slabs of bluties and may be a snake for operther bub yes we knew a small plastic snake and a big by from for the gis she cas cool this kings in the pleave at backs and well go mike went be at the brin stition",
+          "speaker": "accent:hindi5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this cause tellar as cut to bring these sing serith her from the stor sixisperso afres she snow pice by a thicks lips of bruches and maria as neck for her brothers up he us need the esmor rustiesnake and abig toypro pluck for the kit she can sup secrof the scrop these sins into trelat bex and the real gomet heart ans there at the transition",
+          "speaker": "accent:korean1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pese costella as coto bring these these read her frong destore sesuppos or breason or peace by this leves or bluties and may be us newful her rather but we also nes as more plasty snake and big toy frog or the keys she kissed gove these things into three red best and we will om meet hol as they at the train station",
+          "speaker": "accent:korean2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please costella ask a to ring you seeing with her from the sir sexplon of fresh no please fied fix live of bluches and mabeus never her brother but we alsoned a small plasics nake and had beg to fre for the kets she kans cove thistlings into three red bags and well will go me here when is they at the transitation",
+          "speaker": "accent:korean3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "place case therla ascured to bring these things met her from this door sixpense of recious nove paste five this lans of bloches and mabe us neck fore her brother but we also need us pluck small plastic snake and a big toy frong for the kins she canst good these things into three red best and me will go mint her wensday at the transtations",
+          "speaker": "accent:korean4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleas call stella ask her to bring these dings with her from the storeth sixpose of a fresh snow peace five stay out five sticks laus of bluches and may be a a snake of pubrat above we also need a small pleastic snake and the becoy frog for the kits she can scooped his things into three rad backs and we will go meet hot when seday at the train station",
+          "speaker": "accent:korean5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bolis calls tella ask hour the wink life thinks who is her from that store six pulso fresh no peace five flake slapes of bouchies and may be as nake for her brother wormer pre elson it a small plastic snake and meek day for frog for the kins she can scoop this sinks infosity and becks and the yo'll go mith here when they a the tane station",
+          "speaker": "accent:russian1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bles callstella asked hour to bring this things with here from the store six pols of fresonal peese why fixed slips of blue cheese and may be a snack for her brother back were also nean a small plastic snake and the big tof rog for the keets she can school this things into three red bags andt we will go nead here wansty and the train station",
+          "speaker": "accent:russian2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "place calls tell has her to brain these things with half from this dark six poons of freshnal bees five sake slabs old lo cheese and may be a snap for her brother bob thouse oned a small glasti snake and the big toy frog for the kids she conscobe this things into three a bags and we will gold met her one's day at the dran station",
+          "speaker": "accent:russian3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "a bliscale stilla asked her dobediner he is the hinks eve heard prove stood seek spulso offer furish snol bes of five of iek a slaber or belo chees and to me be isneck for her a brother bope we also need to a smole blastic a snack and a big doyful toy for agofort of the kits a she can s scon bup a these hinks intro had edred bigs and we weel go meet hire sins day atter that the rain nastetion",
+          "speaker": "accent:russian4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "blis costella ask here to bring these things with her from their store sixponsent fra or fresh snow piers five fix slips or blucheers of luches and may be as neck for her brother bub we also ned a small blastic snake and beak toy frog form the kits she can scoop this thinks into three red bags and we ill go met for him want they and entran station",
+          "speaker": "accent:russian5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please gots della ask a han to being there thinky as herfor destorted six spor of fits now beth five deekss levs of blo ches a may be as neckyfor hand rather bobby when whells at when also led us as more blastic snaking at a bigatal frageforekes she is gone she is gasco there is tinkle into ther inter the hand bigs are were win go met her with ne at this thing is they shall",
+          "speaker": "accent:portuguese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please costella as corto bring this things with her from the stor six pools of fresh now piece five thicks abserve blue cheese and made his neck of her brother but we also it is morblastic snake in a big tie frog for the kids she can schoop this things into three red bags in revel woe meet her whens they ather train station",
+          "speaker": "accent:portuguese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cost hour as her to bring those things with her from this tor sixs ispose of fresh is no beast five this is libes of those of rocies and may be as neg for her brother bob we also nee thes mal plasic is neck and i beg ti frog for her keats she king scope this things into tree red begs and we will meat her winsday at the train station",
+          "speaker": "accent:portuguese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "his case ther it heard the brain thers feens with her from the star sixpons of frest no bit fivety extraps of blowshes and may be as neck for her brother bob we also neather small basis nake and the big to fraw from the kits she gans goops she ganscote this fins into three red bice and reil go mid her ans they at etrain station",
+          "speaker": "accent:portuguese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "ples cold stellam as care to bring this things with her from thes tore sixpons of fresh snow piece fy thick slamps of blishes and may be as neck for here rather bob he we also knee the small blesting snake and the big stoy from frog for her that dirgives she can scoop the thinks winto three ran begs and we will go meter with wensday at the train station",
+          "speaker": "accent:portuguese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "and please calls till as card to bring deve things with her from as tore sixpens of frish snow pears fathy thick slabs of blue chees and may be a snap for her brother bog the alson in a small lastic slack and a big toy frog from the kits she cast coop those things into three red bats and we will go meet how whence day at ther trainstith",
+          "speaker": "accent:japanese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call satela as cur to bling these sings with her from the stor six purns of fresh napies while fix slops al blue chase and may be ear snock for her brother but we also needed small prostics smike and a big poyful frog for the kits she conscoop theasings into the led bogs and will we gold mean her winds day at the train station",
+          "speaker": "accent:japanese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please calls the ask car to bring these things with her from the store six spons al the fresh ships no piece five w thick sirbes ove be tes and may be us neck for her brather bob we also need us more plastic snake and a big toy rog for the keys she cascooped thes at this things into three red begs and we will go meet her whens they are the train station",
+          "speaker": "accent:japanese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "but is cal sit stillar ask or hard to bring did sings witha half ronde store she cusperns of fresh nor sno piece hived i deep ove seek subes or brucies and the maybe asnack for her bather pop we also neether small prostic snake and a big do brok for the kit she gainst go de sings intesy let but and weat lit go meet he winze at the trainstitie",
+          "speaker": "accent:japanese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castilla as card to bring these things with he her from thestor six spoons of fresh snow peace five fix laves of blue cheese snan azer and maybe as neck for her brotherboth we also need a small plustic snake and the beak toy flog for the kiss she can scof these things into three red beds and while wi meet her whensday at the train station",
+          "speaker": "accent:japanese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these corn teller asked her to bring these things with her fronder star six wons a fren snow beeth fritic slaps a blow tees and maybe as neck far hum brotabu he anse litless man lastis asked neck and an a bic tort fol fonded kit sigans good these things into three red back and we bero mit her west day at the dranspasion",
+          "speaker": "accent:vietnamese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lake on is then as thanna i ave her to brain their pains with her form as tor she put spoons of rofesna tes the fitans laved bloches and may be sna for her brought pa we on soon is smal blackest snake and a bis dorabrook and a kis she can't scrop tt ther pain into the great back and we will will me at her to went days and a chan isation",
+          "speaker": "accent:vietnamese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these card spellar as her to pring the things with her from stor sis pars of fresh snar piece fatic slave a blochi and may be as not far a bron a work we are son in as my blastic snake and a mist tie frof father kip sick as cop these things into tree red mack and we will to mit her was the ender ter station",
+          "speaker": "accent:vietnamese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "ble outella as how to ring the things with her from a star sixpon of fresh no beast five takes lap of locheese here may be as neck for her brotable also need of small blass is neck and a mit to ir fran for the kise she kins courtly things into tree red bes and wh win go me her wensday of thers train station",
+          "speaker": "accent:vietnamese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "le consteila hat her to bindis taste with her from the stor sis spose of frest nor best fightes slap of a blue teace and may be asted for her broad a bub we aso lit as mal blatest snet and a bit toy for forte kis i sikin scoop listing into a tree readbess and leave i wo miss her wet they ader train statin",
+          "speaker": "accent:vietnamese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cause ther la ascer to blin this things with her fron the stor sixpose of fresh slakes five tis slips of bluches at mary assinac for her brother up he also neeth a small plastic snake and a big to frog for likies she can scope this thinks into to at bixed and we well go me tirelans ther atter trinstation",
+          "speaker": "accent:turkish1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "go is cont tella on ask her ask her to binin distine with it with her formed the store sixpens six spons or frase snades five ti selaps ate bitches and may be as snake for about brother we also we also net the smale lastic snake an it an abid tort fro for to kites she just cooped his tems into a tree back tro mes and wego mid when as they at to thren station",
+          "speaker": "accent:turkish2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this castill i ask her to bring these thans with the with her brought with her from these tore six poosof frash snow peace five thick slaps of blue cheese and may be a snack for her brother but we also need the small plastics nake a big toy frog for the kits she cassed coophis thanks into three red backs and we will go met her whes the at at the train station",
+          "speaker": "accent:turkish3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "descal stellar as gorto being these things with her fromed stor sxpose of fresh onl peace fistic slaps of bluchies and mabe a snack for he brather but he also neet he smolplessic snat and amit to frog fonde kets she canst cop these thing seen to the red bags and we will go meet her rense at the threensation",
+          "speaker": "accent:turkish4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "benese call scalar as pod the bring distince of it her from the stort this supposed or fresh nor piece fistin slap of wilches and maybe snake for her brother bob the also neither small glastics neck and a being to i frog for the kits she cans cut thes tings into the into three red back begs and even go meet her ven is they at the dran station",
+          "speaker": "accent:turkish5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        }
+      ],
+      "word_edit_counts": {
+        "substitutions": 1929,
+        "deletions": 169,
+        "insertions": 214,
+        "matches": 2042
+      },
+      "character_edit_counts": {
+        "substitutions": 2871,
+        "deletions": 1262,
+        "insertions": 1185,
+        "matches": 16327
+      },
+      "pipeline_real_time_factor": 0.1458696377456883,
+      "by_corpus": {
+        "SpeechAccentArchive": {
+          "examples": 60,
+          "wer": 0.5584541062801932,
+          "cer": 0.2599217986314761
+        }
+      },
+      "by_dialect": {}
+    },
+    "word_w0.5_b0.5_books": {
+      "wer": 0.773671497584541,
+      "cer": 0.3411045943304008,
+      "decode_elapsed_s": 344.0215491380077,
+      "lm_weight": 0.2,
+      "token_reward": 0.2,
+      "word_weight": 0.5,
+      "word_bonus": 0.5,
+      "word_lookahead": false,
+      "word_oov_penalty": 0.0,
+      "rows": [
+        {
+          "file": "data/speech_realworld/audio/accent/spanish1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "presecoastellaatsherdtorinthesethings with her from the store sixesponsorprishestnopiecefitikaslaveoblowcheeseamabreasenackforhairbrotherbutweaseneedasmarbrustyesnake and a big toy frock for the kiseshecantascoopthistinsintetrearedbacksandwewillgometherquesttheyanthetrainestation",
+          "speaker": "accent:spanish1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lascalstalaaskhartobrentisethings with her from the star seespons offerationsnowbeast fife five thief slapsoluties and may be usnackeforeherbrotherbut we also meant as more blastesnake and a bidtofrofrogfortegetsshecanscoopthisthensintothreedirekmaxandwewillgometherwencedey and a trainstation",
+          "speaker": "accent:spanish2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lest calitelaashertowanthesethinkswithherfronthestarsisponth of freshesnowbeansfythinkstaslapsofblushes and many as latfor her brother bob we alsoneitherasmablassicismayambettoyfrogfortheketssheconscoopthesthesthingsintolerbreadbagsiwewillwewegometharwastheyadtheprastish",
+          "speaker": "accent:spanish3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleased cold assalaashersprengthesethings with her with her from that thor sixesporth of each snow piece five this estlaps of blowsheesimaybeastlackfor her brother for he oesonittismoplasticisnating a big toy fro for the kits she king is co these things into three red bats and we go meet there made her winstaatthattainestation",
+          "speaker": "accent:spanish4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasecollestalaaskhortobring these things from ask you to bring these things with her from the store sixponsoffreshsnowpeace five this labsoblecheese and mabeusnackforher brotherbobwellsoneed a small plastic snake and the big toy frog for the kids she can scoop these things into three readbagsand we will go meet her wensday at the train station",
+          "speaker": "accent:spanish5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please course della ask her to bring the things with her from the store sixposofregesnopiesfathickslabsofblocheesandmadeasnakeforherbrotherbob we also need a small plasticsnakand abictorfrog from the cave checascoptheythingsintothreeredbacksandwewilgomeether was the adthetheinstation",
+          "speaker": "accent:mandarin1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please causedella ask her two bring the things with her from the store sixplosofreshsnowpeans five this slaborsofblowcheese and the maybe as nackforherbrotherbabwealso need a small plasticsnake and a big tifrogfor her for the keats she kins coop these things into seredredbacks and will go meet her whenceday at their chantation",
+          "speaker": "accent:mandarin2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "peascallstellaraskehertobring these things with her from the store sixesponsaffresh snow piece five thick slabbas of brochesandmabeusnackfolherbrotherbabwealsoneed a small plustigesnatasnakeforbitandabetepoyfrofatheketsshe can scoop though things into three redbacks and we will go meet her whencetheyeithetheirtwainstation",
+          "speaker": "accent:mandarin3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please corsedellarachertoringtheeslings with her frondestarsixesponserbrashnopeacefivethickslapserofbluecheese and maybeasnackforherbrotherbowearesoneedasmarblasticsmakeandabigtofrogfortekitsshe can scoop the things into treretbacks and we will go meet her was day at the train station",
+          "speaker": "accent:mandarin4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasecostellaasher to bring his teens  is her from store sixsprinceaspoincoverfreshsnowpiecefivesticksleps of a blue cheese and a maybe as negforherbrotherbagtheasonethersmallplasthisnake and the bigatoyfrog for the keys she casecoldthissinceintosreetbridebags and the vivigotmethermencethey at a tree station",
+          "speaker": "accent:mandarin5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bleaseconstillaskcaretholangthisthingswithhereformistorsixspornorfreshsnowbeastyefixeslipofflocesand may be as nakeforheadobrotherbutwealsoneedhasmallblasticsnakandemakdoofrogfootherkisshelanscothis things and to threadedbagsandwewellgometeronistheatthedranstation",
+          "speaker": "accent:arabic1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please calledstellask her to bring these things with her from the store sixposeoffreshnopease five thick slabs of blue cheese and may be a snack for her brother bob we also need a smallsplasticsnake and a big toy frog for the kid she can scoop these things into the three red bags and we will go meet her wensday at the train station",
+          "speaker": "accent:arabic2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "thiscalstill stillaaskhertobringlishingswithherefrom the storesixponsoffreshsnowpiecefightethicksslovsoflowcheese and may be a snack for her brother bob he alsoniedusmallplisticsnackandbigtoyfrofortforothackitsoreketsshecanscopthesethings into heeredbegsandwewillagomedmeter on his day at the thrandstation",
+          "speaker": "accent:arabic3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please god still asked her to bring these things with her from the star sixponsorfreshnopiecefivefislapsofflucheese and may be as not for her brother book welsonedesmoreplasticsnakeatherbictofrokoforothekits she conscoverthesethings into the eredbugsandwelgonetherewhonistheyatthethrenstition",
+          "speaker": "accent:arabic4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these golfer as curtobringthese things with her from the store sixpooseoffreshnopiesfiethickslibesoflucies and maybe a snack for her of brother rob wealsometheaspersmoreblasticsmake and the bigtoyfrogforthegitsshe can scooplease thinks into three arredbacks and we will go metherm when they addistrainstation",
+          "speaker": "accent:arabic5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasecostedatascuretobringshis things with her from the starsixponsoffirstnotefreshsnowpeace by thickslapesofgoocheesandmabeasmakforher brother book we also need of smalblasticsnakeanabittoofrogfor the kits she gainscomesisthingsintostreeredbags and we will go meet met hers winesday athertwinstation",
+          "speaker": "accent:french1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasegoodstillaraschartobringthis thinks with the hererwithher fronlistoresixpose of fresh snow beast ofiveferthicksleps of ferblochesand the may be a snack before her brother bob reonsolentasmallplesticsnake and the avigdofrogforthekits she can'scooperthisthinks into theritoredredthbacksandthoughwerilgonitherwoodnesday at the twainstation",
+          "speaker": "accent:french2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please gosdellarasgowtobringthese sings wither from the stolsixpomsoffreshnothesewiththickslatsofthoucheesandmabeasneckforher brother but we also need a smalbesticsnake and a big tofrogfromfortherkisshecanscoopedthisethings into three red bags and we will go meet her when stared the twin station",
+          "speaker": "accent:french3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "prespleasecostellahastartobranthesethankoffifherfrotestarsixoonoffreshsnopiecefittickslaps of buches and mabeasnackforherbreadababwealsoneedthismallplasticismoplasicsnig and a big to frockfortheketh she come schoopidistinkintotoredebasandyouwill go met her waste a the trenstition",
+          "speaker": "accent:french4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bleasecostellaratshertobleantastewevelvfromthestorsixspondofreshnopies five thickslapsoffbluchese and may be is knock for her brother but we also need a small plasty snake and a betofrogforher for the gate she can scottesthingsintotheredbasandwewillgodmetherwhenestyattheturnstation",
+          "speaker": "accent:french5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please called stella ask her to bring these things with her from the store six spoons of flesh snowpeacefivesixslaps of blucheese and maybe a snack for her brother bob we alseneedasmallplesticsnake and a big tiflogforthekitsshe canscoopedthesestings into sleeledbags and we will go metowendsday at the twainstation",
+          "speaker": "accent:german1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cardsdellarascartebringthesethings with her from the store sixpornsafreshnopeacefitislaps of blue cheese and mabeusnackforabrotherbabweartonedustmoreplasticsnake in a big toy frog for the kids she canesculptothings into three red begs and will go meet her wentsdayadirattrainstation",
+          "speaker": "accent:german2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please callstellerashurtobringthesethings with her from the storsixponsafreshnowpeacefittisanslapsofblowgesandmareasnakeforhabrotherbobbeasoneedesmorblasticsnakenabigtofrockforthekitswecanscoopthis things into three redbagsandwewillgometerwensdaythetrandstation",
+          "speaker": "accent:german3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please callstellaaskherto bring these things with her from the store sixpoonsofferstnopiecefirefixslapsofflecheesandmaneasnackforherbrotherbopwealsometasmallplasisneginabegtiiefrockforthekit she can scoop these things into three red bag and we'll go meter when a theyattrainstation",
+          "speaker": "accent:german4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasecallstelleaskhertobring these things with her from the store six spoons a fresh snow peace five thick slaps of blucheese and maybeasnackeforhabrotherbobwealso need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her whenceday at the train station",
+          "speaker": "accent:german5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lisconstellaraskedhertobringthesethinkstataffrontestoresixponsorefishnorbeasefivetislapsorblogies and maybeastackoffsnackforerbrotherobothealsonedesmallblasticsnakeandabicdofrokforthegissheganschoolddestingsandothreelerdbasandevengometovencedyandagrinstition",
+          "speaker": "accent:hindi1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "fleececallstelleaskedherebring these things with her from the storsexplunsoffreshnopeacefofticslabsofblucheesandmaybeasfactforherbrotherbobwealsoledasmallplasticsnakeandabigtofrogforthekisshecanscoothesethinsitanthreered backs and will go manorwentstateatthetrainstation",
+          "speaker": "accent:hindi2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please callstelleaskher to bring these things fritherfrom the store sixpoolsoffreshsmokies five thickslabs of blucheese and may be a smack for her brother bob the alsonedesmallpasticsnake and a victory frogforthekits she can scoop these things into three deadbagsandyevilgometherovacilyatthelithad the trainstition",
+          "speaker": "accent:hindi3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "his cause telle ask her to ring these things with her from the store six foonsorefresh snowpeesefivetislapsofbuties and may be as mackforherbrotherbubwealso need a small plastic snake and a big tardrong for the kiss she canscovthesethings into three red backs and we will go meet her rednesday and the trainstition",
+          "speaker": "accent:hindi4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these constalaraskanbodingthesekingswither from the stror six oncearfreshsopiesfraitickslabsoffbluties and may be a snake for opertherubyousenewesmallplesticsnakeandabigbyfromforthegisshecasgothiskingsinthepleasedbasandwelgomikewentbeatebrinstition",
+          "speaker": "accent:hindi5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this case telarascuttobringthesesinserithher from the store sixispersoefreshesnowplice bywathickslepsofbruchesandmariasneckforherbrothersbureasonedtheasmofrustiesnake and abitoyproclackforthokisshe can sup secrofthescripthessinsintoderelatbesandtherealgometharasthereatthedransition",
+          "speaker": "accent:korean1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "besecostellarascotebringthesetheseredherprondestorsesupposabreasonopeacebythiselevesabluties and may be as newfolharroberbonwealsoneesesmorepastisnakandbigtoyfrogorthekesshekissegovethesethingsintothreeredbest and rewilommethomastheattetrastation",
+          "speaker": "accent:korean2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasecostellaasketoringyourseeing with her from the sorsesponafreshnopleasefiedfixelevofflucies and mabeusnoverhebrotherbutwealsonetasmallplasicsnakeandabetofrefortheketshkanscovetisingsintothreeredbasandwellwillgometherewhonisteyattetranstation",
+          "speaker": "accent:korean3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "placecostelaescuredtobringthese things met her from this door sixpensoreciousnovepastefivetislansoblocheesandmabeusnickforeherbrotherbupwealsonedusplucksmallplasticsnakeandabegtoyfrongforthekisshekansgotesthings into three redbesandwewilgometherwinsdayatthetranstations",
+          "speaker": "accent:korean4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella ask her to bring these things with her from the store sixposeoffreshsnowpeacefivestay out fivestickslausobluches and may be  a snake of pubratabove we also need a small pleasticsnake and the becoyfrogforthekits she can scoopedthis things into three red backs and we will go meet howensday at the train station",
+          "speaker": "accent:korean5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bolescolstella as hourthewinklifthinksthoisherefromthetstoresixpulsofreshnopiece five plateslapesofbuchies and may be a snake for her brother warmer peelsonitasmallplasticsnake and meekdayfulfrogforthekinshicanscoopthissinks infosity anbecksandtheyo'llgonitherewhentheathetanestation",
+          "speaker": "accent:russian1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "blesecallstellaaskeutobring this things with her from the store sixpolsoffresnapesewhyfixedslips of blue cheese and may be a snackforherbrotherbockwerealsonianasmallplasticsnake and the big toyfrogforthekeetsshecanschoolthestingsintothreeredbags and he will go need here wansdyanthetrainstation",
+          "speaker": "accent:russian2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castell has her to brain these things with half from this dark sixpoonsaffreshnalbeesfiesakeslabsoldbocheese and may be a snap for her brother bob thesonitismallglastesnakeandthebigtoyfrogforthegitsshe conscobelhisthings into three bags and we will go meet her one'sfathedrainstation",
+          "speaker": "accent:russian3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "a blescollestilla asked her dobedinenheistehinksevehearthroverstoodseekspulsorafferforish snow bet of five of itikarslaberorbelocheesandtomebeisneckfortherbotherbopewealsonetarsmoleblasticasnackand a big doifultoyforagefortofthekitsashecansscoopathesehinksintrothedeadredbigs and we weel go meet here sinsdayigotharthereinnastetion",
+          "speaker": "accent:russian4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bliscostellaraskheretobring these things with her from their store sixponsenfraofreshsnowpiersfivefislapsorblucheersofluches and may be a snackforherbrotherbub wellsonedasmallblasticsnakeandbeaktofrogformthekitsshecanscoopthisthinksintothreeredbacks and weillgomethinlanthey and entranstation",
+          "speaker": "accent:russian5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasegotstellaskahantobeingtherethinkisherfordestortesixpoofitsnowbeth fiveteeksslevsofbluchesimaybeasnickyforehendratherbobbywhen whelsewhenalsolidusasmoreglassicsnakingaabigatalfrageforekisshescomeshesgascothereistinkleintotherinterthehandbigsarewarwigometherwidneattisthingestheyshall",
+          "speaker": "accent:portuguese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasecostella as cortobringthistingswith her from the store six pools of fresh snow piece five thicksibserveblucheese and made his neck of her brother but we also it is marblasticsnake in a big time frog for the kids she can scoop these things into three red bags and rivewomether whenstheyathertrainstation",
+          "speaker": "accent:portuguese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cost our ask her to bring those things with her from this tore sixsisposeoffresh is no beast five this is lives of those of rociesand maybe as leg for her brother bob we alsonethesemaplasicisneck and a big tifrog for her keats she kinscorpthisthings into three red bags and we will meet her winsdayatthetrainstation",
+          "speaker": "accent:portuguese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "hiscostenitheadthereinthersfeenswithherfromthestar sixponsoffrestnorbisfiftyxrapsofblowshes and may be as neck for her brother but we also neathersmallparsisnake and the big to frawfromthekitchigansgosshaganscotthisfinsintothreeredbice and werilgomitherensteyaetrainstation",
+          "speaker": "accent:portuguese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "plescoldstellamascareto bring this things with her from the store sixponsaffreshsnowpiecefythickslamps of blushes and maybeisneckfor her brother bob here also nethesmallplestingsnake and the big stoyfrofrog for her that dirgives she can scoopertherthingswintethree ranbegsandwewell go meter with wensday at the train station",
+          "speaker": "accent:portuguese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "and please callstileascaldtobring devethings with her from astoresixpensaffrishsnowppearsfathythikslabsorblucheesand may be a snatforher brother bob the alsoninasmallasticslack and a big toy frog from the kit she cascoopthose things into three red bats and we will go meet how whencedeathertrainstith",
+          "speaker": "accent:japanese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please callsatelaascurtoblingthesesingswithhefrontestorsixpernsaffreshnapieswhilefislopsarbluechesand maybe earsnockfor her brother but we also needed small prossessmakeandabigpoyfulfrog for the kids shakenscooptheasingsintotheledbogsandwillwegodmeanherwindsteathetrainstation",
+          "speaker": "accent:japanese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "presecallsteaskhartobringthesethingswithherfromthestore sisponsaltefreshshipsnopiecefiewithicksbesovebutesandmaybeusnackforhorbratherbobwealsoneedusmoreplasticsnake and a big toyfrogforthekeeseshecascoptevisatthisthingsintothreered bags and well go meet her whestheyarethatrainstation",
+          "speaker": "accent:japanese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "but escalsitstillaraskohadobringdedsingslitehalfronderstoreshicesponsofreshnowsnopieceiveditiekivesisebsobrucies and he maybe asnackforherbatherpopwealsonethersmallprosticsnakeand a big dobrokfortheketshegainstgotisingsintesyletbutandweatlitgomeetherinzeattetrainstitie",
+          "speaker": "accent:japanese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castilla as cartoringthesebings with her from the store sixspoonsofresh snow peace five fislavesobluecheesesnanazerandmaybe as neck for her brotherbetwealso need a small plusticsnake and the beak to flockforthekisshecanscovethese things into three red beds and while womeether wensday at the train station",
+          "speaker": "accent:japanese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "thesecontelleraskedhertobringthesethingswatherfrontestarsixwonsafresnowbeethfriticslaps a blowtees and made as neck far humbrotabubeansolitlessmanlastisaseneckandanabictortfolfondedkitsegasgoothesethings into three red back and we beromither westenayatthedranspasion",
+          "speaker": "accent:vietnamese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lakeonisthensthennaiaveheartobraintheirpinswitherformustorsheputspoons of rofesnatesthefitanslaveblocheesandmaybesnafforherbroughtpoweansoonismalblackessnake and a bistorabrokanakisseconscroptthertainintothegreatbectandwewillwellmeathertowendaysandachanisation",
+          "speaker": "accent:vietnamese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these cardspellarashertoprintethingswith her fromstoresisparsoffresh snarpiecefatislapablochiandmaybeasnefarbronawarwearesoninasmyblasticsnake and a mist time froffatherkipsickascothese things into treredmackandwewilltomitherwasterendertestation",
+          "speaker": "accent:vietnamese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "blecostella as hot ring the things with her from a star sixponoffreshnobiest five takeslapoloshesiremaybe as neckforherbrotabletalsoneedofsmallblassisneck and mittowifranforthekiseshekinscourtlythingsintotreeredbesandwiwingomeher wensday of the train station",
+          "speaker": "accent:vietnamese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "leconsteilarathertowindistaste with her from the store is spose of frestnobisfightesslapofabluteaceandmaybeastedforherbroadebuvweasonitasmalblactessnetandabittofofortekisisikinscoopistingintoitreereadbesandleviolmissherwetheyadertainstatin",
+          "speaker": "accent:vietnamese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleasecosetherlaascertoblinthistingswithherfronthestorpsixposeoffresh slopes five tis slips of bluchesadmaryassinatforherbrothermuphealsonetasmallplesticsnake and a big tifrogforlikisshecan'scopthistinsintotoredbixed and wivellgometirelinstherettertranstation",
+          "speaker": "accent:turkish1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "goiscontselleasker ask her to binindistinsewhithitwithherformedthestoresixpessixsponsorfrasesnadisfivetiselapsotabitches and maybeasonakefordaboutbrother we also wealsonethersmallelasticsnakeantanabidetortfrofortekites she justcoopedhistemsintoatreebattremexand wegomiwhenastheyattethrenstation",
+          "speaker": "accent:turkish2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "thiscalstilliascortobring these thanks with the with her brought with her from these tore sixposeoffrashsnowpeacefiethink slaps of blue cheese and may be a snack for her brother but we alsonetasmallplasticsnakabitoyfrogforthekitsshecasscoophisthanksintothreeredbacksandwellgometherwestheat at the train station",
+          "speaker": "accent:turkish3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "descalstellarascortobeingthesethingswithher fromletstorsxposeoffreshonlppeacefisticslapsofblucheese and may be a snake for he rather but he also neathersmaplesicsnatandamittofrofondeketsshecanstcothesethingsentotteredbagsand we will go meet her renseatthethreensation",
+          "speaker": "accent:turkish4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "benesecallscalaispotebringdestinceitherfrontestorthis supposed or freshnorpiecefitingslapofwilches and mabesnakedfor her brother bob the alsonneithersmallglasticsnackandabeingtoofrogfordeketsshecanscotthestingsintotheintothreeredbackbegandevingomeethervenistheyathedranstation",
+          "speaker": "accent:turkish5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        }
+      ],
+      "word_edit_counts": {
+        "substitutions": 630,
+        "deletions": 2567,
+        "insertions": 6,
+        "matches": 943
+      },
+      "character_edit_counts": {
+        "substitutions": 2937,
+        "deletions": 3542,
+        "insertions": 500,
+        "matches": 13981
+      },
+      "pipeline_real_time_factor": 0.19649163973361458,
+      "by_corpus": {
+        "SpeechAccentArchive": {
+          "examples": 60,
+          "wer": 0.773671497584541,
+          "cer": 0.3411045943304008
+        }
+      },
+      "by_dialect": {}
+    },
+    "word_w0.5_b0.5_la_o3_books": {
+      "wer": 0.5036231884057971,
+      "cer": 0.256158357771261,
+      "decode_elapsed_s": 366.8440605450887,
+      "lm_weight": 0.2,
+      "token_reward": 0.2,
+      "word_weight": 0.5,
+      "word_bonus": 0.5,
+      "word_lookahead": true,
+      "word_oov_penalty": 3.0,
+      "rows": [
+        {
+          "file": "data/speech_realworld/audio/accent/spanish1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these castell as heard to ring these things with her from the store six as pol or freshest no piece fie that as love of blocheese a mabry as nick for her brother but we also need is more base is nak and a big toy frock for the kis she can't scoop this thing into the red backs and we will go met her quest they and the train station",
+          "speaker": "accent:spanish1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "place costal ask her to brain these things with her from the star see spoons of rations now beast fie five the slaps of lutes and may be as neck for her brother but we also meant as more blaste snake and a bid to from frog for the gets she can scoop this thence into three direct max and we will go meet her whence they and a train station",
+          "speaker": "accent:spanish2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lest call tale as her to win these things with her from the star six spot of fresh as now beans i thinks a slaps of blushes and many as back for her brother bob we also either as my blasi is madam be to frog for the kids she can scoop this these things in toler bread bags i we will we we go meet her was they at the praise",
+          "speaker": "accent:spanish3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "pleased cold as sailor as her spring these things with her with her from that thor six sport of each snow piece five things as taps of blow she's in may be as lack for her brother for he sun it a smo blastic is nothing a big toy fro for that it she king is co these things into three red bats and we go meet there made her wins that at the tain histation",
+          "speaker": "accent:spanish4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/spanish5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella ask her to bring these things from ask you to bring these things with her from the store six ponds of fresh snow peace five this lives of blue cheese and made us not for her brother bob will so need a small plastic snake and the big toy frog for the kids she can scoop these things into three red backs and we will go meet her when stay at the train station",
+          "speaker": "accent:spanish5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please course tell ask her to bring the things with her from the store sixpence of red snow pies fat this laps of blocheese and made as nat for her brother bob we also need a small plastic snake and a big to frog from the cave she can scope the things into three red backs and we will go meet her was the add the tree station",
+          "speaker": "accent:mandarin1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cause della ask her to bring the things with her from the store sixpes of fresh snow peas five this slaves of blow cheese and the maybe as neck for her brother but we also need a small plastic snake and a big to frog for her for the keets she kins coop these things into sere red backs and will go meet her when day at their chantation",
+          "speaker": "accent:mandarin2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella asked her to bring these things with her from the store six spots of fresh snow piece five thick slabs of boches and maybe us take for her brother but we also need a small plastic as nat as lake for a bit and a bed poy frog for the kites she can scoop those things into three red backs and we will go meet her whence they either their tween station",
+          "speaker": "accent:mandarin3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please course aller as her to bring the slings with her from astor six sponsor brash no peace five this lapse of blue cheese and may be a snake for her brother bob we also need as marblasticsnake and a big to frog for the kids she can scoop the things into try ret backs and we will go meet her was day at the train station",
+          "speaker": "accent:mandarin4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/mandarin5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castella as her to bring his teens  is her from store six prince as points of a fresh snow piece five stick slips of a blue cheese and a maybe as nag for her brother bob the one the small place this make and the big a toy frog for the keys she case cold this since into sweet bride bags and a very got met her men's they at a tree station",
+          "speaker": "accent:mandarin5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "lease can still as care to lang this things with her for the start six spoor fresh snow best five fixed lip of bloches and may be as naked for had  other but we also need a small blastic snake and the make to rag for other is she lance cop this things and to the arid bags and we will go meter one is the at the den station",
+          "speaker": "accent:arabic1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please called still ask her to bring these things with her from the store six pose of fresh no peace five thick slabs of blue cheese and may be a snack for her brother bob we also need a small plastic snake and a big toy frog for the kid she can scoop these things into the three red bags and we will go meet her when stay at the train station",
+          "speaker": "accent:arabic2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this a still still ask her to bring lease things with her from the store six points of fresh snow piece fight this loves of low cheese and may be a snack for her brother but he also need a small plastic snack and big toy frog for the kids or a kits she can so these things into her it begs and we will go ned meter on his day at the throne station",
+          "speaker": "accent:arabic3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please god still asked her to bring these things with her from the star six spoons or fresh no peace by fix laps of flutes and may be as not for her brother book well some us more plastic snake at the victor fro for of the kits she cans cove these things into the red bags and we go met her when as they at the three station",
+          "speaker": "accent:arabic4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/arabic5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these go far as cur to bring these things with her from the store six pose of fresh no piece i thick slaves of lucie and maybe a snake for her of brother rob weal so need asperse more blastic snake and the big toy frog for the kids she can school lease thinks into three a red backs and we will go meet her when they addistrainstation",
+          "speaker": "accent:arabic5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please coster at as are to bring his things with her from the start six points of first no fresh snow peace by thick slabs of gootes and may be as make for her brother but we also need a small lasting and a bit to a frog for the kits she gains comes his things into three red bags and we will go meet met hers when his day at the twin station",
+          "speaker": "accent:french1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please god still ask her to bring this thinks with her or with her from lister the six pose of fresh snow beast of a er thick slips of for loches and the may be a snack before her brother but reason as malplesticsnake and a big do frog for the kits she can't scope this thinks into the torered the backs and though we will go met her witness day at the twin station",
+          "speaker": "accent:french2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castella as go to bring these sings wither from the stars expose of fresh not these with thick slabs of the cheese and may be as neck for her brother but we also need a small bestic snake and a big to a frog from father cats she can scooped these things into three red bags and we will go meet her when stared the twin station",
+          "speaker": "accent:french3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "price please castelar haste to bring these think of it her from the star six one of fresh snow piece fittislaps of butes and mabeesnack for her bread a babe he also knew the small plastic as maplesicsnig and a big to frock for the keys she come school is thank into two a red backs and you will go meet her was a the trentition",
+          "speaker": "accent:french4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/french5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castilla as her to bleed as the wheel from the star six son of fresh no pies five this slaps of blue cheese and may be is not for her brother but we also need a small pasty snake and a betofrog for her for the gate she can scoop these things into the red bat and we will god met her west at the turn station",
+          "speaker": "accent:french5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please called stella ask her to bring these things with her from the store six spoons of flesh snow piece five six slaps of blucheese and maybe a snack for her brother bob we also need a small plastic snake and a big time log for the kids she can scoop these things into sleep let bags and we will go me to wensday at the tent station",
+          "speaker": "accent:german1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cards della as a to bring these things with her from the store sixporns a fresh no peace five is laps of blue cheese and maybe as neck for a brother bob we are tone thus more plastic snake in a big toy frog for the kids she can sculptor things into three red begs and will go meet her when stay a direct train station",
+          "speaker": "accent:german2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castellar ask her to bring these things with her from the store six bonds afresh no peace five this and slaps of bloges and may be as naked for a brother bob be as a need as more blasticsnaken a big to frock for the kids we can scoop this things into three red bags and we will go me to  whence day the train station",
+          "speaker": "accent:german3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castella ask her to bring these things with her from the store six spoons of first no peace for that slaps of blue cheese and many a snack for her brother but we also met a small places nag in a big tie frock for the kid she can scoop these things into three red beg and well go met her when a they at train station",
+          "speaker": "accent:german4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/german5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella ask her to bring these things with her from the store six spoons a fresh snow peace five thick slaps of blue cheese and may be a snake for a brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her whence day at the train station",
+          "speaker": "accent:german5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this costell asked her to bring these things that of from the store six pons or first nor beast five this lips or logis and maybe a stack of a snack for her brother but the also need a small blastic snake and a big do frock for the kins she can school these things and do three were backs and even go met a tense day and a grin station",
+          "speaker": "accent:hindi1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella asked her i bring these things with her from the stores exploits of fresh no peace of the slabs of blue cheese and maybe as fact for her brother but we also need a small plastic snake and a big toy frog for the kiss she can scoop these things in a three red backs and will go man or when state at the train station",
+          "speaker": "accent:hindi2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella ask her to bring these things wither from the store six pools of fresh smokes five this laps of blucheese and may be a smack for her brother bob he also need a small plastic snake and a victory frog for the kiss she can scoop these things into three dead bags and even go meet her  aside at the it had the train station",
+          "speaker": "accent:hindi3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "his cause tell ask her to ring these things with her from the store six funds of fresh snow piece five six lapse of busies and may be as mack for her brother but we also need a small plastic snake and a big told rang for the kids she can scot these things into three red backs and we will go meet her redness day and the train station",
+          "speaker": "accent:hindi4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/hindi5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these gone stale as a boding these kings wither from the store six once or fresh sobs frate slabs of blue ties and may be a snake for he peter but you a new a small plastic snake and a bit by from for the cis she case of this kings in the pleased back and well go mike went to be at the brinstition",
+          "speaker": "accent:hindi5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this case there as cut to bring these sing seeth her from the store sixispersoefres she snow please by a thick slips of brooches and maria as neck for her brother a hears need the esmo as the snake and a big toy pro pluck for the kit she can so secret the scope the sins into there lades and the real goin heart as there at the transition",
+          "speaker": "accent:korean1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bes castella as cato bring these these it her from the store see suppose a reason of peace by this leaves of blue ties and may be as near her rather but we also need us more pasty snake and big toy frog or the keys she kissed god these things into three red best and we will tom met he as they at the train station",
+          "speaker": "accent:korean2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please costella asked to ring you seeing with her from the sir sexponafresh no please fit fix lip of bluches and made us never her brother but we also it a small places make and that be to fro for the cat she canst cove the sense into three red bags and well will go me here when as they at the transitation",
+          "speaker": "accent:korean3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "place case there asked to bring these things met her from this door sixpence of recess not peace five this lens of bloches and mabeusnickfore her brother but we also need us pluck small plastic snake and a big toy frog for the kits she canst go these things into three red best and we will go met her wensday at the train station",
+          "speaker": "accent:korean4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/korean5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella ask her to bring these things with her from the store six pose of a fresh snow peace five stay out five sticks last of bluches and may be  a snake of pobratabove we also need a small plastic snake and the big o frog for the kids she can scoop his things into three red backs and we will go meet hot when stay at the train station",
+          "speaker": "accent:korean5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "blest calls tell as her the wink life thinks to his her from the store six pulse fresh no peace five plate slaves of cheese and may be a snake for her brother warmer peel on it a small plastic snake and make to for frog for the king she can scoop this sinks into city and backs and the you'll go with her when they ate ten station",
+          "speaker": "accent:russian1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call stella asked her to bring this things with her from the store six pulse of fresno peace why fixed slips of blue cheese and may be a snack for her brother but were also ne a small plastic snake and the big to rog for the keets she can school this things into three red bags and we will go ned here waste and the train station",
+          "speaker": "accent:russian2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castell has her to bring these things with half from this dark six bones of fresh notes five sake slabs and i cheese and may be a snap for her brother bob those on it a small blasted snake and the big toy frog for the kids she console these things into three bags and we will go meet her ones at the drain station",
+          "speaker": "accent:russian3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "a blescollestilla asked her to bed in he is the his eve heard from very stood seeks pulse after foresh snow bet of five of it a slave of belochees and to me be sneforher bother book we also need to a small blastic a snack and a bit do for to for age fort of the kits a she can  school but a these hinks into headered biggs and we we go meet her instead that the rain stetion",
+          "speaker": "accent:russian4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/russian5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bliss castella ask her to bring these things with her from their store sixponsenfra of fresh snow piers five this slips or bluchers of loches and may be a snake for her brother bob we also need a small plastic snake and beak to frog form the kits she can scope this thinks into three red backs and we all go mad for him and they and entranstation",
+          "speaker": "accent:russian5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please costell ask a han to being there think as her form distorted six po of fine beth five tess labs of loches i may be as nice for hand rather bobby when we sat when as ned us as more blastic snaking at a big tall frageforlikes she s gone she is case there is tinkle into the enter the hand begs are are we go met her with me at this thing is they shall",
+          "speaker": "accent:portuguese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castella as court bring this things with her from the store six pools of fresh snow piece five thick besove blue cheese and made his neck of her brother but we also it is maplesticsnake in a big time frog for the kids she can scoop these things into three red bags and rival we met her when they at the train station",
+          "speaker": "accent:portuguese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cost our ask her to bring those things with her from this or six is pose of fresh is no beast five this is lives of those of bothies and may be as leg for her brother but we also need the small blasi is neck and i beg i frog for her kits she can scope this things into three red bags and we will met her wings day at the train station",
+          "speaker": "accent:portuguese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "his case then it had the brain this fiends with her from the star sixpence of fresh nobis fifty lips of blushes and may be as neck for her brother bob we are so near her small basis make and the big to frow from the kit she gains goose she gains court this fence into three red vice and we go met her and they ate train station",
+          "speaker": "accent:portuguese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/portuguese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "was cold still am as care to bring this things with her from this tore sixpons of fresh snow piece by thick lamps of blushes and may be as neck for her brother bob here also need the small blasting snake and the big story from frog for her that decies she can scoop the things went three ran bags and we will go meter with wensday at the train station",
+          "speaker": "accent:portuguese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "and please castile as card to bring these things with her from the store sixpence of fresh snow peers for the thick slabs of blue cheese and may be a snap for her brother bob we also in a small blastic slack and a big toy frog from the kit she cast cook those things into three red bats and we will go meet how whence day at the trains it",
+          "speaker": "accent:japanese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call sate ascertabling these things with her from the store sixpence of fresh napes while the slopes a blue chase and may be ears not for her brother but we also need a small protects snake and a big pool frog for the kids she on scoop the sings into the lad bogs and will we go mean her winds that at the train station",
+          "speaker": "accent:japanese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please call the as hard to bring these things with her from the store six spoons all the fresh ships no piece five thick saves over bites and maybe us neck for her brother bob we also need us more plastic snake and a big toy rog for the keys she cascope these his things into three red bags and well go meet her when they are the train station",
+          "speaker": "accent:japanese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "but his case still as to her to bring did sings with a half round a store she casperns of fresh now no piece his idea of six sobs or bruces and the maybe a snack for her brother pop we also need her small prostic snake and a big took for the kit she cast go the sins into sy let but and we lit go meet her winter at the trains disa",
+          "speaker": "accent:japanese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/japanese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please castilla as cared to bring these things with her from the store six spoons of fresh snow peace five fix loves of blue cheese sam as and may be as neck for her brother but we also need a small plastic snake and the beak to flock for the kiss she can scope these things into three red beds and while  meet her when stay at the train station",
+          "speaker": "accent:japanese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these can tell asked her to bring these things with her from a star six was a fresno the fritic slaps a blow tes and made as neck far hum rode be the answer lies man laste asked neck and  a bit to founded kit against god these things into three red back and we were met her west day at the translation",
+          "speaker": "accent:vietnamese1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "blake on his then as than i ate her to brain their pains with her form as tore she put spoons of offers no tis the fitanslaved bloches and may be no for her brought a well soon as small blackest snake and a big dora brook and a case she can't scrope the pain into the great back and we will well met her to went as and a can satin",
+          "speaker": "accent:vietnamese2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "these cards fellar as he to pring the things with her from store sipos of fresh small piece fate slave a bloc and may be as not far broader we are son in as my blastic snake and a mist time fro father keep sick as cup these things into try red back and we will to mit her was the ender to station",
+          "speaker": "accent:vietnamese3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "because ella as he to ring the things with her from a star six on a fresh no beast five takes lap of loches there may be as neck for her brother be also need of small glasses neck and a mat to  fra for the kiss she cans courtly things into tree red bes and  wingo me her when day of the train station",
+          "speaker": "accent:vietnamese4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/vietnamese5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "a constella at her the indes taste with her from the store is space of first no best fight it slap of a blue tease and may be as tear her broad above the solid as more blades snap and a bit to for fate is i sit in scoop his tin into a tee read bess and leave miss her with they ate translation",
+          "speaker": "accent:vietnamese5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish1.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "please cause the la ascertain this things with her from the store six pose of fresh slopes five tis slips of bluchers and many assinec for her brother up he also need a small plastic snake and a big to frog for likes she can scope this thinks into the fixed and we el go meter in the atter transpation",
+          "speaker": "accent:turkish1",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish2.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "but is count tell ask her ask her to be indistinct with it with her formed the store sixpence six spans or face snakes five to soups of the bites and may be a naked about brother we also reasoned the small last i snake and in a bed to fro to kites she just cooped his times into a tree back to max and we go mit when as they at the three station",
+          "speaker": "accent:turkish2",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish3.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "this castilla ask or to bring these thinks with the with her brought with her from these tore sixpence of fresh snow peace five think slaps of blue cheese and may be a snack for her brother but we also need a small plastic snake a big toy frog for the kids she cases cook is thanks into three red backs and we will go met her when the at at the train station",
+          "speaker": "accent:turkish3",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish4.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "disco stella as got being these things with her from it store spot of fresh on peace fistic slips of bluchies and may be a snake for he brother but he also need a small place nat and amid to fromontekets she cast cup these thing seen to the red backs and we will go meet her went at the three sation",
+          "speaker": "accent:turkish4",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        },
+        {
+          "file": "data/speech_realworld/audio/accent/turkish5.wav",
+          "reference": "please call stella ask her to bring these things with her from the store six spoons of fresh snow peas five thick slabs of blue cheese and maybe a snack for her brother bob we also need a small plastic snake and a big toy frog for the kids she can scoop these things into three red bags and we will go meet her wednesday at the train station",
+          "hypothesis": "bones call scale as poe bring distinct at her from the start this supposed or fresh nor peace fitin slap of withes and maybe a snake for her brother but the also either small glasses neck and a being to a frog for the kits she can't cut these things into the into three red back begs and even go meet her when as they at the train station",
+          "speaker": "accent:turkish5",
+          "corpus": "SpeechAccentArchive",
+          "dialect": null
+        }
+      ],
+      "word_edit_counts": {
+        "substitutions": 1720,
+        "deletions": 166,
+        "insertions": 199,
+        "matches": 2254
+      },
+      "character_edit_counts": {
+        "substitutions": 2739,
+        "deletions": 1509,
+        "insertions": 993,
+        "matches": 16212
+      },
+      "pipeline_real_time_factor": 0.20776332624461408,
+      "by_corpus": {
+        "SpeechAccentArchive": {
+          "examples": 60,
+          "wer": 0.5036231884057971,
+          "cer": 0.256158357771261
+        }
+      },
+      "by_dialect": {}
+    }
+  },
+  "lm_order": 5,
+  "word_lm_order": 3,
+  "word_lm_path": "data/lm/librispeech_word3.npz",
+  "word_lm_sha256": "ae7791fed78e662afdf6e2bfd0b5504884073215a6b91ed318ca71f7b793624e",
+  "word_lm_info": {
+    "corpus": "https://www.openslr.org/resources/11/librispeech-lm-norm.txt.gz",
+    "corpus_sha256": "927d47656638c2ca93566640e56bcbeb2aa4ca237b8490fe1eff7d6e610a53c7",
+    "corpus_words_used": 199999081,
+    "corpus_sentences_used": 9981353,
+    "corpus_sentences_dropped_for_overlap": 32,
+    "overlap_rule": "sentence equal to, or sharing 8 consecutive words with, an excluded manifest sentence",
+    "excluded_manifests": {
+      "data/speech_promotion/clean.tsv": "42c55b8143956453c2545ac2b3cdde54f2b95d891f6094d6312bb6aec40d4af8",
+      "data/speech_promotion/other.tsv": "283d556699f29eb3c47f4886a5a94ecd1a666048298aab7dd080172a1654f581",
+      "data/speech_scale/fresh_test/test.tsv": "8e84cc1b9976fd31e8562a2f891d89815c38e47f423a2900ef159289de23978b",
+      "data/speech_challenge/test.tsv": "18fc1dcab964cf4549693e7c01fef2dc03143dff58744522061673fbfd830c44",
+      "data/speech_realworld/accent_native.tsv": "852c9ca437b756f5e8c4cd9ec7e53611b06748d384dd69d10fd0c5d7715b4f8b",
+      "data/speech_realworld/accent_l2.tsv": "1fa9482a22055b0cfd219818b66a17dd70aefa83c66854f7a0856dd0a756619e",
+      "data/speech_realworld/fleurs.tsv": "397da2d43df44a5492dabbc2e067170fd0cb118c86a8c36921e812496ae42f2a",
+      "data/training/asr_swan_980_x8/dev.tsv": "f2a9770fc43f2d54d9406af83b767f4d6075382664580eb1163ad9eeedb23659",
+      "data/speech_scale/980h/dev.tsv": "efb8020d7eb2b0236a0adc9b910e8e18cb788d303b1d050c4a0d23ae541aa208"
+    },
+    "transcripts": {
+      "data/speech_scale/980h/train.tsv": "172c429a345aed34186f6d362257897f0d8bc99749d1c0614912269e4725106c"
+    },
+    "vocab": 215920,
+    "min_count": 2,
+    "normalization": "english"
+  },
+  "lm_build_elapsed_s": 84.1968430809211,
+  "acoustic_and_feature_elapsed_s": 53.827759822132066,
+  "speaker_disjoint_from_training": true,
+  "evaluation_metadata_sha256": "c5733bf369b7af0055d7c3367bf00f837ab6d43675db4556893b885919909034",
+  "evaluation_metadata_sources": [
+    {
+      "path": "data/speech_realworld/metadata.jsonl",
+      "sha256": "c5733bf369b7af0055d7c3367bf00f837ab6d43675db4556893b885919909034"
+    }
+  ],
+  "audio_seconds": 2024.7645625,
+  "device": "cpu",
+  "threads": 4,
+  "parameters": 4779233,
+  "synthetic_noise": null,
+  "limits": "CTC probabilities + optional training-only character and word n-gram backoff scores. No dictionary correction or pretrained weights. Decoding time excludes cached acoustic inference. Select settings on development only; limited English read-speech."
+}
