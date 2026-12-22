@@ -1,0 +1,68 @@
+{
+ "source": "https://huggingface.co/datasets/facebook/voxpopuli",
+ "license": "CC0 1.0",
+ "clips": {
+  "train": 63999,
+  "test": 1842,
+  "accented": 8387
+ },
+ "hours": {
+  "train": 150.7,
+  "test": 4.93,
+  "accented": 26.53
+ },
+ "speakers": {
+  "train": 333,
+  "test": 286,
+  "accented": 364
+ },
+ "dropped": {
+  "train": {
+   "speaker_in_test_sets": 46252,
+   "unknown_speaker": 64249,
+   "duration": 7965,
+   "empty_text": 16,
+   "unspellable_text": 1
+  },
+  "test": {},
+  "accented": {}
+ },
+ "report_samples": {
+  "accented": {
+   "clips": 600,
+   "hours": 1.9,
+   "per_accent": {
+    "en_es": 40,
+    "en_nl": 40,
+    "en_sk": 40,
+    "en_cs": 40,
+    "en_fi": 40,
+    "en_ro": 40,
+    "en_hu": 40,
+    "en_et": 40,
+    "en_lt": 40,
+    "en_de": 40,
+    "en_fr": 40,
+    "en_pl": 40,
+    "en_sl": 40,
+    "en_it": 40,
+    "en_hr": 40
+   }
+  },
+  "test": {
+   "clips": 500,
+   "hours": 1.4
+  }
+ },
+ "policy": "Report-only test samples; their speakers and the full test split's are kept out of training.",
+ "combined": {
+  "previous": "data/speech_scale/980h",
+  "counts": {
+   "train": 356331,
+   "dev": 175,
+   "test": 169
+  },
+  "voxpopuli_train_clips": 63999,
+  "voxpopuli_train_hours": 150.7
+ }
+}
