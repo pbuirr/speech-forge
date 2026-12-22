@@ -137,6 +137,10 @@ Fourfold reduction leaves 25 output frames per second, and CTC needs one per cha
 
 Training can mix three waveform effects into each draw, each with its own probability (`linguaforge/speech/wave_augment.py`): background noise at a random speech-to-noise ratio (`--noise-prob`, `--noise-snr 5 20`), room echo from a random impulse response aligned on its direct path (`--reverb-prob`), and telephone audio: 8 kHz, 300-3400 Hz, 8-bit mu-law (`--phone-prob`). `download_rirs_noises.py` fetches OpenSLR 28 (Apache 2.0) and writes `data/augment/rirs.txt` (simulated rooms) and `noises.txt` (point-source noises) for `--rir-list` and `--noise-list`. The effects change on every draw, so they need `--no-train-feature-cache` and `--samples-per-epoch`; draws come from torch's per-worker generator, so a run repeats under the same seed. The settings are stored in the checkpoint and a resume must match them. Evaluation audio is never altered.
 
+## Noisy test set
+
+`prepare_noisy_english.py` copies each promotion clip once under one of four conditions in turn: recorded background noise at 0-15 dB, a recorded room, telephone audio, or room plus noise. The noises and rooms are the real recordings in OpenSLR 28 (`real_rirs_isotropic_noises`), which training never uses; training draws only simulated rooms and point-source noises. Draws are fixed by the seed and the clip's position, and the set is frozen: a rebuild that would change the audio stops. It shows whether noise training helps on audio the clean sets can't represent. Until the promotion rule is changed to include it, it is reported only.
+
 ## Improving the model over time
 
 A new model only replaces the one the app uses if it does clearly better on the **promotion set**. The test sets are kept for reporting and never decide. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.
