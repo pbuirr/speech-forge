@@ -43,8 +43,21 @@ def read_pcm_wav(payload: bytes) -> np.ndarray:
 
 
 class LocalCTCRecognizer:
-    def __init__(self, checkpoint: Path, tokenizer: Path, language: str):
+    def __init__(
+        self,
+        checkpoint: Path,
+        tokenizer: Path,
+        language: str,
+        bias_file: Path | None = None,
+        corrections_dir: Path | None = None,
+    ):
+        """``bias_file``: the user's own names and places, one a line; with the
+        installed decoder's ``bias_boost`` the recogniser favours them, plus
+        words the user typed in corrections (``corrections_dir``) that the
+        model had missed. Both are re-read when they change."""
         self.checkpoint, self.tokenizer_path, self.language = checkpoint, tokenizer, language
+        self.bias_file, self.corrections_dir = bias_file, corrections_dir
+        self._bias_key, self._bias = None, None
         self._runtime = None
         self._checkpoint_sha256 = None
         self._lock = threading.Lock()
@@ -63,6 +76,29 @@ class LocalCTCRecognizer:
             else "Local CTC unavailable: install your trained checkpoint and matching tokenizer.",
             "format": "16 kHz, 16-bit PCM WAV; mono or stereo; up to 30 seconds",
         }
+
+    def _bias_list(self, tokenizer, word_lm):
+        """The current bias list, rebuilt only when its source files change."""
+        from linguaforge.speech.bias import BiasList, corrected_words
+
+        files = [self.bias_file]
+        if self.corrections_dir is not None:
+            files.append(Path(self.corrections_dir) / "metadata.jsonl")
+        key = tuple(
+            (str(f), f.stat().st_mtime_ns) if f is not None and f.is_file() else None for f in files
+        )
+        if key != self._bias_key:
+            lines = []
+            if self.bias_file is not None and self.bias_file.is_file():
+                lines = self.bias_file.read_text(encoding="utf-8").splitlines()
+            if len(files) > 1:
+                known = getattr(word_lm, "index", None)
+                lines += list(
+                    corrected_words(files[1], self.language, tokenizer.normalization, known=known)
+                )
+            self._bias = BiasList.from_lines(lines, tokenizer.normalization) if lines else None
+            self._bias_key = key
+        return self._bias
 
     def transcribe(self, samples: np.ndarray) -> str:
         from linguaforge.speech.models import build_model
@@ -157,6 +193,10 @@ class LocalCTCRecognizer:
                 mel = torch.from_numpy(log_mel_spectrogram(samples)).unsqueeze(0)
                 logits = model(mel)
                 if decoder:
+                    boost = decoder.get("bias_boost", 0.0)
+                    if not 0 <= boost <= 10:
+                        raise ValueError("Invalid speech decoding configuration")
+                    bias = self._bias_list(tokenizer, word_lm) if boost else None
                     return beam_decode(
                         logits,
                         tokenizer,
@@ -169,5 +209,8 @@ class LocalCTCRecognizer:
                         word_bonus=decoder.get("word_bonus", 0.0),
                         word_lookahead=bool(decoder.get("word_lookahead", False)),
                         word_oov_penalty=decoder.get("word_oov_penalty", 0.0),
+                        prune_margin=decoder.get("prune_margin"),
+                        bias=bias,
+                        bias_boost=boost,
                     )[0].strip()
                 return greedy_decode(logits, tokenizer)[0].strip()

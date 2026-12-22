@@ -69,3 +69,28 @@ def test_modes_name_a_word_model_built_from_books(trained, tmp_path, monkeypatch
     modes = set(json.loads((tmp_path / "a.json").read_text())["metrics"])
     assert {"word_w0.5_b1_books", "word_w0.5_b1_la_o3_books"} <= modes
     assert "word_w0.5_b1" not in modes
+
+
+def test_nbest_oracle_and_bias_modes(trained, tmp_path, monkeypatch):
+    from scripts.speech import evaluate_speech_decoding as evaluate
+
+    data, run = trained
+    lists = tmp_path / "lists.json"
+    lists.write_text(json.dumps({"303-1-1.wav": ["hello"]}), encoding="utf-8")
+    argv = ["evaluate", "--directory", str(run), "--manifest", str(data / "test.tsv")]
+    argv += ["--mode", "lm02", "--split", "nb", "--beam-width", "8", "--nbest", "4"]
+    argv += ["--bias-lists", str(lists), "--bias-boosts", "1"]
+    monkeypatch.setattr(sys, "argv", argv + ["--output", str(tmp_path / "a.json")])
+    evaluate.main()
+    report = json.loads((tmp_path / "a.json").read_text())
+    assert set(report["metrics"]) == {"lm02", "lm02_bias1"}
+    plain, biased = report["metrics"]["lm02"], report["metrics"]["lm02_bias1"]
+    assert plain["oracle_wer"] <= plain["wer"] and plain["beam_width"] == 8
+    assert 1 <= len(plain["rows"][0]["nbest"]) <= 4
+    assert sum(plain["oracle_rank_counts"].values()) == 1
+    assert biased["bias_boost"] == 1 and plain["bias_boost"] == 0
+    assert report["bias_list"]["per_clip"] is True
+    no_list = [x for x in argv if x not in ("--bias-lists", str(lists))]
+    monkeypatch.setattr(sys, "argv", no_list + ["--output", str(tmp_path / "b.json")])
+    with pytest.raises(SystemExit):  # a boost needs a list
+        evaluate.main()

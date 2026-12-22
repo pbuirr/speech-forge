@@ -30,7 +30,11 @@ from linguaforge.linguistics.grammar import GrammarChecker
 from linguaforge.linguistics.language_detector import LanguageDetector
 from linguaforge.linguistics.morphology import MorphologyEngine
 from linguaforge.linguistics.register import register_notes
-from linguaforge.linguistics.understanding import LinguisticPipeline, morphology_payload, grammar_payload
+from linguaforge.linguistics.understanding import (
+    LinguisticPipeline,
+    morphology_payload,
+    grammar_payload,
+)
 from linguaforge.linguistics.conjugation import (
     conjugate,
     lookup_form,
@@ -55,6 +59,8 @@ from linguaforge.speech.corrections import count as count_corrections, save_corr
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DECK_PATH = PROJECT_ROOT / "data" / "decks" / "web.json"
 CORRECTIONS_DIR = PROJECT_ROOT / "data" / "speech_corrections"
+# The user's own names and places, one a line; the recogniser favours them.
+NAMES_FILE = PROJECT_ROOT / "data" / "speech_names.txt"
 PORT = 8765
 # A 2 MB WAV is about 2.7 MB as base64 inside JSON (speech corrections).
 MAX_JSON_BYTES = 3 * 1024 * 1024
@@ -67,6 +73,8 @@ local_asr = LocalCTCRecognizer(
     PROJECT_ROOT / "checkpoints" / "best.pt",
     PROJECT_ROOT / "checkpoints" / "best.tokenizer.json",
     "en",
+    bias_file=NAMES_FILE,
+    corrections_dir=CORRECTIONS_DIR,
 )
 
 # Parallel corpora for statistical lexical fallback — one TSV per language pair.
@@ -948,7 +956,13 @@ def main() -> None:
     )
     if NMT_DEVICE == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA is not available; use --nmt-device cpu")
-    local_asr = LocalCTCRecognizer(args.asr_checkpoint, args.asr_tokenizer, args.asr_language)
+    local_asr = LocalCTCRecognizer(
+        args.asr_checkpoint,
+        args.asr_tokenizer,
+        args.asr_language,
+        bias_file=NAMES_FILE,
+        corrections_dir=CORRECTIONS_DIR,
+    )
     for resource in morph.load_resources(args.linguistic_resources):
         print(f"Loaded {resource['language']}: {resource['forms']} corpus-attested forms")
     for language in morph.tagger.load_calibrations(args.linguistic_resources / "calibration"):

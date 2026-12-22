@@ -1,7 +1,8 @@
-"""Import VoxPopuli English (European Parliament speeches, CC0) for training and reporting.
+"""Import VoxPopuli (European Parliament speeches, CC0) for training and reporting.
 
 Reads the Parquet files of facebook/voxpopuli on Hugging Face, downloaded into
---raw as en/train-*.parquet, en/test-*.parquet and en_accented/test-*.parquet,
+--raw as <lang>/train-*.parquet, <lang>/test-*.parquet, optionally
+<lang>/validation-*.parquet and (English only) en_accented/test-*.parquet,
 and writes 16 kHz FLAC plus manifests to --output:
 
 - train.tsv:     every usable training clip. Speakers who appear in the English
@@ -12,8 +13,17 @@ and writes 16 kHz FLAC plus manifests to --output:
                  in accented_full.tsv).
 - metadata_test.jsonl: test and accented records only, for scoring models
                  trained on VoxPopuli.
-- test.tsv:      report-only sample of --test-sample clips of the English test
-                 split (test_full.tsv has all of it).
+- test.tsv:      report-only sample of --test-sample clips of the test split
+                 (test_full.tsv has all of it).
+- dev.tsv:       the validation split, when present, for choosing settings.
+                 Its speakers are kept out of training too.
+
+--language picks the language (en, es, ...); the tokenizer must use the
+matching alphabet. For Spanish, digits are spelled out where the reading is
+certain (linguaforge.speech.numbers_es) and the clip is dropped otherwise.
+--hold-out-speakers takes metadata files of other test sets (for example the
+English VoxPopuli test metadata) whose speakers must also stay out of
+training, so one bilingual model can be scored on both languages.
 
 Clips whose normalized transcript has characters the model can't spell
 (digits, symbols) are dropped, as are training clips outside
@@ -43,6 +53,7 @@ sys.path.insert(0, str(ROOT))
 import soundfile as sf  # noqa: E402
 
 from linguaforge.speech.corpus import lexical_normalization_loss, load_metadata  # noqa: E402
+from linguaforge.speech.numbers_es import spell_numbers  # noqa: E402
 from linguaforge.speech.dataset import load_manifest  # noqa: E402
 from linguaforge.speech.tokenizer import CharTokenizer, normalize_text  # noqa: E402
 
@@ -50,16 +61,17 @@ SOURCE = "https://huggingface.co/datasets/facebook/voxpopuli"
 COLUMNS = ["audio_id", "audio", "normalized_text", "speaker_id", "accent"]
 
 
-def split_files(raw: Path) -> dict[str, list[Path]]:
+def split_files(raw: Path, language: str = "en") -> dict[str, list[Path]]:
     files = {
-        "train": sorted((raw / "en").glob("train-*.parquet")),
-        "test": sorted((raw / "en").glob("test-*.parquet")),
-        "accented": sorted((raw / "en_accented").glob("test-*.parquet")),
+        "train": sorted((raw / language).glob("train-*.parquet")),
+        "test": sorted((raw / language).glob("test-*.parquet")),
+        "dev": sorted((raw / language).glob("validation-*.parquet")),
+        "accented": sorted((raw / f"{language}_accented").glob("test-*.parquet")),
     }
-    for name, paths in files.items():
-        if not paths:
+    for name in ("train", "test") + (("accented",) if language == "en" else ()):
+        if not files[name]:
             raise SystemExit(f"No {name} Parquet files under {raw}")
-    return files
+    return {name: paths for name, paths in files.items() if paths}
 
 
 def speakers_in(paths) -> set[str]:
@@ -80,12 +92,18 @@ def convert(job) -> dict:
     """Convert one Parquet file; returns kept rows and why others were dropped."""
     import pyarrow.parquet as pq
 
-    path, split, output, tokenizer, held_out, min_s, max_s = job
+    path, split, output, tokenizer, held_out, min_s, max_s, language = job
     kept, dropped = [], Counter()
     parquet = pq.ParquetFile(path)
     for group in range(parquet.num_row_groups):
         for row in parquet.read_row_group(group, columns=COLUMNS).to_pylist():
             raw_text = row["normalized_text"] or ""
+            if language == "es":
+                spelled = spell_numbers(raw_text)
+                if spelled is None:
+                    dropped["numbers_unclear"] += 1
+                    continue
+                raw_text = spelled
             text = normalize_text(raw_text, tokenizer.normalization)
             speaker = (row["speaker_id"] or "").strip()
             if not text:
@@ -122,11 +140,12 @@ def convert(job) -> dict:
                     "file": relative,
                     "text": text,
                     "speaker": "voxpopuli:" + (speaker or "unknown"),
-                    "language": "en",
+                    "language": language,
                     "corpus": {
-                        "train": "VoxPopuli-en-train",
-                        "test": "VoxPopuli-en-test",
-                        "accented": "VoxPopuli-en-accented-test",
+                        "train": f"VoxPopuli-{language}-train",
+                        "test": f"VoxPopuli-{language}-test",
+                        "dev": f"VoxPopuli-{language}-dev",
+                        "accented": f"VoxPopuli-{language}-accented-test",
                     }[split],
                     "license": "CC0 1.0",
                     "source": SOURCE,
@@ -178,6 +197,14 @@ def combine(previous: Path, output: Path, voxpopuli: Path, train_records) -> dic
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--language", default="en", help="VoxPopuli language code")
+    p.add_argument(
+        "--hold-out-speakers",
+        type=Path,
+        nargs="+",
+        default=[],
+        help="Metadata (.jsonl) of other test sets whose speakers must not be trained on",
+    )
     p.add_argument("--raw", type=Path, default=ROOT / "data/voxpopuli/raw")
     p.add_argument("--output", type=Path, default=ROOT / "data/voxpopuli")
     p.add_argument("--tokenizer", type=Path, required=True, help="Defines the spellable characters")
@@ -193,8 +220,20 @@ def main():
         p.error("--combine-with and --combined-output go together")
 
     tokenizer = CharTokenizer.load(a.tokenizer)
-    files = split_files(a.raw)
-    held_out = speakers_in(files["test"] + files["accented"])
+    expected = {"en": "english", "es": "spanish"}.get(a.language, "unicode")
+    if tokenizer.normalization != expected:
+        p.error(f"--language {a.language} needs a tokenizer with {expected!r} normalisation")
+    files = split_files(a.raw, a.language)
+    held_out = {
+        s.removeprefix("voxpopuli:")
+        for s in speakers_in(sum((files.get(n, []) for n in ("test", "dev", "accented")), []))
+    }
+    for path in a.hold_out_speakers:
+        held_out |= {
+            record["speaker"].removeprefix("voxpopuli:")
+            for record in load_metadata(path).values()
+            if record["speaker"].startswith("voxpopuli:")
+        }
     a.output.mkdir(parents=True, exist_ok=True)
     jobs = [
         (
@@ -205,6 +244,7 @@ def main():
             held_out,
             a.min_duration,
             a.max_duration,
+            a.language,
         )
         for split, paths in files.items()
         for path in paths
@@ -223,12 +263,12 @@ def main():
         if len(set(names)) != len(names):
             raise SystemExit(f"Repeated clip ids in {split}")
     train_speakers = {r["speaker"] for r in records["train"]}
-    test_speakers = {r["speaker"] for s in ("test", "accented") for r in records[s]}
+    test_speakers = {r["speaker"] for s in ("test", "dev", "accented") for r in records.get(s, [])}
     if train_speakers & test_speakers:
         raise SystemExit("A test speaker reached training")
 
     by_accent = defaultdict(list)
-    for record in sorted(records["accented"], key=fixed_order):
+    for record in sorted(records.get("accented", []), key=fixed_order):
         by_accent[record["accent"]].append(record)
     accented = sorted(
         (r for group in by_accent.values() for r in group[: a.per_accent]),
@@ -239,18 +279,21 @@ def main():
     )
     write_manifest(a.output / "train.tsv", records["train"])
     write_manifest(a.output / "test_full.tsv", records["test"])
-    write_manifest(a.output / "accented_full.tsv", records["accented"])
     write_manifest(a.output / "test.tsv", test)
-    write_manifest(a.output / "accented.tsv", accented)
+    if records.get("accented"):
+        write_manifest(a.output / "accented_full.tsv", records["accented"])
+        write_manifest(a.output / "accented.tsv", accented)
+    if records.get("dev"):
+        write_manifest(a.output / "dev.tsv", records["dev"])
     for name, splits in (
-        ("metadata.jsonl", ("train", "test", "accented")),
-        ("metadata_test.jsonl", ("test", "accented")),
+        ("metadata.jsonl", ("train", "dev", "test", "accented")),
+        ("metadata_test.jsonl", ("dev", "test", "accented")),
     ):
         # metadata_test.jsonl is for scoring a model trained on VoxPopuli: its own
         # training metadata already lists the train clips, under absolute paths.
         with (a.output / name).open("w", encoding="utf-8") as target:
             for split in splits:
-                for record in records[split]:
+                for record in records.get(split, []):
                     clean = {k: v for k, v in record.items() if k != "seconds"}
                     target.write(json.dumps(clean) + "\n")
 
@@ -258,6 +301,8 @@ def main():
         return round(sum(r["seconds"] for r in rows) / 3600, 2)
 
     selection = {
+        "language": a.language,
+        "held_out_speaker_files": [str(path) for path in a.hold_out_speakers],
         "source": SOURCE,
         "license": "CC0 1.0",
         "clips": {s: len(r) for s, r in records.items()},

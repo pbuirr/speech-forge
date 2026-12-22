@@ -112,3 +112,65 @@ def test_import_keeps_test_speakers_out_of_training_and_samples_accents(tmp_path
     ] == [3, 1, 1]
     records = load_metadata(combined / "metadata.jsonl")
     assert {r["corpus"] for r in records.values()} == {"LS", "VoxPopuli-en-train"}
+
+
+def test_spanish_import_spells_numbers_keeps_dev_and_holds_out_other_test_speakers(
+    tmp_path, monkeypatch
+):
+    from linguaforge.speech.corpus import load_metadata
+    from linguaforge.speech.tokenizer import CharTokenizer
+    from scripts.speech import import_voxpopuli
+
+    raw = tmp_path / "raw"
+    parquet(
+        raw / "es/train-00000-of-00001.parquet",
+        [
+            ("s1", 2, "¿Qué pasó con 3 votos?", "A", None),
+            ("s2", 2, "hay 21 casas", "A", None),  # gender of 21 unclear: dropped
+            ("s3", 2, "el señor habló", "E", None),  # in the English test: held out
+            ("s4", 2, "la sesión", "D", None),  # in the Spanish dev split: held out
+        ],
+    )
+    parquet(raw / "es/test-00000-of-00001.parquet", [("e1", 2, "la votación", "T", None)])
+    parquet(raw / "es/validation-00000-of-00001.parquet", [("d1", 2, "el debate", "D", None)])
+    english = tmp_path / "en_metadata_test.jsonl"
+    english.write_text(
+        json.dumps(
+            {
+                "file": "audio/test/x.flac",
+                "text": "x",
+                "speaker": "voxpopuli:E",
+                "corpus": "VoxPopuli-en-test",
+                "language": "en",
+                "license": "CC0 1.0",
+                "source": "s",
+                "prompt_id": "p",
+            }
+        )
+        + "\n"
+    )
+    tokenizer = tmp_path / "tokenizer.json"
+    CharTokenizer("spanish").save(tokenizer)
+    out = tmp_path / "vp_es"
+    argv = ["import", "--language", "es", "--raw", str(raw), "--output", str(out)]
+    argv += ["--tokenizer", str(tokenizer), "--workers", "1", "--hold-out-speakers", str(english)]
+    monkeypatch.setattr(sys, "argv", argv)
+    import_voxpopuli.main()
+
+    selection = json.loads((out / "selection.json").read_text())
+    assert selection["language"] == "es"
+    assert selection["clips"] == {"train": 1, "test": 1, "dev": 1}
+    assert selection["dropped"]["train"] == {"numbers_unclear": 1, "speaker_in_test_sets": 2}
+    assert (out / "train.tsv").read_text() == "audio/train/s1.flac\tqué pasó con tres votos\n"
+    assert (out / "dev.tsv").read_text().startswith("audio/dev/d1.flac\tel debate")
+    assert not (out / "accented.tsv").exists()
+    records = load_metadata(out / "metadata.jsonl").values()
+    assert {r["corpus"] for r in records} == {
+        "VoxPopuli-es-train",
+        "VoxPopuli-es-test",
+        "VoxPopuli-es-dev",
+    }
+    # An English tokenizer can't import Spanish.
+    CharTokenizer().save(tokenizer)
+    with pytest.raises(SystemExit):
+        import_voxpopuli.main()

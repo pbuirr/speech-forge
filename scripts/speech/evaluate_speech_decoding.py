@@ -16,8 +16,9 @@ from linguaforge.speech.dataset import load_manifest, build_dataloader
 from linguaforge.speech.tokenizer import CharTokenizer, normalize_text
 from linguaforge.speech.models import build_model
 from linguaforge.speech.train import load_checkpoint
+from linguaforge.speech.bias import BiasList
 from linguaforge.speech.decode import greedy_decode, beam_decode
-from linguaforge.speech.evaluate import char_error_rate, word_error_rate, edit_counts
+from linguaforge.speech.evaluate import char_error_rate, word_error_rate, edit_counts, levenshtein
 from linguaforge.core.compact_lm import CompactNgramLM
 from linguaforge.core.lm import NgramLM
 from scripts.speech.prepare_real_speech import speaker
@@ -110,6 +111,37 @@ def main():
         help="Also try lookahead word scoring (modes word_w*_b*_la_o*) with these "
         "penalties for words no known word starts with",
     )
+    p.add_argument("--beam-width", type=int, default=10)
+    p.add_argument(
+        "--prune-margin",
+        type=float,
+        help="Skip characters this far (log) below a frame's best; keeps wide beams fast",
+    )
+    p.add_argument(
+        "--nbest",
+        type=int,
+        default=0,
+        help="Keep this many final hypotheses per clip and report the oracle WER: "
+        "the best any of them reaches. Shows whether errors are ranking or acoustic.",
+    )
+    p.add_argument(
+        "--bias-list",
+        type=Path,
+        help="Words to favour (one a line), the same for every clip",
+    )
+    p.add_argument(
+        "--bias-lists",
+        type=Path,
+        help="JSON {audio file name: [words]}: a separate list per clip, e.g. its "
+        "names among decoys (score_named_words.py --write-bias-lists)",
+    )
+    p.add_argument(
+        "--bias-boosts",
+        type=float,
+        nargs="+",
+        default=[],
+        help="Also run each beam mode with these per-character bias bonuses (modes *_bias<b>)",
+    )
     p.add_argument(
         "--allow-text-overlap",
         action="store_true",
@@ -124,6 +156,16 @@ def main():
     a = p.parse_args()
     if not 1 <= a.max_seconds <= 600:
         p.error("--max-seconds must be within 1..600")
+    if not 1 <= a.beam_width <= 512:
+        p.error("--beam-width must be within 1..512")
+    if a.nbest < 0 or a.nbest > a.beam_width:
+        p.error("--nbest must be within 0..--beam-width")
+    if a.bias_boosts and not (a.bias_list or a.bias_lists):
+        p.error("--bias-boosts needs --bias-list or --bias-lists")
+    if a.bias_list and a.bias_lists:
+        p.error("Use --bias-list or --bias-lists, not both")
+    if any(not 0 < b <= 10 for b in a.bias_boosts):
+        p.error("--bias-boosts must be within (0, 10]")
     if a.limit is not None and a.limit < 1:
         p.error("--limit must be positive")
     if a.noise_snr is not None and not -5 <= a.noise_snr <= 40:
@@ -176,6 +218,17 @@ def main():
     if not rows:
         raise ValueError("No evaluation recordings")
     overlap = check_text_overlap(rows, lm_training, a.allow_text_overlap, a.overlap_min_words)
+    if a.bias_list:
+        shared = BiasList.load(a.bias_list, tok.normalization)
+        biases = [shared] * len(rows)
+    elif a.bias_lists:
+        lists = json.loads(a.bias_lists.read_text(encoding="utf-8"))
+        biases = [
+            BiasList.from_lines(lists.get(Path(path).name, []), tok.normalization)
+            for path, _ in rows
+        ]
+    else:
+        biases = [None] * len(rows)
     if metadata and any(
         str(Path(p).resolve()) in metadata and record_for(p, metadata)["text"] != t for p, t in rows
     ):
@@ -241,34 +294,48 @@ def main():
                 variants[f"word_w{w:g}_b{b:g}{source}"] = (0.2, 0.2, w, b, None)
                 for o in a.word_oov_penalties or []:
                     variants[f"word_w{w:g}_b{b:g}_la_o{o:g}{source}"] = (0.2, 0.2, w, b, o)
+    # Each beam mode once more per bias bonus; the bonus is the 6th field.
+    variants = {mode: settings + (0.0,) for mode, settings in variants.items()}
+    for mode, settings in list(variants.items()):
+        if mode != "greedy":
+            for boost in a.bias_boosts:
+                variants[f"{mode}_bias{boost:g}"] = settings[:5] + (boost,)
     metrics = {}
-    for mode, (weight, reward, word_weight, word_bonus, oov) in variants.items():
-        if a.mode == "greedy_lm02" and mode not in ("greedy", "lm02"):
+    for mode, (weight, reward, word_weight, word_bonus, oov, boost) in variants.items():
+        if a.mode == "greedy_lm02" and mode.split("_bias")[0] not in ("greedy", "lm02"):
             continue
-        if a.mode == "word" and not (mode == "lm02" or mode.startswith("word_")):
+        base_mode = mode.split("_bias")[0]
+        if a.mode == "word" and not (base_mode == "lm02" or base_mode.startswith("word_")):
             continue
-        if a.mode not in ("compare", "greedy_lm02", "word") and mode != a.mode:
+        if a.mode not in ("compare", "greedy_lm02", "word") and base_mode != a.mode:
             continue
         started = time.perf_counter()
         hyps = []
-        for logits in cached:
-            hyps.extend(
-                greedy_decode(logits, tok)
-                if mode == "greedy"
-                else beam_decode(
-                    logits,
-                    tok,
-                    beam_width=10,
-                    lm=lm,
-                    lm_weight=weight,
-                    token_reward=reward,
-                    word_lm=word_lm,
-                    word_weight=word_weight,
-                    word_bonus=word_bonus,
-                    word_lookahead=oov is not None,
-                    word_oov_penalty=oov or 0.0,
-                )
-            )
+        lists = []
+        for logits, bias in zip(cached, biases):
+            if mode == "greedy":
+                hyps.extend(greedy_decode(logits, tok))
+                lists.append(None)
+                continue
+            ranked = beam_decode(
+                logits,
+                tok,
+                beam_width=a.beam_width,
+                lm=lm,
+                lm_weight=weight,
+                token_reward=reward,
+                word_lm=word_lm,
+                word_weight=word_weight,
+                word_bonus=word_bonus,
+                word_lookahead=oov is not None,
+                word_oov_penalty=oov or 0.0,
+                prune_margin=a.prune_margin,
+                nbest=True,
+                bias=bias if boost else None,
+                bias_boost=boost,
+            )[0]
+            hyps.append(ranked[0][0])
+            lists.append(ranked[: a.nbest] if a.nbest else None)
         metrics[mode] = {
             "wer": word_error_rate(refs, hyps),
             "cer": char_error_rate(refs, hyps),
@@ -279,6 +346,9 @@ def main():
             "word_bonus": word_bonus,
             "word_lookahead": oov is not None,
             "word_oov_penalty": oov or 0.0,
+            "beam_width": a.beam_width,
+            "bias_boost": boost,
+            "prune_margin": a.prune_margin,
             "rows": [
                 {
                     "file": path,
@@ -295,6 +365,22 @@ def main():
                 for (path, _), r, h in zip(rows, refs, hyps)
             ],
         }
+        if a.nbest and mode != "greedy":
+            # Oracle: per clip, the listed hypothesis closest to the reference.
+            # The gap to the 1-best WER is what better ranking (LM, biasing)
+            # could recover; the rest needs a better acoustic model.
+            oracle = []
+            rank_of_oracle = defaultdict(int)
+            for row, r, ranked in zip(metrics[mode]["rows"], refs, lists):
+                errors = [levenshtein(r.split(), h.split()) for h, _ in ranked]
+                best = min(range(len(ranked)), key=errors.__getitem__)
+                oracle.append(ranked[best][0])
+                rank_of_oracle[best + 1] += 1
+                row["nbest"] = [{"text": h, "score": score} for h, score in ranked]
+            metrics[mode]["nbest"] = a.nbest
+            metrics[mode]["oracle_wer"] = word_error_rate(refs, oracle)
+            metrics[mode]["oracle_cer"] = char_error_rate(refs, oracle)
+            metrics[mode]["oracle_rank_counts"] = dict(sorted(rank_of_oracle.items()))
         alignments = [edit_counts(r.split(), h.split()) for r, h in zip(refs, hyps)]
         metrics[mode]["word_edit_counts"] = {
             k: sum(a[k] for a in alignments) for k in alignments[0]
@@ -337,6 +423,15 @@ def main():
         "examples": len(rows),
         "split": a.split,
         "max_seconds": a.max_seconds,
+        "bias_list": (
+            {
+                "path": str(path),
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "per_clip": path == a.bias_lists,
+            }
+            if (path := a.bias_list or a.bias_lists)
+            else None
+        ),
         "metrics": metrics,
         "lm_order": a.lm_order,
         "word_lm_order": (3 if a.word_lm else a.word_order) if word_lm else None,

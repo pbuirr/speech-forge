@@ -60,15 +60,36 @@ def clip_durations(paths, cache_path):
     return durations
 
 
-def ctc_fits(text, seconds, time_reduction, fastest_speed=1.0):
+NORMALISATION = {"en": "english", "es": "spanish"}
+
+
+def ctc_fits(text, seconds, time_reduction, fastest_speed=1.0, normalization="english"):
     """Whether the encoder emits enough frames for every character and repeat.
 
     Counts conservatively: 10 ms frames of the fastest speed-perturbed copy,
     divided by the encoder's time reduction and rounded down.
     """
-    chars = normalize_text(text)
+    chars = normalize_text(text, normalization)
     needed = len(chars) + sum(a == b for a, b in zip(chars, chars[1:]))
     return needed <= int(seconds * 100 / fastest_speed) // time_reduction
+
+
+def initialise_from(model, state: dict, vocab_size: int) -> dict:
+    """Copy every weight of ``state`` whose name and shape match ``model``.
+
+    Used to start a model for a new alphabet from one trained on another
+    language: the acoustic layers carry over, the output layer (one row per
+    character) starts fresh. Any other mismatch is an error.
+    """
+    own = model.state_dict()
+    kept = {k: v for k, v in state.items() if k in own and own[k].shape == v.shape}
+    fresh = sorted(k for k in own if k not in kept)
+    if not kept:
+        raise ValueError("No weights of --init-encoder fit this model")
+    if any(own[k].shape[0] != vocab_size for k in fresh):
+        raise ValueError(f"Only the output layer may differ; also differs: {fresh}")
+    model.load_state_dict({**own, **kept})
+    return {"copied_tensors": len(kept), "fresh_tensors": fresh}
 
 
 def main():
@@ -144,8 +165,21 @@ def main():
         action="store_true",
         help="Equal corpus/language/dialect/speaker sampling mass",
     )
+    p.add_argument(
+        "--language",
+        default="en",
+        choices=sorted(NORMALISATION),
+        help="Language of every training clip; picks the tokenizer alphabet",
+    )
     starts = p.add_mutually_exclusive_group()
     starts.add_argument("--resume", type=Path)
+    starts.add_argument(
+        "--init-encoder",
+        type=Path,
+        help="Start from another of our checkpoints (e.g. the English model) with the same "
+        "architecture, keeping every weight whose shape fits; the output layer for a "
+        "different alphabet starts fresh",
+    )
     starts.add_argument(
         "--warm-start",
         type=Path,
@@ -297,7 +331,13 @@ def main():
         fits = [
             (path, text)
             for path, text in rows
-            if ctc_fits(text, clip_seconds[str(path)], reduction, max(speed_factors))
+            if ctc_fits(
+                text,
+                clip_seconds[str(path)],
+                reduction,
+                max(speed_factors),
+                NORMALISATION[args.language],
+            )
         ]
         too_fast[name] = len(rows) - len(fits)
         rows = fits
@@ -308,12 +348,16 @@ def main():
         durations[name] = sum(clip_seconds[str(path)] for path, text in accepted[name])
     args.output.mkdir(parents=True, exist_ok=True)
     if metadata and any(
-        record_for(p, metadata)["language"].split("-")[0] != "en" for p, _ in accepted["train"]
+        record_for(p, metadata)["language"].split("-")[0] != args.language
+        for p, _ in accepted["train"]
     ):
         raise ValueError(
-            "This bounded runner declares an English checkpoint; other languages require an appropriate tokenizer and checkpoint language"
+            f"Every training clip must be in --language {args.language}; "
+            "a model is trained for one declared language"
         )
-    tok = CharTokenizer().fit([text for path, text in accepted["train"]])
+    tok = CharTokenizer(NORMALISATION[args.language]).fit(
+        [text for path, text in accepted["train"]]
+    )
     if args.warm_start or args.resume:
         previous = torch.load(
             args.warm_start or args.resume, map_location="cpu", weights_only=True
@@ -454,7 +498,7 @@ def main():
         (args.output / "tokenizer.json").read_bytes()
     ).hexdigest()
     config.accepted_manifest_sha256 = accepted_hashes
-    config.asr_language = "en"
+    config.asr_language = args.language
     config.time_reduction = args.time_reduction
     for key, value in settings.items():
         setattr(config, key, value)
@@ -496,6 +540,16 @@ def main():
         torch.cuda.reset_peak_memory_stats()
     if args.warm_start:
         load_checkpoint(args.warm_start, model, device=device)
+    initialised = None
+    if args.init_encoder:
+        source = torch.load(args.init_encoder, map_location="cpu", weights_only=True)
+        if {k: v for k, v in model_settings(source["config"]).items()} != {
+            k: v for k, v in model_settings(config.__dict__).items()
+        }:
+            raise ValueError("--init-encoder needs the same architecture and encoder stride")
+        initialised = initialise_from(model, source["model"], tok.vocab_size)
+        initialised["sha256"] = hashlib.sha256(args.init_encoder.read_bytes()).hexdigest()
+        initialised["language"] = source["config"].get("asr_language")
     print(
         json.dumps(
             {
@@ -503,6 +557,7 @@ def main():
                 "audio_hours": {name: seconds / 3600 for name, seconds in durations.items()},
                 "dropped_too_fast_for_ctc": too_fast,
                 "warm_start": str(args.warm_start) if args.warm_start else None,
+                "init_encoder": initialised,
             }
         ),
         flush=True,
@@ -538,6 +593,8 @@ def main():
         "warm_start_sha256": hashlib.sha256(args.warm_start.read_bytes()).hexdigest()
         if args.warm_start
         else None,
+        "init_encoder": initialised,
+        "language": args.language,
         "checkpoint_sha256": hashlib.sha256((args.output / "best.pt").read_bytes()).hexdigest(),
         "accepted_manifest_sha256": accepted_hashes,
         "manifest_sha256": {

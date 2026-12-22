@@ -1,8 +1,9 @@
 """Character tokenizer for CTC speech recognition.
 
 IDs: 0 <blank> (CTC blank), 1 <pad>, 2 <bos>, 3 <eos>, characters from 4.
-The default English normalisation matches the existing checkpoints; use
-``normalization='unicode'`` for other scripts. ``ctc_collapse`` removes
+The default English normalisation matches the existing checkpoints;
+``normalization='spanish'`` adds á é í ó ú ü ñ to the same closed alphabet, and
+``normalization='unicode'`` keeps any letter for other scripts. ``ctc_collapse`` removes
 repeats and blanks from a frame-level sequence.
 """
 
@@ -32,6 +33,13 @@ _SPECIAL_TOKENS: dict[str, int] = {
 # are rejected by the supervised dataset instead of silently discarded.
 # Order is alphabetical so the vocabulary is deterministic and human-readable.
 _ENGLISH_CHARS: list[str] = sorted("abcdefghijklmnopqrstuvwxyz '-")
+# Spanish: the English set plus its accented vowels, ü and ñ. ¿ ¡ and other
+# punctuation become spaces, digits too (spell them first, see numbers_es).
+_SPANISH_EXTRA: list[str] = sorted("áéíóúüñ")
+_CLOSED_ALPHABETS = {
+    "english": _ENGLISH_CHARS,
+    "spanish": _ENGLISH_CHARS + _SPANISH_EXTRA,
+}
 
 
 # Text normalization
@@ -50,10 +58,13 @@ def normalize_text(text: str, mode: str = "english") -> str:
     Example:
         "Hello, World! It's 2024." → "hello world it's"
     """
-    if mode not in ("english", "unicode"):
+    if mode not in ("english", "spanish", "unicode"):
         raise ValueError("Unknown transcript normalization policy")
     text = unicodedata.normalize("NFC", text.lower())
-    if mode == "unicode":
+    if mode == "spanish":
+        allowed = set(_CLOSED_ALPHABETS["spanish"])
+        text = "".join(c if c in allowed else " " for c in text)
+    elif mode == "unicode":
         text = "".join(
             c if unicodedata.category(c)[0] in "LMN" or c in " '-" else " " for c in text
         )
@@ -89,7 +100,7 @@ class CharTokenizer:
         self._char_to_id: dict[str, int] = {}
         self._id_to_char: dict[int, str] = {}
         self._init_special_tokens()
-        self._add_chars(_ENGLISH_CHARS)
+        self._add_chars(_CLOSED_ALPHABETS.get(normalization, _ENGLISH_CHARS))
 
     def _init_special_tokens(self) -> None:
         for token, idx in _SPECIAL_TOKENS.items():

@@ -57,7 +57,8 @@ def greedy_decode(
         tokenizer: CharTokenizer
 
     Returns:
-        one decoded string per batch element
+        one decoded string per batch element, or with ``nbest`` one list of
+        (text, score) pairs per element, best first
     """
     if log_probs.ndim == 2:
         log_probs = log_probs.unsqueeze(1)  # (T, 1, V) — single example
@@ -100,7 +101,49 @@ def prefix_beam_search(
     word_bonus: float = 0.0,
     word_lookahead: bool = False,
     word_oov_penalty: float = 0.0,
+    prune_margin: float | None = None,
+    bias=None,
+    bias_boost: float = 0.0,
 ) -> str:
+    """CTC prefix beam search for a single sequence; returns the best text.
+
+    Same arguments as ``prefix_beam_search_nbest``, which keeps the whole
+    final beam.
+    """
+    return prefix_beam_search_nbest(
+        log_probs_1d,
+        tokenizer,
+        beam_width,
+        lm=lm,
+        lm_weight=lm_weight,
+        token_reward=token_reward,
+        word_lm=word_lm,
+        word_weight=word_weight,
+        word_bonus=word_bonus,
+        word_lookahead=word_lookahead,
+        word_oov_penalty=word_oov_penalty,
+        prune_margin=prune_margin,
+        bias=bias,
+        bias_boost=bias_boost,
+    )[0][0]
+
+
+def prefix_beam_search_nbest(
+    log_probs_1d: np.ndarray,
+    tokenizer,
+    beam_width: int = 10,
+    lm=None,
+    lm_weight: float = 0.0,
+    token_reward: float = 0.0,
+    word_lm=None,
+    word_weight: float = 0.0,
+    word_bonus: float = 0.0,
+    word_lookahead: bool = False,
+    word_oov_penalty: float = 0.0,
+    prune_margin: float | None = None,
+    bias=None,
+    bias_boost: float = 0.0,
+) -> list[tuple[str, float]]:
     """CTC prefix beam search for a single sequence.
 
     Args:
@@ -119,9 +162,17 @@ def prefix_beam_search(
                       the word score and long glued strings win.
         word_oov_penalty: with lookahead, subtracted once for a word, or a
                       partial word, that no known word starts with
+        prune_margin: if set, skip characters whose log-probability at a frame
+                      is more than this far below that frame's best, so wide
+                      beams stay fast; None tries every character
+        bias:         optional ``BiasList`` of words to favour (names, places)
+        bias_boost:   bonus per character while the word being spelled is on
+                      the way to a listed word, kept when it is completed and
+                      taken back if the spelling leaves the list; listed words
+                      also skip the OOV penalty
 
     Returns:
-        str — the most probable decoded text
+        the final beam as (text, score) pairs, best first, one per distinct text
 
     Algorithm (Graves et al. 2012, "Sequence Transduction with RNNs"):
     ─────────────────────────────────────────────────────────────────
@@ -151,10 +202,16 @@ def prefix_beam_search(
     """
     if beam_width < 1 or lm_weight < 0 or word_weight < 0 or word_oov_penalty < 0:
         raise ValueError("Beam width must be positive and LM weights nonnegative")
+    if prune_margin is not None and prune_margin <= 0:
+        raise ValueError("Prune margin must be positive")
+    if bias_boost < 0:
+        raise ValueError("Bias boost must be nonnegative")
     # Optional training-only character n-gram shallow fusion. Backoff scores
     # are ranking scores, not calibrated probabilities or verified corrections.
     lm_scores = {(): 0.0}
-    use_words = word_lm is not None and word_weight > 0
+    use_lm_words = word_lm is not None and word_weight > 0
+    use_bias = bias is not None and bias_boost > 0 and len(bias) > 0
+    use_words = use_lm_words or use_bias
     space = tokenizer._char_to_id.get(" ")
     # prefix -> (word score so far, completed words, current partial word)
     word_state = {(): (0.0, (), "")}
@@ -163,23 +220,31 @@ def prefix_beam_search(
         size = getattr(word_lm, "context_size", 2)
         return ["<s>"] * max(0, size - len(words)) + list(words[-size:])
 
-    prefixes = word_prefix_scores(word_lm) if use_words and word_lookahead else None
+    prefixes = word_prefix_scores(word_lm) if use_lm_words and word_lookahead else None
 
     def word_score(word, words):
-        score = word_weight * word_lm.score(word, word_context(words)) + word_bonus
-        if prefixes is not None and word not in prefixes["words"]:
-            score -= word_oov_penalty
+        listed = use_bias and word in bias.words
+        score = bias_boost * len(word) if listed else 0.0
+        if use_lm_words:
+            score += word_weight * word_lm.score(word, word_context(words)) + word_bonus
+            if prefixes is not None and word not in prefixes["words"] and not listed:
+                score -= word_oov_penalty
         return score
 
     def partial_score(partial):
         # Estimate for the word still being spelled; replaced by word_score
-        # once a space (or the end) completes it.
-        if prefixes is None or not partial:
+        # once a space (or the end) completes it, so a bias bonus for a
+        # spelling that leaves the list disappears again.
+        if not partial:
             return 0.0
+        on_list = use_bias and partial in bias.prefixes
+        score = bias_boost * len(partial) if on_list else 0.0
+        if prefixes is None:
+            return score
         best = prefixes["best"].get(partial)
         if best is None:
-            return word_weight * prefixes["floor"] - word_oov_penalty
-        return word_weight * best
+            return score + word_weight * prefixes["floor"] - (0.0 if on_list else word_oov_penalty)
+        return score + word_weight * best
 
     def words_for(prefix):
         if prefix not in word_state:
@@ -235,6 +300,11 @@ def prefix_beam_search(
 
     for t in range(log_probs_1d.shape[0]):
         lp = log_probs_1d[t]  # (V,) log-probabilities at frame t
+        if prune_margin is None:
+            candidates = range(V)
+        else:
+            floor = float(lp.max()) - prune_margin
+            candidates = np.flatnonzero(lp >= floor).tolist()
         new_beam: dict[tuple, tuple[float, float]] = {}
 
         def _update(key: tuple, add_log_pb: float, add_log_pn: float) -> None:
@@ -251,7 +321,7 @@ def prefix_beam_search(
             _update((prefix, last_c), log_p_total + lp[BLANK], NEG_INF)
 
             # Case 2 & 3: output non-blank character
-            for c in range(V):
+            for c in candidates:
                 if c == BLANK or c in SKIP:
                     continue
                 log_pc = float(lp[c])
@@ -282,10 +352,21 @@ def prefix_beam_search(
         if use_words:
             word_state = {key[0]: word_state[key[0]] for key in beam}
 
-    # Return the best prefix (highest total log-probability)
-    best_key = max(beam, key=lambda k: final_rank(k, beam[k]))
-    best_prefix_ids = list(best_key[0])
-    return tokenizer.decode(best_prefix_ids, skip_special=True)
+    # Rank the final beam, completing the last word; the key's last
+    # character is fixed by its prefix, so each prefix appears once.
+    # Stable sort: ties keep beam order, as the single-best search always did.
+    ranked = sorted(
+        ((final_rank(k, v), k[0]) for k, v in beam.items()),
+        key=lambda r: r[0],
+        reverse=True,
+    )
+    results, seen = [], set()
+    for score, prefix in ranked:
+        text = tokenizer.decode(list(prefix), skip_special=True)
+        if text not in seen:
+            seen.add(text)
+            results.append((text, float(score)))
+    return results
 
 
 def beam_decode(
@@ -300,7 +381,11 @@ def beam_decode(
     word_bonus: float = 0.0,
     word_lookahead: bool = False,
     word_oov_penalty: float = 0.0,
-) -> list[str]:
+    prune_margin: float | None = None,
+    nbest: bool = False,
+    bias=None,
+    bias_boost: float = 0.0,
+) -> list:
     """Run ``prefix_beam_search`` on each element of a batch.
 
     Args:
@@ -320,7 +405,7 @@ def beam_decode(
     results = []
     for b in range(B):
         # lp_np[:, b, :] has shape (T, V) — exactly what prefix_beam_search expects
-        text = prefix_beam_search(
+        ranked = prefix_beam_search_nbest(
             lp_np[:, b, :],
             tokenizer,
             beam_width,
@@ -332,7 +417,10 @@ def beam_decode(
             word_bonus=word_bonus,
             word_lookahead=word_lookahead,
             word_oov_penalty=word_oov_penalty,
+            prune_margin=prune_margin,
+            bias=bias,
+            bias_boost=bias_boost,
         )
-        results.append(text)
+        results.append(ranked if nbest else ranked[0][0])
 
     return results

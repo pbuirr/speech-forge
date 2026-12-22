@@ -67,7 +67,10 @@ def main():
         if lm_order not in (3, 4, 5) or reports["test"].get("lm_order", 3) != lm_order:
             raise ValueError("Decoder evaluation context order differs")
         config["asr_decoder"] = {
-            "beam_width": 10,
+            "beam_width": metrics.get("beam_width", 10),
+            "prune_margin": metrics.get("prune_margin"),
+            # Applied to the user's own names list and corrected words in the app.
+            "bias_boost": metrics.get("bias_boost", 0.0),
             "lm_weight": metrics["lm_weight"],
             "token_reward": metrics["token_reward"],
             # Copied beside the model (below) so the installed files work on any machine.
@@ -75,7 +78,7 @@ def main():
             "training_manifest_sha256": expected_lm,
             "lm_order": lm_order,
         }
-        if a.mode.startswith("word_"):
+        if a.mode.split("_bias")[0].startswith("word_"):
             word_order = reports["development"].get("word_lm_order")
             if word_order not in (3, 4, 5) or reports["test"].get("word_lm_order") != word_order:
                 raise ValueError("Decoder evaluation word context order differs")
