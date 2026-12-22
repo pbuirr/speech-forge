@@ -244,10 +244,12 @@ label { font-size: 0.8125rem; color: var(--ink-2); }
 .mic-btn.is-unsupported { opacity: 0.45; }
 .mic-status {
   margin-top: var(--s2);
-  font-size: 0.8125rem; color: var(--rubric);
+  font-size: 0.8125rem; color: var(--ink-2);
   display: flex; align-items: center; gap: var(--s2);
 }
-.mic-status::before {
+.mic-status.is-recording { color: var(--rubric); }
+.speech-actions { margin-top: var(--s2); display: flex; justify-content: flex-start; }
+.mic-status.is-recording::before {
   content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor;
   animation: pulse 1.2s ease-in-out infinite;
 }

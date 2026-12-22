@@ -214,24 +214,6 @@ assert.ok(elements.get('exercise-area').innerHTML.includes('&lt;img'));
 assert.ok(elements.get('exercise-area').innerHTML.includes('&lt;script&gt;'));
 console.log('Application usability checks passed: honest availability, escaped translation/exercises, shared saved context, unavailable browser audio.');
 
-const microphoneElements = new Map();
-const micContext = vm.createContext({
-  _srcCode:'tr', SPEECH_TAGS:{tr:'tr-TR'},
-  window:{SpeechRecognition:class {start(){this.onstart();this.onerror({error:'not-allowed'});this.onend();}}},
-  document:{getElementById(id){
-    if(!microphoneElements.has(id)) microphoneElements.set(id,{
-      textContent:'',classes:new Set(['hidden']),
-      classList:{add(name){microphoneElements.get(id).classes.add(name);},remove(name){microphoneElements.get(id).classes.delete(name);}},
-      addEventListener(type,callback){this.click=callback;}
-    });
-    return microphoneElements.get(id);
-  }}
-});
-vm.runInContext(source.slice(source.indexOf('const micBtn'),source.indexOf('// ── Flashcard drawer')),micContext);
-microphoneElements.get('mic-btn').click();
-assert.match(microphoneElements.get('mic-status').textContent,/not-allowed/);
-assert.equal(microphoneElements.get('mic-status').classes.has('hidden'),false);
-console.log('Speech error sequence check passed: permission error survives recognition end.');
 
 vm.runInContext(source.slice(source.indexOf('function renderDetect('),source.indexOf('// ── Render: translation')),context);
 context.detection={language:'gd',name:'Scottish Gaelic',script:'Latin',confidence:.95};

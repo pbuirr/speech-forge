@@ -838,13 +838,53 @@ function renderAttention(attn) {
     </p>`;
 }
 
-// ── Microphone (Web Speech API) ───────────────────────────────────────────────
+// ── Speech input: your local CTC model, from a WAV file or the microphone ───────
 const localAudio = document.getElementById('local-audio');
 const localTranscribe = document.getElementById('local-transcribe');
 const localSpeechStatus = document.getElementById('local-speech-status');
 const saveCorrection = document.getElementById('save-correction');
 // The last transcribed recording, kept so a fixed transcript can be saved for training.
 let _lastLocalAudio = null;
+let _localSpeechReady = false;
+
+// 16-bit PCM mono WAV, the format /api/transcribe takes.
+function encodeWav(samples, rate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const text = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
+  text(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); text(8, 'WAVE');
+  text(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const value = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, value < 0 ? value * 0x8000 : value * 0x7fff, true);
+  }
+  return buffer;
+}
+
+// Runs the local model on a WAV and puts the transcript in the text box. say() reports progress.
+async function transcribeLocally(file, say) {
+  const initialText = document.getElementById('main-input').value;
+  const initialSource = _srcCode;
+  say('Running your local CTC model…');
+  const response = await fetch('/api/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav'}, body: file});
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Transcription failed');
+  if (!result.transcript) { say('The local model produced no transcript; no text was replaced.'); return; }
+  if (document.getElementById('main-input').value !== initialText || _srcCode !== initialSource) {
+    say(`Input changed while transcribing. Transcript: ${result.transcript}`);
+    return;
+  }
+  document.getElementById('main-input').value = result.transcript;
+  _speechSource = result.input_evidence || {method:'local_ctc', language:result.language};
+  srcPicker.setLabel(result.language, (_allLangs.find(lang => lang.code === result.language) || {}).name || result.language);
+  document.getElementById('results').classList.add('hidden');
+  say(`Local CTC transcript (audio: ${result.duration_s.toFixed(2)} s) using the ${result.language} model${result.checkpoint_name ? ' · '+result.checkpoint_name : ''}. Accuracy is unverified: fix any mistakes in the box, then select Save transcript for training.`);
+  _lastLocalAudio = {file, transcript: result.transcript};
+  saveCorrection?.classList.remove('hidden');
+}
+
 if (localTranscribe && localSpeechStatus && localAudio) {
   localAudio.addEventListener('change', () => {
     _lastLocalAudio = null;
@@ -853,6 +893,7 @@ if (localTranscribe && localSpeechStatus && localAudio) {
   api('/api/speech').then(status => {
     localSpeechStatus.textContent = `${status.message}${status.checkpoint_name ? ' Checkpoint: '+status.checkpoint_name+'.' : ''} Model language: ${status.language || "unspecified"}. Format: ${status.format}`;
     localTranscribe.disabled = !status.available;
+    _localSpeechReady = Boolean(status.available);
   }).catch(error => {
     localSpeechStatus.textContent = `Local speech status unavailable: ${error.message}`;
     localTranscribe.disabled = true;
@@ -861,26 +902,9 @@ if (localTranscribe && localSpeechStatus && localAudio) {
     const file = localAudio.files[0];
     if (!file) { localSpeechStatus.textContent = 'Choose a 16 kHz PCM WAV first.'; return; }
     if (file.size > 2000000) { localSpeechStatus.textContent = 'WAV exceeds the 2 MB limit.'; return; }
-    const initialText = document.getElementById('main-input').value;
-    const initialSource = _srcCode;
     localTranscribe.disabled = true;
-    localSpeechStatus.textContent = 'Running your local CTC model…';
     try {
-      const response = await fetch('/api/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav'}, body: file});
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Transcription failed');
-      if (!result.transcript) { localSpeechStatus.textContent = 'The local model produced no transcript; no text was replaced.'; return; }
-      if (document.getElementById('main-input').value !== initialText || _srcCode !== initialSource) {
-        localSpeechStatus.textContent = `Input changed while transcribing. Transcript: ${result.transcript}`;
-        return;
-      }
-      document.getElementById('main-input').value = result.transcript;
-      _speechSource = result.input_evidence || {method:'local_ctc', language:result.language};
-      srcPicker.setLabel(result.language, (_allLangs.find(lang => lang.code === result.language) || {}).name || result.language);
-      document.getElementById('results').classList.add('hidden');
-      localSpeechStatus.textContent = `Local CTC transcript (audio: ${result.duration_s.toFixed(2)} s) using the ${result.language} model${result.checkpoint_name ? ' · '+result.checkpoint_name : ''}. Accuracy is unverified; review the text, then select Analyze.`;
-      _lastLocalAudio = {file, transcript: result.transcript};
-      saveCorrection?.classList.remove('hidden');
+      await transcribeLocally(file, text => { localSpeechStatus.textContent = text; });
     } catch (error) {
       localSpeechStatus.textContent = `Local transcription unavailable: ${error.message}`;
     } finally { localTranscribe.disabled = false; }
@@ -900,7 +924,10 @@ if (localTranscribe && localSpeechStatus && localAudio) {
         corrected,
       });
       const fixed = corrected !== _lastLocalAudio.transcript;
-      localSpeechStatus.textContent = `${fixed ? 'Correction' : 'Transcript'} saved on this computer for the next training run (${result.total} saved so far).`;
+      const message = `${fixed ? 'Correction' : 'Transcript'} saved on this computer for the next training run (${result.total} saved so far).`;
+      localSpeechStatus.textContent = message;
+      const status = document.getElementById('mic-status');
+      if (status) status.textContent = message;
       _lastLocalAudio = null;
       saveCorrection.classList.add('hidden');
     } catch (error) {
@@ -909,46 +936,64 @@ if (localTranscribe && localSpeechStatus && localAudio) {
   });
 }
 
+// The microphone records here in the browser and sends the audio only to the
+// local server, which runs your own model. Browser noise suppression and gain
+// control are off so the audio resembles what the model was trained on.
 const micBtn    = document.getElementById("mic-btn");
 const micStatus = document.getElementById("mic-status");
-let _micActive  = false;
-let _recognition = null;
+const MAX_RECORDING_S = 55;  // a 16 kHz 16-bit WAV of this length stays under the 2 MB limit
+let _recorder = null;
+let _micTimer = null;
 
-if (!("SpeechRecognition" in window || "webkitSpeechRecognition" in window)) {
+async function toMono16k(blob) {
+  const context = new AudioContext();
+  let decoded;
+  try { decoded = await context.decodeAudioData(await blob.arrayBuffer()); }
+  finally { context.close?.(); }
+  const offline = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * 16000)), 16000);
+  const source = offline.createBufferSource();
+  source.buffer = decoded;
+  source.connect(offline.destination);
+  source.start();
+  return (await offline.startRendering()).getChannelData(0);
+}
+
+function showMic(text) { micStatus.textContent = text; micStatus.classList.remove("hidden"); }
+
+if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
   micBtn.classList.add("is-unsupported");
-  micBtn.title = "Voice input needs Chrome or Edge";
-  micBtn.addEventListener("click", () => alert("Voice input works in Chrome or Edge. Please open LinguaForge in one of those browsers."));
+  micBtn.title = "This browser cannot record audio here; use Transcribe a WAV under Audio input";
+  micBtn.addEventListener("click", () => showMic("This browser cannot record audio. Use Transcribe a WAV under Audio input instead."));
 } else {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  micBtn.addEventListener("click", () => {
-    if (_micActive) { _recognition?.stop(); return; }
-    _recognition = new SR();
-    _recognition.lang = _srcCode ? (SPEECH_TAGS[_srcCode] || _srcCode) : "";
-    const recognitionLanguage = _recognition.lang;
-    _recognition.interimResults = false;
-    _recognition.maxAlternatives = 1;
-    _recognition.onstart  = () => { _micActive = true;  micBtn.classList.add("recording");    micStatus.classList.remove("hidden"); };
-    _recognition.onresult = e  => {
-      document.getElementById("main-input").value = e.results[0][0].transcript;
-      _speechSource = {method:'browser_speech', ...(recognitionLanguage ? {language:recognitionLanguage} : {})};
-      document.getElementById('results').classList.add('hidden');
+  micBtn.addEventListener("click", async () => {
+    if (_recorder) { _recorder.stop(); return; }
+    if (!_localSpeechReady) { showMic("Your local speech model is not available. See Audio input for details."); return; }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    } catch (error) { showMic(`Microphone unavailable: ${error.message}`); return; }
+    const chunks = [];
+    const recorder = new MediaRecorder(stream);
+    _recorder = recorder;
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = async () => {
+      clearTimeout(_micTimer);
+      stream.getTracks().forEach(track => track.stop());
+      _recorder = null;
+      micBtn.classList.remove("recording");
+      micStatus.classList.remove("is-recording");
+      try {
+        const samples = await toMono16k(new Blob(chunks, {type: chunks[0]?.type || recorder.mimeType}));
+        if (samples.length < 16000 * 0.3) throw new Error("the recording is too short");
+        const wav = new Blob([encodeWav(samples, 16000)], {type: "audio/wav"});
+        await transcribeLocally(wav, text => { showMic(text); if (localSpeechStatus) localSpeechStatus.textContent = text; });
+      } catch (error) { showMic(`Could not transcribe: ${error.message}`); }
     };
-    let speechError = false;
-    micStatus.textContent = "Listening. Speak now.";
-    _recognition.onerror  = e  => {
-      if (e.error !== "aborted") {
-        speechError = true; micStatus.textContent = `Browser speech input unavailable: ${e.error}`;
-        micStatus.classList.remove("hidden");
-      }
-    };
-    _recognition.onend = () => {
-      _micActive = false; micBtn.classList.remove("recording");
-      if (!speechError) micStatus.classList.add("hidden");
-    };
-    try { _recognition.start(); } catch (error) {
-      micStatus.textContent = `Browser speech input unavailable: ${error.message}`;
-      micStatus.classList.remove("hidden");
-    }
+    recorder.start();
+    micBtn.classList.add("recording");
+    micStatus.classList.add("is-recording");
+    showMic(`Recording with your local model (up to ${MAX_RECORDING_S} s). Select the microphone again to stop.`);
+    _micTimer = setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, MAX_RECORDING_S * 1000);
   });
 }
 
