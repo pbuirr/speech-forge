@@ -82,13 +82,16 @@ def test_promote_script_end_to_end(tmp_path, monkeypatch):
 
     history = tmp_path / "history.jsonl"
 
-    def run(name, wer, mode="lm02"):
+    def run(name, wer, mode="lm02", word_lm=None):
         folder = tmp_path / name
         folder.mkdir(exist_ok=True)
         (folder / "best.pt").write_bytes(name.encode())
         sha = hashlib.sha256(name.encode()).hexdigest()
-        path = tmp_path / f"{name}_{mode}.json"
-        path.write_text(json.dumps(report(sha, wer, mode=mode)), encoding="utf-8")
+        path = tmp_path / f"{name}_{mode}_{word_lm}.json"
+        data = report(sha, wer, mode=mode)
+        if word_lm:
+            data["word_lm_sha256"] = word_lm
+        path.write_text(json.dumps(data), encoding="utf-8")
         argv = ["x", "--candidate", str(folder), "--report", f"clean={path}", "--mode", mode]
         argv += ["--rule", "simple", "--allow-non-promotion-sets"]
         monkeypatch.setattr(sys, "argv", argv + ["--history", str(history)])
@@ -104,9 +107,13 @@ def test_promote_script_end_to_end(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as again:
         script.main()
     assert again.value.code == 2
+    # The same mode with a different word model file is a new candidate too.
+    assert run("better", 0.15, mode="word_w0.5_b1", word_lm="modern") == 0
+    assert run("better", 0.15, mode="word_w0.5_b1", word_lm="modern") == 2
     entries = load_history(history)
-    assert [e["promoted"] for e in entries] == [True, False, True, True]
+    assert [e["promoted"] for e in entries] == [True, False, True, True, True]
     assert entries[2]["compared_with"] == 1
+    assert entries[-1]["word_lm_sha256"] == "modern"
     assert current_model(entries)["mode"] == "word_w0.5_b1"
 
 

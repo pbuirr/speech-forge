@@ -11,6 +11,7 @@ Every experiment that changed a decision, newest first. Development sets are use
 
 | Date | Model | Training | Dev WER | Promotion clean / other | Test WER | Test-other WER | Decision |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 | Conformer + VoxPopuli English | The next row continued 512 cycles on the 980 h set plus 151 h of VoxPopuli English (European Parliament, 333 speakers; test speakers held out), noise training on; final checkpoint | **19.1%** | 5.5% / **12.5%** | **5.5%** | **14.6%** | Promoted on all four sets (clean, other and their noisy copies): average −1.0 points, [−1.5, −0.6] |
 | 2026-12-22 | Conformer, 26.3M params, noise training | The next row continued 256 cycles (peak lr 3e-4) with background noise (40% of draws, 5–20 dB), room echo (30%) and telephone audio (15%); final checkpoint | 21.3% | **5.4% / 12.8%** | **6.0%** | **15.3%** | Promoted: average −0.5 points, [−1.0, −0.1] |
 | 2026-12-21 | Conformer CTC (d256, 16 blocks), 26.3M params | Same 979 h, from scratch, 768 cycles, fourfold time reduction; book word model, weight 0.5 / bonus 0.5 chosen on dev | **21.2%** | 5.6% / 13.6% | 6.1% | 15.6% | Promoted: average −5.9 points, [−7.1, −4.7] |
 | 2026-12-21 | Same acoustic model as the next row, book word model | Word trigram from 200M words of the LibriSpeech LM corpus (test text removed), weight 0.5, bonus 0.5 | 29.1% | 8.7% / 22.3% | 8.8% | 25.1% | Promoted: average −0.6 points, [−1.0, −0.2] |
@@ -25,7 +26,18 @@ Every experiment that changed a decision, newest first. Development sets are use
 | --- | --- | --- | --- | --- |
 | CNN–BiLSTM 979 h, book word model | 24.0% | 49.2% | 36.8% | 34.7% / 49.6% |
 | Conformer | 13.7% | 34.6% | 26.9% | 19.9% / 33.9% |
-| Conformer, noise training | **12.8%** | **33.7%** | **25.2%** | **14.0% / 27.1%** |
+| Conformer, noise training | 12.8% | 33.7% | 25.2% | 14.0% / 27.1% |
+| Conformer + VoxPopuli English | **12.5%** | **30.9%** | **23.8%** | **12.3% / 24.9%** |
+
+**VoxPopuli English (2026-12-22).** 151 h of parliament speeches from 333 speakers, many non-native, helped accented and noisy speech most: non-native accent paragraph 33.7% → 30.9%, noisy other 27.1% → 24.9%, FLEURS 25.2% → 23.8%. On VoxPopuli's own 15-accent test (600 clips, speakers never trained on) it scores 32.2%, and 19.5% on its regular test sample; both are in-domain for this data, so they aren't counted as outside evidence.
+
+**Where the errors are (2026-12-22).** Three measurements on the current model, to decide what to work on next:
+
+- *Top guesses.* Keeping the decoder's 32 best guesses, the best of them would score 9.4% on promotion-other (12.3% at beam 32), 20.1% on FLEURS (23.8%) and 29.9% on the non-native paragraphs (31.1%). So better ranking could fix about a quarter of the errors on read speech and a sixth on FLEURS, but only about 4% of the errors on heavy accents: there the right words mostly never come up, which is an acoustic problem (more accented training audio), not one a word model or a list can fix. The paragraphs are long, so this understates what a list can do there.
+- *Names.* On FLEURS, names and places are misheard 46.7% of the time against 18.0% for other words (2.6×); spelled-out numbers 14.7% (`score_named_words.py`; capitalisation-based tagging, some "names" are spelling variants such as harbour/harbor).
+- *Names list.* Giving the decoder each FLEURS sentence's own names hidden among 99 names from other sentences cut name errors from 48.3% to 37.5% (boost 0.5) and 29.7% (boost 1.0), with other words unchanged (18.5% → 18.3% / 18.6%); overall WER 24.2% → 23.3% / 23.0%. A list with none of the spoken names left names at 48.5–48.7% and cost +0.02 (boost 0.5) or +0.4 (boost 1.0) points overall. These runs used a 3-gram character model, one setting off the installed decoder, the same for every row. Boost 0.5 is the safe default for the app.
+
+**Modern text in the word model (2026-12-22).** Adding 15M words of Tatoeba sentences (weight 3) and 46M words of WikiText-103 to the 200M words of books, with the same overlap filter, at the installed settings: dev 19.1% → 18.4%, FLEURS 23.8% → **22.0%**, names on FLEURS 46.7% → 41.7%, non-native paragraph 30.9% → 30.7%. On the four promotion sets it changed −0.03 to −0.14 points, average −0.10 [−0.28, +0.07]: **not promoted**, because those sets are audiobook speech, where book text already fits. Its gain is on everyday speech, which the promotion sets don't represent.
 
 **Conformer (2026-12-21).** Swapping the CNN–BiLSTM for a 26.3M-parameter Conformer on the same data and schedule was the largest single gain: promotion clean 8.7% → 5.6%, other 22.3% → 13.6%, FLEURS 36.8% → 26.9%. 83 training clips were dropped because, at fourfold time reduction, they are too fast for CTC to align every character.
 
@@ -55,7 +67,14 @@ Older rows, from before the word model and the promotion set:
 
 **Word-level decoding.** The character model can't tell sound-alike words apart ("your acts in your hand" for "the axe in your hand"). Adding a word 3-gram model from the same training transcripts, applied each time the beam completes a word, took test WER from 14.1% to 12.3% and test-other from 35.8% to 31.9%, with no retraining. The weight mattered a lot: 0.3 helped, 0.5 was already worse than no word model, and 0.8 pushed dev WER to 57–66%, because the beam glued words together to avoid the word score ("it is fifteen degrees with light rain" came out as "foftendegreeswelightrain…"). Lookahead decoding, above, fixed this. Bonus 2 and bonus 3 tied on dev at weight 0.3 (36.1%); I kept the smaller one. Settings were chosen on dev; each test set was then decoded once with them.
 
-**Still weak.** Irish English (64.2% on dev) and other regional speech, each measured on very few voices. Clean read speech didn't gain from the 979 h data. Noisy and conversational speech hasn't been tested. All results use one training seed, and the test sets have now been scored 6 times each, so they are no longer untouched.
+**Still weak.** Names and places (2.6× the error rate of other words), heavy non-native accents (about 31%), Irish English (64.2% on dev) and other regional speech, each measured on very few voices. Clean read speech didn't gain from the 979 h data. Conversational (unscripted) speech hasn't been tested, and the 8 kHz phone check (17.8%, two speakers, rough silence-based segmentation) is too small to rely on. All results use one training seed, and the test sets have now been scored 6 times each, so they are no longer untouched.
+
+**English v1 (frozen 2026-12-22).** English is good enough to move on to Spanish, not finished. The installed model is history version 10 (Conformer + VoxPopuli, book word model). Written down so the decision can be revisited:
+
+- *Done enough because:* the promotion-set average is now gaining under a point per run (−0.5, −1.0 and −0.1 points for the last three candidates, oldest first); FLEURS is under 25% (23.8%, 22.0% with the modern word model); the name error rate is measured (2.6× other words) and a names list exists that roughly halves it when the right names are listed; the remaining accent errors are mostly acoustic (top-guesses check), which needs more accented audio rather than more English decoder work.
+- *Known limits:* names and places without a list; heavy non-native accents (~31%); Irish and other thinly sampled regional accents; children, elderly and far-field audio (untested); no punctuation, capitals or digits in the output (a separate text step, shared with Spanish, will add them); unscripted speech (untested).
+- *Reopen English if:* a conversational test scores above 35% WER; the name error rate stays above 3× other words with a list; or translations of recognised FLEURS sentences keep their meaning less than 70% of the time once that check exists.
+- *Pending decisions:* whether to install the modern word model, which is clearly better on everyday speech but not on the audiobook promotion sets (see above); and which names-list boost the app uses (0.5 recommended).
 
 ## Translation (Spanish → English)
 

@@ -171,10 +171,19 @@ def main():
     actual = hashlib.sha256((a.candidate / "best.pt").read_bytes()).hexdigest()
     if actual != checkpoint_sha:
         p.error("The reports were not made from this candidate's best.pt")
+    # The word model file is part of the decoder: the same mode name with a
+    # different word model (e.g. more text) is a different candidate.
+    word_lms = {report.get("word_lm_sha256") for report in reports.values()}
+    if len(word_lms) != 1:
+        p.error("The reports were decoded with different word models")
+    word_lm_sha = word_lms.pop()
     history = load_history(a.history)
-    # A new decoding setup for the same checkpoint is a new candidate.
+    # A new decoding setup for the same checkpoint is a new candidate. Entries
+    # from before word models were recorded only match a candidate without one.
     if any(
-        entry["checkpoint_sha256"] == checkpoint_sha and entry["mode"] == a.mode
+        entry["checkpoint_sha256"] == checkpoint_sha
+        and entry["mode"] == a.mode
+        and entry.get("word_lm_sha256") == word_lm_sha
         for entry in history
     ):
         p.error("This checkpoint and decoding mode have already been through the check")
@@ -230,6 +239,7 @@ def main():
         "directory": shown(a.candidate),
         "checkpoint_sha256": checkpoint_sha,
         "mode": a.mode,
+        "word_lm_sha256": word_lm_sha,
         "scores": scores,
         "promoted": decision["promote"],
         "compared_with": champion["version"] if champion else None,
