@@ -32,6 +32,7 @@ import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 
 from linguaforge.speech.audio import normalize_amplitude, preprocess, resample  # noqa: E402
+from linguaforge.speech.overlap import manifest_content_fingerprint  # noqa: E402
 from linguaforge.speech.wave_augment import apply_reverb, mix_at_snr, phone_band  # noqa: E402
 
 RATE = 16_000
@@ -131,6 +132,14 @@ def main():
             raise SystemExit("Noisy test set changed from its frozen selection; not overwriting")
     for name, lines in manifests.items():
         (a.output / f"{name}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Same shape as the promotion selection, so the gate can require these sets too.
+    selection["sets"] = {
+        name: {
+            "examples": len(lines),
+            "content_sha256": manifest_content_fingerprint(a.output / f"{name}.tsv"),
+        }
+        for name, lines in manifests.items()
+    }
     (a.output / "metadata.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8"
     )

@@ -221,7 +221,7 @@ def bootstrap(candidate: dict, champion: dict, resamples=10000, seed=BOOTSTRAP_S
 def decide_bootstrap(
     candidate: dict,
     champion: dict | None,
-    max_regression=0.01,
+    max_regression=0.0,
     resamples=10000,
     seed=BOOTSTRAP_SEED,
 ) -> dict:
@@ -257,8 +257,8 @@ def decide_bootstrap(
         if intervals[name]["low"] > max_regression:
             promote = False
             reasons.append(
-                f"{name} is worse by more than {max_regression * 100:.1f} points "
-                f"(95% interval starts at {intervals[name]['low'] * 100:+.2f})"
+                f"{name} is clearly worse (95% interval starts at "
+                f"{intervals[name]['low'] * 100:+.2f} points, above {max_regression * 100:.1f})"
             )
     return {
         "promote": promote,

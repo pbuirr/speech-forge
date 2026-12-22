@@ -22,6 +22,7 @@ dependencies = [
 record = ["sounddevice>=0.4.6"]
 plots  = ["matplotlib>=3.8.0"]  # spectrogram and attention plots in the demos
 dev    = ["pytest>=8.0", "ruff>=0.6"]
+import = ["pyarrow>=15"]  # Parquet speech corpora (scripts/speech/import_voxpopuli.py)
 
 [tool.setuptools.packages.find]
 where = ["."]

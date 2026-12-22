@@ -64,6 +64,12 @@ def test_noisy_set_is_fixed_uses_held_out_audio_and_passes_the_evaluator_checks(
     noisy = tmp_path / "noisy"
     selection = json.loads((noisy / "selection.json").read_text())
     assert selection["conditions"] == {"noise": 2, "reverb": 2, "phone": 2, "reverb+noise": 2}
+    from linguaforge.speech.overlap import manifest_content_fingerprint
+
+    assert selection["sets"]["clean"] == {
+        "examples": 4,
+        "content_sha256": manifest_content_fingerprint(noisy / "clean.tsv"),
+    }
     records = load_metadata(noisy / "metadata.jsonl")
     assert len(records) == 8
     lines = [json.loads(x) for x in (noisy / "metadata.jsonl").read_text().splitlines()]

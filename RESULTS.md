@@ -11,10 +11,25 @@ Every experiment that changed a decision, newest first. Development sets are use
 
 | Date | Model | Training | Dev WER | Promotion clean / other | Test WER | Test-other WER | Decision |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 | Conformer, 26.3M params, noise training | The next row continued 256 cycles (peak lr 3e-4) with background noise (40% of draws, 5–20 dB), room echo (30%) and telephone audio (15%); final checkpoint | 21.3% | **5.4% / 12.8%** | **6.0%** | **15.3%** | Promoted: average −0.5 points, [−1.0, −0.1] |
+| 2026-12-21 | Conformer CTC (d256, 16 blocks), 26.3M params | Same 979 h, from scratch, 768 cycles, fourfold time reduction; book word model, weight 0.5 / bonus 0.5 chosen on dev | **21.2%** | 5.6% / 13.6% | 6.1% | 15.6% | Promoted: average −5.9 points, [−7.1, −4.7] |
+| 2026-12-21 | Same acoustic model as the next row, book word model | Word trigram from 200M words of the LibriSpeech LM corpus (test text removed), weight 0.5, bonus 0.5 | 29.1% | 8.7% / 22.3% | 8.8% | 25.1% | Promoted: average −0.6 points, [−1.0, −0.2] |
 | 2026-12-20 | Full CNN–BiLSTM, 4.8M params, lookahead word decoding | **979 h**: the 465 h set + train-other-500 + every SLR83 region (18.9 h regional); 768 cycles, same seed and settings | **29.6%** | **9.2% / 23.0%** | 9.7% | **25.8%** | Promoted: average −1.1 points, 95% interval [−2.0, −0.3] |
 | 2026-12-20 | Same acoustic model as the next row, lookahead word decoding | Word weight 0.5, bonus 1, out-of-vocabulary penalty 3, chosen from 48 settings on dev | 30.6% | 9.4% / 25.1% | **9.2%** | 28.2% | Promoted: average −1.5 points, [−2.2, −0.9] |
 | 2026-12-19 | Full CNN–BiLSTM, 4.8M params, word decoding | 465 h, 768 cycles (2× the next model) | 32.7% | 9.9% / 27.6% | 10.7% | 30.8% | Promoted: average −2.1 points, [−3.0, −1.2] |
 | 2026-12-19 | Same acoustic model as the next row, word decoding | Word weight 0.3, bonus 2 | 36.1% | 11.4% / 30.3% | 12.3% | 31.9% | Promoted on the test sets (before the promotion set existed) |
+
+**Outside the training material (report only).** Speech Accent Archive (one paragraph read by 65 native and 60 non-native speakers), 517 FLEURS English sentences, and a noisy copy of the promotion set with real recorded noise, rooms and telephone audio that training never uses:
+
+| Model | Accent, native | Accent, non-native | FLEURS | Noisy clean / other |
+| --- | --- | --- | --- | --- |
+| CNN–BiLSTM 979 h, book word model | 24.0% | 49.2% | 36.8% | 34.7% / 49.6% |
+| Conformer | 13.7% | 34.6% | 26.9% | 19.9% / 33.9% |
+| Conformer, noise training | **12.8%** | **33.7%** | **25.2%** | **14.0% / 27.1%** |
+
+**Conformer (2026-12-21).** Swapping the CNN–BiLSTM for a 26.3M-parameter Conformer on the same data and schedule was the largest single gain: promotion clean 8.7% → 5.6%, other 22.3% → 13.6%, FLEURS 36.8% → 26.9%. 83 training clips were dropped because, at fourfold time reduction, they are too fast for CTC to align every character.
+
+**Noise training (2026-12-21/22).** On the CNN–BiLSTM, 256 more cycles with noise, echo and telephone audio made clean sets slightly worse (promotion 8.9% / 22.7% vs 8.7% / 22.3%) and was not promoted. On the Conformer it helped clean audio a little and cut errors on the noisy copy by about 30% (19.9% → 14.0%, 33.9% → 27.1%). Since then the noisy copy is part of the promotion check.
 
 Older rows, from before the word model and the promotion set:
 

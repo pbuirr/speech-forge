@@ -14,7 +14,11 @@ that test set has now been scored); they never change the decision.
 
 The default rule is a paired speaker-level bootstrap: promote only if the 95%
 interval of the average WER difference is below zero and no set is clearly
-worse than --max-regression. --rule simple keeps the older point comparison.
+worse: its own interval must not lie entirely above --max-regression (0 points
+by default). Every frozen promotion set must be passed with --report: the
+clean and other sets and, once built, their noisy copies
+(scripts/speech/prepare_noisy_english.py). --rule simple keeps the older point
+comparison.
 
 The decision is added to results/speech_model_history.jsonl either way. The exit
 status is 0 when the candidate is promoted and 1 when it is not, so installing
@@ -39,6 +43,7 @@ from linguaforge.speech.promotion import (
 )
 
 PROMOTION_SELECTION = ROOT / "data/speech_promotion/selection.json"
+NOISY_SELECTION = ROOT / "data/speech_noisy/selection.json"
 
 
 def shown(path):
@@ -59,12 +64,23 @@ def named_reports(values, parser):
     return reports, paths
 
 
-def promotion_fingerprints(path):
-    """Content fingerprints of the frozen promotion sets."""
-    if not Path(path).is_file():
+def promotion_fingerprints(paths):
+    """Content fingerprints of the frozen promotion sets, by fingerprint -> label.
+
+    The first path (the clean/other promotion set) must exist; later ones (the
+    noisy copy) count once they have been built.
+    """
+    paths = [Path(p) for p in paths]
+    if not paths or not paths[0].is_file():
         return None
-    selection = json.loads(Path(path).read_text(encoding="utf-8"))
-    return {s["content_sha256"] for s in selection["sets"].values()}
+    found = {}
+    for path in paths:
+        if not path.is_file():
+            continue
+        selection = json.loads(path.read_text(encoding="utf-8"))
+        for name, entry in selection.get("sets", {}).items():
+            found[entry["content_sha256"]] = f"{path.parent.name}/{name}"
+    return found
 
 
 def interval_line(name, interval):
@@ -97,8 +113,8 @@ def main():
     p.add_argument(
         "--max-regression",
         type=float,
-        default=1.0,
-        help="Largest WER increase allowed on any single set, in points",
+        default=0.0,
+        help="A set whose 95%% interval lies entirely above this many points blocks promotion",
     )
     p.add_argument(
         "--rule",
@@ -108,7 +124,13 @@ def main():
     )
     p.add_argument("--resamples", type=int, default=10000)
     p.add_argument("--seed", type=int, default=BOOTSTRAP_SEED)
-    p.add_argument("--promotion-selection", type=Path, default=PROMOTION_SELECTION)
+    p.add_argument(
+        "--promotion-selection",
+        type=Path,
+        action="append",
+        help="Frozen promotion set selection.json (repeatable; default: the clean/other "
+        "promotion set and its noisy copy)",
+    )
     p.add_argument(
         "--allow-non-promotion-sets",
         action="store_true",
@@ -129,15 +151,23 @@ def main():
         if test_sha != checkpoint_sha:
             p.error("--test-report files do not belong to this candidate")
     if not a.allow_non_promotion_sets:
-        allowed = promotion_fingerprints(a.promotion_selection)
+        selections = a.promotion_selection or [PROMOTION_SELECTION, NOISY_SELECTION]
+        allowed = promotion_fingerprints(selections)
         if allowed is None:
             p.error(
-                f"No promotion set at {shown(a.promotion_selection)}; run "
+                f"No promotion set at {shown(selections[0])}; run "
                 "scripts/speech/prepare_promotion_set.py or pass --allow-non-promotion-sets"
             )
         for name, score in scores.items():
             if score.get("content_sha256") not in allowed:
                 p.error(f"{name} is not a promotion set; pass test sets with --test-report instead")
+        missing = sorted(
+            label
+            for fingerprint, label in allowed.items()
+            if fingerprint not in {score.get("content_sha256") for score in scores.values()}
+        )
+        if missing:
+            p.error("Every promotion set decides; also pass --report for " + ", ".join(missing))
     actual = hashlib.sha256((a.candidate / "best.pt").read_bytes()).hexdigest()
     if actual != checkpoint_sha:
         p.error("The reports were not made from this candidate's best.pt")

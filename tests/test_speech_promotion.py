@@ -346,3 +346,38 @@ def test_gate_asks_for_champion_report_when_history_lacks_rows(tmp_path, monkeyp
     # The rescored champion results are kept, so the next candidate needs no rescoring.
     assert load_history(history)[-1]["champion_scores"]["promo-clean"]["utterances"]
     assert run("new3", lambda s, c: 2) == 0
+
+
+def test_gate_requires_every_promotion_set_including_the_noisy_copy(tmp_path, monkeypatch, capsys):
+    from scripts.speech import promote_speech_model as script
+    from linguaforge.speech.promotion import report_content_fingerprint
+
+    clean = rich_report("x", lambda s, c: 1)
+    noisy = rich_report("x", lambda s, c: 1, speakers=21)  # different clips
+    selections = []
+    for folder, report in (("speech_promotion", clean), ("speech_noisy", noisy)):
+        path = tmp_path / folder / "selection.json"
+        path.parent.mkdir()
+        fingerprint = report_content_fingerprint(report, "lm02")
+        path.write_text(json.dumps({"sets": {"clean": {"content_sha256": fingerprint}}}))
+        selections += ["--promotion-selection", str(path)]
+    folder = tmp_path / "first"
+    folder.mkdir()
+    (folder / "best.pt").write_bytes(b"first")
+    sha = hashlib.sha256(b"first").hexdigest()
+    reports = []
+    for name, speakers in (("promo-clean", 20), ("noisy-clean", 21)):
+        path = tmp_path / f"{name}.json"
+        path.write_text(json.dumps(rich_report(sha, lambda s, c: 1, speakers=speakers)))
+        reports += ["--report", f"{name}={path}"]
+    base = ["x", "--candidate", str(folder), "--history", str(tmp_path / "h.jsonl"), *selections]
+
+    monkeypatch.setattr(sys, "argv", base + reports[:2])
+    with pytest.raises(SystemExit) as stop:
+        script.main()
+    assert stop.value.code == 2
+    assert "speech_noisy/clean" in capsys.readouterr().err
+    monkeypatch.setattr(sys, "argv", base + reports)
+    with pytest.raises(SystemExit) as stop:
+        script.main()
+    assert stop.value.code == 0
