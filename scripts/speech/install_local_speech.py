@@ -24,7 +24,17 @@ def main():
         "with _books when the word model came from --word-lm",
     )
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--bias-boost",
+        type=float,
+        help="Names-list bonus per character for the app (data/speech_names.txt and "
+        "corrected words). A list is the user's own, so this is set from the names test "
+        "(score_named_words.py --write-bias-lists) rather than from dev WER; "
+        "default: the decoding mode's own value",
+    )
     a = p.parse_args()
+    if a.bias_boost is not None and not 0 <= a.bias_boost <= 10:
+        p.error("--bias-boost must be within 0..10")
     if a.mode not in ("greedy", "beam", "lm01", "lm02") and not a.mode.startswith("word_"):
         p.error(f"Unknown decoding mode {a.mode!r}")
     path = a.directory / "best.pt"
@@ -70,7 +80,9 @@ def main():
             "beam_width": metrics.get("beam_width", 10),
             "prune_margin": metrics.get("prune_margin"),
             # Applied to the user's own names list and corrected words in the app.
-            "bias_boost": metrics.get("bias_boost", 0.0),
+            "bias_boost": (
+                a.bias_boost if a.bias_boost is not None else metrics.get("bias_boost", 0.0)
+            ),
             "lm_weight": metrics["lm_weight"],
             "token_reward": metrics["token_reward"],
             # Copied beside the model (below) so the installed files work on any machine.

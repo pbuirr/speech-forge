@@ -388,3 +388,24 @@ def test_gate_requires_every_promotion_set_including_the_noisy_copy(tmp_path, mo
     with pytest.raises(SystemExit) as stop:
         script.main()
     assert stop.value.code == 0
+
+
+def test_selection_spec_keeps_only_named_sets(tmp_path):
+    from scripts.speech.promote_speech_model import promotion_fingerprints, selection_spec
+
+    first = tmp_path / "speech_promotion" / "selection.json"
+    first.parent.mkdir()
+    first.write_text(json.dumps({"sets": {"clean": {"content_sha256": "a"}}}))
+    fleurs = tmp_path / "fleurs_en" / "selection.json"
+    fleurs.parent.mkdir()
+    fleurs.write_text(
+        json.dumps({"sets": {"dev": {"content_sha256": "d"}, "test": {"content_sha256": "t"}}})
+    )
+    assert selection_spec(f"{fleurs}:dev") == (fleurs, {"dev"})
+    assert selection_spec(str(fleurs)) == (fleurs, None)
+    found = promotion_fingerprints([str(first), f"{fleurs}:dev"])
+    assert found == {"a": "speech_promotion/clean", "d": "fleurs_en/dev"}
+    # A FLEURS folder that isn't built yet simply doesn't count.
+    assert promotion_fingerprints([str(first), f"{tmp_path / 'missing.json'}:dev"]) == {
+        "a": "speech_promotion/clean"
+    }

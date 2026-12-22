@@ -17,7 +17,9 @@ interval of the average WER difference is below zero and no set is clearly
 worse: its own interval must not lie entirely above --max-regression (0 points
 by default). Every frozen promotion set must be passed with --report: the
 clean and other sets and, once built, their noisy copies
-(scripts/speech/prepare_noisy_english.py). --rule simple keeps the older point
+(scripts/speech/prepare_noisy_english.py) and FLEURS English dev
+(scripts/speech/prepare_fleurs.py --fleurs-language en_us --splits dev
+--output data/fleurs_en). --rule simple keeps the older point
 comparison.
 
 The decision is added to results/speech_model_history.jsonl either way. The exit
@@ -44,6 +46,9 @@ from linguaforge.speech.promotion import (
 
 PROMOTION_SELECTION = ROOT / "data/speech_promotion/selection.json"
 NOISY_SELECTION = ROOT / "data/speech_noisy/selection.json"
+# Everyday read sentences (FLEURS English dev): only its dev split decides;
+# FLEURS test stays report-only.
+FLEURS_SELECTION = f"{ROOT / 'data/fleurs_en/selection.json'}:dev"
 
 
 def shown(path):
@@ -64,22 +69,33 @@ def named_reports(values, parser):
     return reports, paths
 
 
+def selection_spec(value) -> tuple[Path, set | None]:
+    """'PATH' or 'PATH:set,set': a selection file and, optionally, the sets that count."""
+    text = str(value)
+    path, sep, names = text.rpartition(":")
+    if sep and names and not names.startswith(("/", "\\")) and path:
+        return Path(path), set(names.split(","))
+    return Path(text), None
+
+
 def promotion_fingerprints(paths):
     """Content fingerprints of the frozen promotion sets, by fingerprint -> label.
 
     The first path (the clean/other promotion set) must exist; later ones (the
-    noisy copy) count once they have been built.
+    noisy copy, FLEURS dev) count once they have been built. ``PATH:name``
+    keeps only the named sets of that file.
     """
-    paths = [Path(p) for p in paths]
-    if not paths or not paths[0].is_file():
+    specs = [selection_spec(p) for p in paths]
+    if not specs or not specs[0][0].is_file():
         return None
     found = {}
-    for path in paths:
+    for path, names in specs:
         if not path.is_file():
             continue
         selection = json.loads(path.read_text(encoding="utf-8"))
         for name, entry in selection.get("sets", {}).items():
-            found[entry["content_sha256"]] = f"{path.parent.name}/{name}"
+            if names is None or name in names:
+                found[entry["content_sha256"]] = f"{path.parent.name}/{name}"
     return found
 
 
@@ -126,10 +142,10 @@ def main():
     p.add_argument("--seed", type=int, default=BOOTSTRAP_SEED)
     p.add_argument(
         "--promotion-selection",
-        type=Path,
         action="append",
-        help="Frozen promotion set selection.json (repeatable; default: the clean/other "
-        "promotion set and its noisy copy)",
+        help="Frozen promotion set selection.json, or PATH:set to count only that set "
+        "(repeatable; default: the clean/other promotion set, its noisy copy and "
+        "FLEURS English dev)",
     )
     p.add_argument(
         "--allow-non-promotion-sets",
@@ -151,7 +167,11 @@ def main():
         if test_sha != checkpoint_sha:
             p.error("--test-report files do not belong to this candidate")
     if not a.allow_non_promotion_sets:
-        selections = a.promotion_selection or [PROMOTION_SELECTION, NOISY_SELECTION]
+        selections = a.promotion_selection or [
+            PROMOTION_SELECTION,
+            NOISY_SELECTION,
+            FLEURS_SELECTION,
+        ]
         allowed = promotion_fingerprints(selections)
         if allowed is None:
             p.error(

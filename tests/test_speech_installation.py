@@ -131,3 +131,35 @@ def test_speech_packaging_requires_matching_evaluation_and_development_selection
     test.write_text(json.dumps(report), encoding="utf-8")
     with pytest.raises(ValueError, match="Evaluation"):
         installer.main()
+
+
+def test_install_records_an_explicit_names_list_boost(tmp_path, monkeypatch):
+    directory = tmp_path / "training"
+    directory.mkdir()
+    tokenizer = directory / "tokenizer.json"
+    CharTokenizer().save(tokenizer)
+    manifest = directory / "train.tsv"
+    manifest.write_text("unused.wav\thello\n", encoding="utf-8")
+    checkpoint = directory / "best.pt"
+    torch.save(
+        {"model": {}, "config": {"tokenizer_sha256": installer.digest(tokenizer)}}, checkpoint
+    )
+    report = {
+        "checkpoint_sha256": installer.digest(checkpoint),
+        "training_manifest_sha256": installer.digest(manifest),
+        "metrics": {"lm02": {"wer": 0.8, "cer": 0.4, "lm_weight": 0.2, "token_reward": 0.2}},
+    }
+    dev = tmp_path / "dev.json"
+    dev.write_text(json.dumps(report), encoding="utf-8")
+    output = tmp_path / "app.pt"
+    args = ["install", "--directory", str(directory), "--development-report", str(dev)]
+    args += ["--test-report", str(dev), "--output", str(output), "--mode", "lm02"]
+    monkeypatch.setattr(sys, "argv", args)
+    installer.main()
+    assert torch.load(output, weights_only=True)["config"]["asr_decoder"]["bias_boost"] == 0.0
+    monkeypatch.setattr(sys, "argv", args + ["--bias-boost", "0.5"])
+    installer.main()
+    assert torch.load(output, weights_only=True)["config"]["asr_decoder"]["bias_boost"] == 0.5
+    monkeypatch.setattr(sys, "argv", args + ["--bias-boost", "-1"])
+    with pytest.raises(SystemExit):
+        installer.main()
