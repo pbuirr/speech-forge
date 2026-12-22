@@ -10,6 +10,8 @@ and writes 16 kHz FLAC plus manifests to --output:
 - accented.tsv:  report-only non-native English test, a fixed sample of
                  --per-accent clips for each of its 15 accents (the full set is
                  in accented_full.tsv).
+- metadata_test.jsonl: test and accented records only, for scoring models
+                 trained on VoxPopuli.
 - test.tsv:      report-only sample of --test-sample clips of the English test
                  split (test_full.tsv has all of it).
 
@@ -240,10 +242,17 @@ def main():
     write_manifest(a.output / "accented_full.tsv", records["accented"])
     write_manifest(a.output / "test.tsv", test)
     write_manifest(a.output / "accented.tsv", accented)
-    with (a.output / "metadata.jsonl").open("w", encoding="utf-8") as target:
-        for split in ("train", "test", "accented"):
-            for record in records[split]:
-                target.write(json.dumps({k: v for k, v in record.items() if k != "seconds"}) + "\n")
+    for name, splits in (
+        ("metadata.jsonl", ("train", "test", "accented")),
+        ("metadata_test.jsonl", ("test", "accented")),
+    ):
+        # metadata_test.jsonl is for scoring a model trained on VoxPopuli: its own
+        # training metadata already lists the train clips, under absolute paths.
+        with (a.output / name).open("w", encoding="utf-8") as target:
+            for split in splits:
+                for record in records[split]:
+                    clean = {k: v for k, v in record.items() if k != "seconds"}
+                    target.write(json.dumps(clean) + "\n")
 
     def hours(rows):
         return round(sum(r["seconds"] for r in rows) / 3600, 2)

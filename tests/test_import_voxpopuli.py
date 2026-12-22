@@ -104,6 +104,7 @@ def test_import_keeps_test_speakers_out_of_training_and_samples_accents(tmp_path
     audio, rate = sf.read(out / "audio/train/t1-10-00-01_0.flac")
     assert rate == RATE and len(audio) == 2 * RATE
     assert len(load_metadata(out / "metadata.jsonl")) == 9  # passes the evaluator's checks
+    assert len(load_metadata(out / "metadata_test.jsonl")) == 7
 
     assert [
         len(x.splitlines())
