@@ -22,6 +22,11 @@ clean and other sets and, once built, their noisy copies
 --output data/fleurs_en). --rule simple keeps the older point
 comparison.
 
+Spanish models have their own promotion sets and history: pass --language es
+to check against data/speech_promotion_es (prepare_spanish_promotion.py) and
+record in results/speech_model_history_es.jsonl. Reports must come from a
+model trained for the language given.
+
 The decision is added to results/speech_model_history.jsonl either way. The exit
 status is 0 when the candidate is promoted and 1 when it is not, so installing
 can be chained with ``&&``.
@@ -49,6 +54,16 @@ NOISY_SELECTION = ROOT / "data/speech_noisy/selection.json"
 # Everyday read sentences (FLEURS English dev): only its dev split decides;
 # FLEURS test stays report-only.
 FLEURS_SELECTION = f"{ROOT / 'data/fleurs_en/selection.json'}:dev"
+DEFAULTS = {
+    "en": {
+        "selections": [PROMOTION_SELECTION, NOISY_SELECTION, FLEURS_SELECTION],
+        "history": ROOT / "results/speech_model_history.jsonl",
+    },
+    "es": {
+        "selections": [ROOT / "data/speech_promotion_es/selection.json"],
+        "history": ROOT / "results/speech_model_history_es.jsonl",
+    },
+}
 
 
 def shown(path):
@@ -152,11 +167,23 @@ def main():
         action="store_true",
         help="Let sets that are not in the promotion selection decide (old behaviour)",
     )
-    p.add_argument("--history", type=Path, default=ROOT / "results/speech_model_history.jsonl")
+    p.add_argument(
+        "--language",
+        choices=sorted(DEFAULTS),
+        default="en",
+        help="Which language's promotion sets and history to use",
+    )
+    p.add_argument(
+        "--history",
+        type=Path,
+        help="Decision history (default: results/speech_model_history.jsonl, _es for Spanish)",
+    )
     p.add_argument("--note", default="", help="What changed in this model, for the history")
     a = p.parse_args()
 
     reports, paths = named_reports(a.report, p)
+    defaults = DEFAULTS[a.language]
+    a.history = a.history or defaults["history"]
     checkpoint_sha, scores = scores_from_reports(reports, a.mode, paths)
     report_only = {}
     if a.test_report:
@@ -166,12 +193,20 @@ def main():
         test_sha, report_only = scores_from_reports(test_reports, a.mode, test_paths)
         if test_sha != checkpoint_sha:
             p.error("--test-report files do not belong to this candidate")
+    else:
+        test_reports = {}
+    # Reports from before languages were recorded are English.
+    languages = {
+        name: report.get("language", "en") for name, report in {**reports, **test_reports}.items()
+    }
+    wrong = sorted(name for name, language in languages.items() if language != a.language)
+    if wrong:
+        p.error(
+            f"{', '.join(wrong)}: scored a model trained for "
+            f"{languages[wrong[0]]}, not --language {a.language}"
+        )
     if not a.allow_non_promotion_sets:
-        selections = a.promotion_selection or [
-            PROMOTION_SELECTION,
-            NOISY_SELECTION,
-            FLEURS_SELECTION,
-        ]
+        selections = a.promotion_selection or defaults["selections"]
         allowed = promotion_fingerprints(selections)
         if allowed is None:
             p.error(
@@ -257,6 +292,7 @@ def main():
             }
     entry = {
         "directory": shown(a.candidate),
+        "language": a.language,
         "checkpoint_sha256": checkpoint_sha,
         "mode": a.mode,
         "word_lm_sha256": word_lm_sha,

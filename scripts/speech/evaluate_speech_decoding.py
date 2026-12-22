@@ -410,6 +410,7 @@ def main():
         print(json.dumps({k: v for k, v in metrics[mode].items() if k != "rows"}), flush=True)
     report = {
         "checkpoint_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "language": cfg.get("asr_language") or "en",
         "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
         # Same value for the same clips wherever the audio is stored.
         "content_sha256": content_fingerprint(rows),

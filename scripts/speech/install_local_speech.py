@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import torch
 
+LANGUAGE_NAMES = {"en": "English", "es": "Spanish"}
+
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -132,8 +134,10 @@ def main():
         "source_checkpoint_sha256": checksum,
         "mode": a.mode,
         "lm_order": config.get("asr_decoder", {}).get("lm_order", 3),
+        "language": config.get("asr_language") or "en",
         "evaluation": config["evaluation_summary"],
-        "limits": "Experimental English read speech. Aggregate error rates do not certify any transcript. No grammar correction.",
+        "limits": f"Experimental {LANGUAGE_NAMES.get(config.get('asr_language') or 'en', 'read')} "
+        "read speech. Aggregate error rates do not certify any transcript. No grammar correction.",
     }
     a.output.with_suffix(".evaluation.json").write_text(
         json.dumps(metadata, indent=2), encoding="utf-8"

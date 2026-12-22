@@ -409,3 +409,44 @@ def test_selection_spec_keeps_only_named_sets(tmp_path):
     assert promotion_fingerprints([str(first), f"{tmp_path / 'missing.json'}:dev"]) == {
         "a": "speech_promotion/clean"
     }
+
+
+def test_language_picks_its_own_history_and_refuses_other_languages(tmp_path, monkeypatch, capsys):
+    from scripts.speech import promote_speech_model as script
+    from linguaforge.speech.promotion import report_content_fingerprint
+
+    promo = rich_report("x", lambda s, c: 1)
+    selection = tmp_path / "speech_promotion_es" / "selection.json"
+    selection.parent.mkdir()
+    fingerprint = report_content_fingerprint(promo, "lm02")
+    selection.write_text(json.dumps({"sets": {"mls": {"content_sha256": fingerprint}}}))
+    english = tmp_path / "history.jsonl"
+    spanish = tmp_path / "history_es.jsonl"
+    monkeypatch.setitem(script.DEFAULTS, "es", {"selections": [selection], "history": spanish})
+    monkeypatch.setitem(script.DEFAULTS, "en", {"selections": [selection], "history": english})
+    folder = tmp_path / "es_model"
+    folder.mkdir()
+    (folder / "best.pt").write_bytes(b"es")
+    sha = hashlib.sha256(b"es").hexdigest()
+
+    def run(language, report_language):
+        report = rich_report(sha, lambda s, c: 1)
+        if report_language:
+            report["language"] = report_language
+        path = tmp_path / "mls.json"
+        path.write_text(json.dumps(report))
+        argv = ["x", "--candidate", str(folder), "--report", f"mls={path}"]
+        monkeypatch.setattr(sys, "argv", argv + ["--language", language])
+        with pytest.raises(SystemExit) as stop:
+            script.main()
+        return stop.value.code
+
+    # A Spanish model can't enter the English history, nor an old (English) report the Spanish one.
+    assert run("en", "es") == 2
+    assert "trained for es" in capsys.readouterr().err
+    assert run("es", None) == 2
+    assert "trained for en" in capsys.readouterr().err
+    assert run("es", "es") == 0
+    assert not english.exists()
+    entry = load_history(spanish)[0]
+    assert entry["language"] == "es" and entry["promoted"] and entry["version"] == 1
