@@ -26,3 +26,37 @@ def test_durations_are_remembered_until_the_file_changes(tmp_path, monkeypatch):
     assert clip_durations([clip], cache)[str(clip)] == 9.0
     sf.write(clip, np.zeros(16000, dtype="float32"), 16000)
     assert clip_durations([clip], cache)[str(clip)] == 1.0
+
+
+def test_training_opens_each_clip_once_for_its_duration(tmp_path, monkeypatch):
+    """Bucketing reuses the remembered durations instead of reopening every clip."""
+    import sys
+
+    import soundfile
+    import torch
+
+    from scripts.speech import train_real_speech as driver
+
+    data = tmp_path / "data"
+    data.mkdir()
+    for name, speaker in [("train", "101"), ("dev", "202"), ("test", "303")]:
+        audio = data / (speaker + "-1-1.wav")
+        sf.write(audio, np.random.default_rng(0).normal(0, 0.1, 16000).astype("float32"), 16000)
+        (data / (name + ".tsv")).write_text(f"{audio}\thello\n", encoding="utf-8")
+    calls = []
+    real_info = soundfile.info
+
+    def counting_info(path, *args, **kwargs):
+        import inspect
+
+        if inspect.stack()[1].filename.endswith("train_real_speech.py"):
+            calls.append(path)
+        return real_info(path, *args, **kwargs)
+
+    monkeypatch.setattr(soundfile, "info", counting_info)
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    argv = ["train", "--data", str(data), "--output", str(tmp_path / "run"), "--epochs", "1"]
+    argv += ["--device", "cpu", "--bucket-batches", "--samples-per-epoch", "2"]
+    monkeypatch.setattr(sys, "argv", argv)
+    driver.main()
+    assert len(calls) == 3  # one per clip, on the first run only

@@ -400,7 +400,7 @@ def main():
         encoding="utf-8",
     )
     lengths = (
-        [sf.info(path).duration for path, _ in accepted["train"]] if args.bucket_batches else None
+        [clip_seconds[str(path)] for path, _ in accepted["train"]] if args.bucket_batches else None
     )
     loaders = {
         name: build_dataloader(
