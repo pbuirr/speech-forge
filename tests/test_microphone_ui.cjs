@@ -71,7 +71,12 @@ function fixture({available = true, microphone = 'ok', samples = 16000, response
   assert.equal(mic.classes.has('recording'), true);
   assert.match(test.elements.get('mic-status').textContent, /local model/);
   await mic.click();
+  // While the first recording is being transcribed, the button can't start another.
+  assert.equal(mic.disabled, true);
+  await mic.click();
+  assert.match(test.elements.get('mic-status').textContent, /Still transcribing/);
   for (let i = 0; i < 50; i++) await Promise.resolve();
+  assert.equal(mic.disabled, false);
   assert.equal(test.sent.length, 1);
   assert.equal(test.sent[0].type, 'audio/wav');
   assert.equal(test.elements.get('main-input').value, 'hello there');

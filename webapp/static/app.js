@@ -873,7 +873,7 @@ async function transcribeLocally(file, say) {
   if (!response.ok) throw new Error(result.error || 'Transcription failed');
   if (!result.transcript) { say('The local model produced no transcript; no text was replaced.'); return; }
   if (document.getElementById('main-input').value !== initialText || _srcCode !== initialSource) {
-    say(`Input changed while transcribing. Transcript: ${result.transcript}`);
+    say(`The text box changed while this recording was being transcribed, so your text was kept. Transcript of the recording: ${result.transcript}`);
     return;
   }
   document.getElementById('main-input').value = result.transcript;
@@ -944,6 +944,7 @@ const micStatus = document.getElementById("mic-status");
 const MAX_RECORDING_S = 29;  // the server takes clips of at most 30 s
 let _recorder = null;
 let _micTimer = null;
+let _transcribing = false;  // one recording at a time, so transcripts can't overwrite each other
 
 async function toMono16k(blob) {
   const context = new AudioContext();
@@ -967,6 +968,7 @@ if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined
 } else {
   micBtn.addEventListener("click", async () => {
     if (_recorder) { _recorder.stop(); return; }
+    if (_transcribing) { showMic("Still transcribing the last recording. Wait for its text, then record again."); return; }
     if (!_localSpeechReady) { showMic("Your local speech model is not available. See Audio input for details."); return; }
     let stream;
     try {
@@ -982,12 +984,15 @@ if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined
       _recorder = null;
       micBtn.classList.remove("recording");
       micStatus.classList.remove("is-recording");
+      _transcribing = true;
+      micBtn.disabled = true;
       try {
         const samples = await toMono16k(new Blob(chunks, {type: chunks[0]?.type || recorder.mimeType}));
         if (samples.length < 16000 * 0.3) throw new Error("the recording is too short");
         const wav = new Blob([encodeWav(samples, 16000)], {type: "audio/wav"});
         await transcribeLocally(wav, text => { showMic(text); if (localSpeechStatus) localSpeechStatus.textContent = text; });
       } catch (error) { showMic(`Could not transcribe: ${error.message}`); }
+      finally { _transcribing = false; micBtn.disabled = false; }
     };
     recorder.start();
     micBtn.classList.add("recording");
