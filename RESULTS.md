@@ -77,6 +77,24 @@ Older rows, from before the word model and the promotion set:
 - *Reopen English if:* a conversational test scores above 35% WER; the name error rate stays above 3× other words with a list; or translations of recognised FLEURS sentences keep their meaning less than 70% of the time once that check exists.
 - *Promotion now includes everyday speech:* FLEURS English dev decides alongside the four audiobook sets (see the modern word model above).
 
+### Spanish speech recognition
+
+**Spanish version 1 (2026-12-23, promoted as the first Spanish model).** A Conformer with the same shape as English version 11, started from the English encoder (all 486 encoder tensors copied; only the output layer, for the larger Spanish alphabet, starts fresh), trained 768 cycles (5 h 49 min on one GPU) on MLS Spanish and VoxPopuli Spanish: 228,866 clips, 937 h, with the same noise, room-echo and phone-band augmentation as English. Decoding uses a character 5-gram from the training transcripts and a word 3-gram built from Spanish Wikipedia (first 200M words), Tatoeba Spanish (weight 3) and the training transcripts, with every Spanish dev and test sentence left out. Settings were chosen on the training run's 200 MLS dev clips (no word model 10.8%, best word setting 8.9%: weight 0.5, bonus 0.5, lookahead, penalty 3, the same as English).
+
+| Set | Clips | WER | CER | Role |
+|---|---|---|---|---|
+| MLS Spanish dev sample | 500 (20 speakers) | 8.2% | 3.1% | promotion |
+| VoxPopuli Spanish dev sample | 468 (49 speakers) | 16.0% | 8.0% | promotion |
+| FLEURS Spanish dev | 389 | 15.8% | 7.2% | promotion |
+| MLS Spanish test | 2,385 (10 h) | 8.5% | 3.0% | report only |
+| VoxPopuli Spanish test sample | 500 | 17.4% | 8.4% | report only |
+| FLEURS Spanish test | 834 | 14.5% | 6.2% | report only |
+
+- *Text overlap.* MLS reuses books across its splits: 2 of the 500 MLS dev-sample sentences and 11 of the 2,385 MLS test sentences also occur word for word in the training transcripts, which the character model is built from. They were scored anyway and are counted in each report; their effect on the MLS rows is small but makes them slightly optimistic. VoxPopuli and FLEURS share no sentence with the training text.
+- *Compared with English.* Spanish is better on everyday sentences (FLEURS test 14.5% against 22.0% for English v11) and behind on clean read speech (MLS 8.2–8.5% against 5.4% on the English audiobook set). FLEURS has no speaker labels, so its intervals are somewhat too narrow.
+- *Promotion and history.* Spanish has its own promotion sets (`data/speech_promotion_es`, frozen) and history (`results/speech_model_history_es.jsonl`); with no earlier Spanish model, version 1 was promoted as the starting point. Each Spanish test set has been scored once.
+- *Not yet known.* Unscripted speech, Latin American and other regional accents measured separately, names and numbers, and how the app's microphone path does on Spanish.
+
 ## Translation (Spanish → English)
 
 Scores are on sentences with no exact or near-duplicate overlap with the older model's training files (checked with `scripts/translation/check_bitext_overlap.py`). The installed model's training data wasn't part of that check. BLEU here is lowercase and whitespace-tokenised, so it isn't directly comparable with published BLEU.
