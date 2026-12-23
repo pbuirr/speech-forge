@@ -1,0 +1,42 @@
+{
+ "language": "es",
+ "purpose": "Decides Spanish promotions; test splits stay report-only.",
+ "salt": "LinguaForge-promotion-es-2026:",
+ "max_clips": 500,
+ "excluded_sources": [
+  {
+   "path": "data/training/asr_es_conformer/dev.tsv",
+   "content_sha256": "117917732453e626fa7c9d864e0e9020c9412f51a92625502b227a8696968cc9"
+  },
+  {
+   "path": "data/training/asr_es_conformer/test.tsv",
+   "content_sha256": "8b04acfb9b3b72a13e5b356525e8d8b48f1a23a3c054e9b84136e846c7a25093"
+  }
+ ],
+ "sets": {
+  "mls": {
+   "source": "data/mls_es/dev.tsv",
+   "examples": 500,
+   "speakers": 20,
+   "audio_hours": 2.096,
+   "excluded_clips": 200,
+   "content_sha256": "3845dd15d9ae2e57b1fc33ef71eec7b535dffadf85bdc83c25df88ecb1eeb992"
+  },
+  "voxpopuli": {
+   "source": "data/voxpopuli_es/dev.tsv",
+   "examples": 468,
+   "speakers": 49,
+   "audio_hours": 1.476,
+   "excluded_clips": 0,
+   "content_sha256": "506766e140cfa654bb245381ee04a710c7c518910f2a5dc3e8e4aaff2ebae4d3"
+  },
+  "fleurs": {
+   "source": "data/fleurs_es/dev.tsv",
+   "examples": 389,
+   "speakers": 389,
+   "audio_hours": 1.278,
+   "excluded_clips": 0,
+   "content_sha256": "697f1b150a6f9aacdf035f14a63577872f61300a1b2312859d4800f0d990da2b"
+  }
+ }
+}
