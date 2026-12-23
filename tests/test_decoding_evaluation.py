@@ -94,3 +94,12 @@ def test_nbest_oracle_and_bias_modes(trained, tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", no_list + ["--output", str(tmp_path / "b.json")])
     with pytest.raises(SystemExit):  # a boost needs a list
         evaluate.main()
+
+
+def test_metadata_listed_from_another_folder_is_the_same_clip():
+    from scripts.speech.evaluate_speech_decoding import same_identity
+
+    here = {"file": "/data/mls_es/audio/a.flac", "speaker": "s1", "corpus": "MLS-es"}
+    there = {"file": "../mls_es/audio/a.flac", "speaker": "s1", "corpus": "MLS-es"}
+    assert same_identity(here) == same_identity(there)
+    assert same_identity(here) != same_identity({**there, "speaker": "s2"})

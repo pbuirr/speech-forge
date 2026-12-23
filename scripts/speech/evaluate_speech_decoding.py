@@ -42,6 +42,11 @@ def check_text_overlap(rows, lm_training, allow=False, min_words=4):
     return overlap
 
 
+def same_identity(record: dict) -> dict:
+    """A metadata record without its file locator, for comparing two listings of one clip."""
+    return {key: value for key, value in record.items() if key != "file"}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--directory", type=Path, required=True)
@@ -186,7 +191,12 @@ def main():
     metadata_sources = []
     for metadata_path in a.metadata or []:
         external = load_metadata(metadata_path)
-        if metadata and any(k in metadata and metadata[k] != v for k, v in external.items()):
+        # "file" only says where the record was written from; the same clip
+        # listed from another folder is the same identity.
+        if metadata and any(
+            k in metadata and same_identity(metadata[k]) != same_identity(v)
+            for k, v in external.items()
+        ):
             raise ValueError("Conflicting corpus metadata")
         metadata = {**(metadata or {}), **external}
         metadata_sources.append(
