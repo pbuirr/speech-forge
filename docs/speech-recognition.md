@@ -167,6 +167,20 @@ The same pipeline runs for Spanish with `--language es` where a script takes it.
 - **Choosing settings and promotion.** Decoder settings are chosen on the training run's own dev manifest (`data/training/<run>/dev.tsv`, 200 MLS dev clips). `prepare_spanish_promotion.py --exclude-manifest data/training/<run>/dev.tsv --exclude-manifest data/training/<run>/test.tsv` freezes up to 500 clips each of MLS, VoxPopuli and FLEURS Spanish dev, spread evenly over speakers and never overlapping the tuning clips, in `data/speech_promotion_es`. `promote_speech_model.py --language es` decides on those three sets and records in `results/speech_model_history_es.jsonl`; reports carry the language the model was trained for, so a Spanish model can't enter the English history or the other way round. MLS, VoxPopuli and FLEURS Spanish test stay report-only. The first Spanish model is promoted as the starting point; later ones must beat it like English ones do.
 - **App.** Install to its own folder (`install_local_speech.py --output checkpoints/es/best.pt`) and start the app with `--asr-checkpoint checkpoints/es/best.pt --asr-tokenizer checkpoints/es/best.tokenizer.json --asr-language es`.
 
+## Capitals and punctuation
+
+`train_punctuation.py` trains, per language, a small model that reads the recogniser's lowercase words and predicts for each word whether it starts with a capital (or is all capitals, or mixed like "iPhone") and which mark follows it (none , . ? !). It's a two-layer bidirectional LSTM over word embeddings (the 60,000 most common words) plus hashed character 3–5-grams, so unseen words and names still get a guess; about 200 MB on disk. Training text comes from public sentences (`prepare_punctuation_data.py`: Tatoeba and WikiText for English, Tatoeba and Wikipedia for Spanish, about 5M and 3.4M sentences) with numbers spelled out the way they are spoken. Sentences whose numbers can't be read out are skipped, and every FLEURS dev and test sentence is left out. Training joins one to three sentences into a window, as a recording often holds several.
+
+`evaluate_punctuation.py` scores it on FLEURS dev and test transcripts, which it never saw: the original text is lowercased and stripped of punctuation, formatted, and compared word by word. The installed copies are `checkpoints/punctuation_en.pt` and `checkpoints/punctuation_es.pt`.
+
+```bash
+python scripts/speech/prepare_punctuation_data.py --language en     # data/punctuation/en
+python scripts/speech/train_punctuation.py --language en --device cuda
+python scripts/speech/evaluate_punctuation.py --language en \
+    --checkpoint data/training/punctuation_en/best.pt --output results/punctuation_en_fleurs.json
+cp data/training/punctuation_en/best.pt checkpoints/punctuation_en.pt
+```
+
 ## Improving the model over time
 
 A new model only replaces the one the app uses if it does clearly better on the **promotion set**. The test sets are kept for reporting and never decide. Every decision, kept or not, is added to `results/speech_model_history.jsonl`, so earlier models can always be traced and restored.

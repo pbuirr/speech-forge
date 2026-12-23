@@ -145,3 +145,40 @@ def test_corrections_matching_evaluation_audio_or_text_are_dropped(tmp_path, mon
     assert [line.split("\t")[1] for line in train] == ["t", "a fresh line"]
     summary = json.loads((output / "selection.json").read_text())
     assert summary["corrections_dropped_evaluation_overlap"] == 2
+
+
+def test_correction_keeps_spoken_words_for_training(tmp_path, monkeypatch):
+    from webapp import server
+    from test_morphology_integration import http_json
+
+    monkeypatch.setattr(server, "CORRECTIONS_DIR", tmp_path)
+    audio = base64.b64encode(wav_bytes()).decode()
+    raw = "see you at three thirty"
+    shown = "See you at 3:30."
+    # Unchanged display text: the model's own words are what gets saved.
+    http_json(
+        "/api/speech_correction",
+        {"audio_base64": audio, "model_transcript": raw, "displayed": shown, "corrected": shown},
+    )
+    # Edited text: digits are read back out as words.
+    audio2 = base64.b64encode(wav_bytes(1000)).decode()
+    http_json(
+        "/api/speech_correction",
+        {
+            "audio_base64": audio2,
+            "model_transcript": raw,
+            "displayed": shown,
+            "corrected": "See you at 4:30.",
+        },
+    )
+    texts = [json.loads(line)["text"] for line in (tmp_path / "metadata.jsonl").open()]
+    assert texts[0] == raw
+    assert "four thirty" in texts[1].lower() and "4" not in texts[1]
+
+
+def test_format_transcript_without_model_still_writes_digits(monkeypatch, tmp_path):
+    from webapp import server
+
+    monkeypatch.setattr(server, "PROJECT_ROOT", tmp_path)
+    text, model = server.format_transcript("it costs twenty five dollars", "en")
+    assert model is None and "25" in text

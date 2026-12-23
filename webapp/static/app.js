@@ -872,16 +872,17 @@ async function transcribeLocally(file, say) {
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'Transcription failed');
   if (!result.transcript) { say('The local model produced no transcript; no text was replaced.'); return; }
+  const shown = result.display || result.transcript;
   if (document.getElementById('main-input').value !== initialText || _srcCode !== initialSource) {
-    say(`The text box changed while this recording was being transcribed, so your text was kept. Transcript of the recording: ${result.transcript}`);
+    say(`The text box changed while this recording was being transcribed, so your text was kept. Transcript of the recording: ${shown}`);
     return;
   }
-  document.getElementById('main-input').value = result.transcript;
+  document.getElementById('main-input').value = shown;
   _speechSource = result.input_evidence || {method:'local_ctc', language:result.language};
   srcPicker.setLabel(result.language, (_allLangs.find(lang => lang.code === result.language) || {}).name || result.language);
   document.getElementById('results').classList.add('hidden');
   say(`Local CTC transcript (audio: ${result.duration_s.toFixed(2)} s) using the ${result.language} model${result.checkpoint_name ? ' · '+result.checkpoint_name : ''}. Accuracy is unverified: fix any mistakes in the box, then select Save transcript for training.`);
-  _lastLocalAudio = {file, transcript: result.transcript};
+  _lastLocalAudio = {file, transcript: result.transcript, display: shown};
   saveCorrection?.classList.remove('hidden');
 }
 
@@ -921,9 +922,10 @@ if (localTranscribe && localSpeechStatus && localAudio) {
       const result = await api('/api/speech_correction', {
         audio_base64: btoa(binary),
         model_transcript: _lastLocalAudio.transcript,
+        displayed: _lastLocalAudio.display,
         corrected,
       });
-      const fixed = corrected !== _lastLocalAudio.transcript;
+      const fixed = corrected !== _lastLocalAudio.display;
       const message = `${fixed ? 'Correction' : 'Transcript'} saved on this computer for the next training run (${result.total} saved so far).`;
       localSpeechStatus.textContent = message;
       const status = document.getElementById('mic-status');

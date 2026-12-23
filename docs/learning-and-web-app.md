@@ -22,7 +22,12 @@ python webapp/server.py --nmt-device cuda
 
 By default the app loads the speech model installed at `checkpoints/best.pt` (see [Improving the model over time](speech-recognition.md#improving-the-model-over-time)).
 
-After a local transcription, **Save transcript for training** stores the WAV and whatever is in the text box, corrected or not, in `data/speech_corrections/`. That folder stays on the computer; git ignores it. Write numbers and symbols as words ("three", not "3"), like the training text. Corrections that don't are skipped at training time.
+**Capitals, punctuation and digits.** The recogniser writes lowercase words with no punctuation. `/api/transcribe` returns that as `transcript` and a readable version as `display`, which is what the text box shows:
+
+1. If `checkpoints/punctuation_<language>.pt` exists (`en`, `es`), a small model of our own (`linguaforge/speech/punctuation.py`) adds capitals and commas, full stops, question and exclamation marks; Spanish ¿ and ¡ are added at the start of the clause by rule. Without the file this step is skipped.
+2. `linguaforge/speech/itn.py` writes numbers as digits: "twenty five dollars" → "$25", "three thirty" after "at" → "3:30", "october fifteen twenty twenty four" → "October 15, 2024", "veintidós de diciembre" → "22 de diciembre". Numbers under ten stay words ("two sixes"), and round millions are written "3 million".
+
+After a local transcription, **Save transcript for training** stores the WAV and the text in `data/speech_corrections/`. That folder stays on the computer; git ignores it. The speech model trains on spoken words, so if the text box still shows the app's own version, the recogniser's words are saved; if it was edited, digits are read back out as words ("4:30" → "four thirty") before saving. A number the app can't read back (a long code, "100th") gets an error asking for it in words.
 
 The analysis panel also shows short notes on formal and informal "you" (tú / usted / vos, tu / vous, du / Sie, tu / você) when the text uses them, or when English text with "you" is being translated into Spanish, French, German or Portuguese. `/api/analyze` returns them in a `register` field; pass `target` with the translation target to get the English note. The language line shows "regional vocabulary cues" (with a weak or moderate strength) instead of a dialect label, because a few words can't tell where a writer is from.
 

@@ -95,6 +95,23 @@ Older rows, from before the word model and the promotion set:
 - *Promotion and history.* Spanish has its own promotion sets (`data/speech_promotion_es`, frozen) and history (`results/speech_model_history_es.jsonl`); with no earlier Spanish model, version 1 was promoted as the starting point. Each Spanish test set has been scored once.
 - *Not yet known.* Unscripted speech, Latin American and other regional accents measured separately, names and numbers, and how the app's microphone path does on Spanish.
 
+### Capitals and punctuation
+
+**Version 1 (2026-12-23), English and Spanish.** Trained 60,000 steps each on public text (English: Tatoeba and WikiText, 5.0M sentences; Spanish: Tatoeba and Wikipedia, 3.4M), FLEURS left out. Scored once on FLEURS dev and test reference transcripts, lowercased with punctuation removed, so this measures formatting of correct words; on real recogniser output, wrong words will lower it.
+
+| | English | Spanish |
+|---|---|---|
+| Sentences | 138 | 462 |
+| Comma F1 (precision / recall) | 0.74 (0.72 / 0.76) | 0.73 (0.85 / 0.65) |
+| Full stop F1 | 0.95 | 0.94 |
+| Capital F1 (precision / recall) | 0.93 (0.94 / 0.91) | 0.92 (0.93 / 0.91) |
+| Words with the right case | 98.1% | 98.5% |
+
+- *Commas* are the weak spot, and some of the misses are commas a writer could leave out; Spanish leans toward leaving them out (high precision, lower recall).
+- *Question and exclamation marks* can't be judged here: FLEURS has almost none (0–1 per language). On held-out training-style text the model rarely writes "!" (recall 10–14%), so exclamations mostly come out as full stops.
+- *Sentence breaks* inside one recording are sometimes joined with a comma ("…to take to the air, their ability to fly…").
+- Sentences whose reference couldn't be labelled (12 English, 36 Spanish, for example digits that don't read back as words) were left out.
+
 ## Translation (Spanish → English)
 
 Scores are on sentences with no exact or near-duplicate overlap with the older model's training files (checked with `scripts/translation/check_bitext_overlap.py`). The installed model's training data wasn't part of that check. BLEU here is lowercase and whitespace-tokenised, so it isn't directly comparable with published BLEU.

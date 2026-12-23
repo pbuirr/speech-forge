@@ -69,6 +69,42 @@ WAV_CONTENT_TYPES = {"audio/wav", "audio/x-wav", "audio/wave"}
 # threaded, so two requests at once could each save over the other's change.
 _DECK_LOCK = threading.Lock()
 NMT_DEVICE = "cpu"
+_punctuators: dict = {}
+_punctuators_lock = threading.Lock()
+
+
+def punctuation_model(language: str):
+    """The capitals-and-punctuation model for a language, if one is installed.
+
+    Looks for checkpoints/punctuation_<language>.pt and reloads it when the
+    file changes. Returns None when there is none: transcripts then stay
+    lowercase, with numbers still written as digits.
+    """
+    from linguaforge.speech.punctuation import Punctuator
+
+    path = PROJECT_ROOT / "checkpoints" / f"punctuation_{language.split('-')[0]}.pt"
+    if not path.exists():
+        return None
+    stamp = path.stat().st_mtime
+    with _punctuators_lock:
+        cached = _punctuators.get(path)
+        if cached is None or cached[0] != stamp:
+            cached = (stamp, Punctuator.load(path))
+            _punctuators[path] = cached
+        return cached[1]
+
+
+def format_transcript(text: str, language: str) -> tuple[str, str | None]:
+    """Capitals, punctuation and digits for a recogniser transcript."""
+    from linguaforge.speech.itn import to_written
+
+    language = language.split("-")[0]
+    model = punctuation_model(language)
+    if model is not None and text.strip():
+        text = model.format(text)
+    return to_written(text, language), (f"punctuation_{language}.pt" if model else None)
+
+
 local_asr = LocalCTCRecognizer(
     PROJECT_ROOT / "checkpoints" / "best.pt",
     PROJECT_ROOT / "checkpoints" / "best.tokenizer.json",
@@ -363,9 +399,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send_json({"error": local_asr.status()["message"]}, 503)
                 transcript = local_asr.transcribe(samples)
                 identity = local_asr.status()
+                display, formatter = format_transcript(transcript, local_asr.language)
                 return self._send_json(
                     {
                         "transcript": transcript,
+                        "display": display,
+                        "formatting_model": formatter,
                         "language": local_asr.language,
                         "checkpoint_name": identity["checkpoint_name"],
                         "checkpoint_sha256": identity["checkpoint_sha256"],
@@ -882,24 +921,45 @@ def _translate(self: Handler, data: dict) -> None:
 
 
 def _speech_correction(self: Handler, data: dict) -> None:
-    """POST /api/speech_correction { "audio_base64", "model_transcript", "corrected" }
+    """POST /api/speech_correction { "audio_base64", "model_transcript", "corrected", "displayed" }
 
     Saves the recording and the user's corrected transcript on this computer as
-    training data for the next model. Nothing is sent anywhere.
+    training data for the next model. Nothing is sent anywhere. The speech models
+    train on spoken words, so an unchanged transcript is saved as the model
+    wrote it and an edited one has its digits read back out ("3:30" -> "three
+    thirty").
     """
     import base64
     import binascii
+
+    from linguaforge.speech.itn import to_spoken
 
     try:
         wav = base64.b64decode(data.get("audio_base64", ""), validate=True)
     except (binascii.Error, ValueError):
         return self._send_json({"error": "Audio is not valid base64"}, 400)
+    corrected = " ".join(str(data.get("corrected", "")).split())
+    displayed = " ".join(str(data.get("displayed", "")).split())
+    model_transcript = str(data.get("model_transcript", ""))
+    if displayed and corrected == displayed and model_transcript.strip():
+        corrected = model_transcript
+    else:
+        spoken = to_spoken(corrected, local_asr.language.split("-")[0])
+        if spoken is None:
+            return self._send_json(
+                {
+                    "error": "Write the numbers in words before saving, the way they were said "
+                    "(for example 'three thirty' instead of '3:30')."
+                },
+                400,
+            )
+        corrected = spoken
     try:
         read_pcm_wav(wav)  # same format and size rules as transcription
         record = save_correction(
             CORRECTIONS_DIR,
             wav,
-            data.get("corrected", ""),
+            corrected,
             data.get("model_transcript", ""),
             local_asr.language,
             local_asr.status()["checkpoint_sha256"],
