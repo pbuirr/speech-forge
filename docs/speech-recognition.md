@@ -167,6 +167,33 @@ The same pipeline runs for Spanish with `--language es` where a script takes it.
 - **Choosing settings and promotion.** Decoder settings are chosen on the training run's own dev manifest (`data/training/<run>/dev.tsv`, 200 MLS dev clips). `prepare_spanish_promotion.py --exclude-manifest data/training/<run>/dev.tsv --exclude-manifest data/training/<run>/test.tsv` freezes up to 500 clips each of MLS, VoxPopuli and FLEURS Spanish dev, spread evenly over speakers and never overlapping the tuning clips, in `data/speech_promotion_es`. `promote_speech_model.py --language es` decides on those three sets and records in `results/speech_model_history_es.jsonl`; reports carry the language the model was trained for, so a Spanish model can't enter the English history or the other way round. MLS, VoxPopuli and FLEURS Spanish test stay report-only. The first Spanish model is promoted as the starting point; later ones must beat it like English ones do.
 - **App.** Install to its own folder (`install_local_speech.py --output checkpoints/es/best.pt`) and start the app with `--asr-checkpoint checkpoints/es/best.pt --asr-tokenizer checkpoints/es/best.tokenizer.json --asr-language es`.
 
+## Harder test sets
+
+The other sets are mostly read speech. `prepare_extra_tests.py` builds five report-only sets from public corpora, each testing something they don't. They are never used for training or for choosing settings, and they are listed in `linguaforge/speech/overlap.py`, so corrections and LM text that match them are dropped like the other test sets.
+
+| Set | What it tests | Source (license) |
+|---|---|---|
+| `edacc` | English video calls between friends; 40+ first and second-language accents (Nigerian, Kenyan, Indian, Jamaican, Spanish, Vietnamese …) | Edinburgh International Accents of English (CC BY-SA 4.0) |
+| `ami` | English meetings recorded by one microphone on the table | AMI, single distant microphone (CC BY 4.0) |
+| `earnings22` | English earnings calls from 27 countries; written transcripts with digits and punctuation | Earnings-22 (CC BY-SA 4.0) |
+| `ciempiess` | Mexican Spanish radio conversations | CIEMPIESS test (CC BY-SA 4.0) |
+| `latam` | Read Spanish from Argentina, Chile, Colombia, Peru, Puerto Rico and Venezuela; written transcripts | Google crowdsourced, OpenSLR 61 and 71–75 (CC BY-SA 4.0) |
+
+Each split has at most 600 clips of 1–20 s, spread over speakers by a fixed hash, so a rerun picks the same clips. Speech transcripts are lowercased with digits read out as words; a clip whose number has no certain reading, or whose transcript marks overlap, foreign words or inaudible parts, is left out. The original text stays in `raw/<split>.tsv`, so `evaluate_punctuation.py --raw` can score capitals, punctuation and numbers on Earnings-22 and the Latin American set.
+
+```bash
+python scripts/speech/download_hf_parquet.py --dataset edinburghcstr/edacc --folder data --output data/testsets_raw/edacc
+python scripts/speech/download_hf_parquet.py --dataset edinburghcstr/ami --folder sdm --only test validation --output data/testsets_raw/ami
+python scripts/speech/download_hf_parquet.py --dataset distil-whisper/earnings22 --folder chunked --output data/testsets_raw/earnings22
+# CIEMPIESS: corpus/files/metadata_test.tsv and corpus/speech/test.tar.gz from
+#   huggingface.co/datasets/ciempiess/ciempiess_test into data/testsets_raw/ciempiess_test/
+# Latin American Spanish: line_index_{female,male}.tsv and <code>_{female,male}.zip from
+#   openslr.org/resources/{61,71,72,73,74,75}/ into data/testsets_raw/latam/<code>/ (es_ar, es_cl, ...)
+python scripts/speech/prepare_extra_tests.py --corpus edacc        # and ami, earnings22, ciempiess, latam
+python scripts/speech/evaluate_speech_decoding.py --directory <run> --manifest data/testsets/edacc/test.tsv \
+    --metadata data/testsets/edacc/metadata.jsonl --split edacc_test ...   # the app's decoding settings
+```
+
 ## Capitals and punctuation
 
 `train_punctuation.py` trains, per language, a small model that reads the recogniser's lowercase words and predicts for each word whether it starts with a capital (or is all capitals, or mixed like "iPhone") and which mark follows it (none , . ? !). It's a two-layer bidirectional LSTM over word embeddings (the 60,000 most common words) plus hashed character 3–5-grams, so unseen words and names still get a guess; about 200 MB on disk. Training text comes from public sentences (`prepare_punctuation_data.py`: Tatoeba and WikiText for English, Tatoeba and Wikipedia for Spanish, about 5M and 3.4M sentences) with numbers spelled out the way they are spoken. Sentences whose numbers can't be read out are skipped, and every FLEURS dev and test sentence is left out. Training joins one to three sentences into a window, as a recording often holds several.

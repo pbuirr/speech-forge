@@ -95,6 +95,40 @@ Older rows, from before the word model and the promotion set:
 - *Promotion and history.* Spanish has its own promotion sets (`data/speech_promotion_es`, frozen) and history (`results/speech_model_history_es.jsonl`); with no earlier Spanish model, version 1 was promoted as the starting point. Each Spanish test set has been scored once.
 - *Not yet known.* Unscripted speech, Latin American and other regional accents measured separately, names and numbers, and how the app's microphone path does on Spanish.
 
+### Harder test sets (report only)
+
+Scored 2026-12-23 with the installed models and the app's decoding (`word_w0.5_b0.5_la_o3_books`), without a names list. The sets are described in [docs/speech-recognition.md](docs/speech-recognition.md#harder-test-sets); none of their audio or text was used for training or for choosing settings.
+
+| Set | Model | Clips | WER | CER | Substitutions / deletions / insertions |
+|---|---|---|---|---|---|
+| Earnings-22 (calls, 27 countries) | English v11 | 600 | 45.0% | 26.2% | 3,200 / 1,186 / 477 |
+| EdAcc (video calls, 40+ accents) | English v11 | 535 | 56.6% | 35.9% | 3,305 / 1,490 / 228 |
+| AMI (meeting room, one distant mic) | English v11 | 600 | 62.2% | 39.9% | 2,610 / 1,327 / 377 |
+| CIEMPIESS (Mexican radio conversation) | Spanish v1 | 600 | 27.1% | 12.6% | 2,261 / 1,697 / 158 |
+| Latin American read speech, 6 countries | Spanish v1 | 600 | 19.7% | 8.3% | 776 / 277 / 72 |
+
+For comparison, English v11 scores 22.0% on its test set and Spanish v1 14.5% on FLEURS Spanish test.
+
+- *Conversation is the English model's weak spot.* All three English sets are unscripted speech (restarts, fillers such as "uh" and "um", which the references count as words, overlapping talk); the training audio is read speech and parliament. Most errors are wrong words rather than missing ones.
+- *Distance makes it worse.* AMI, recorded by a microphone on the table, is the hardest, in line with the earlier simulated distant-microphone check (58%).
+- *Spanish holds up better* on conversation (27.1%) than English does, and read speech with Latin American accents is 5 points worse than FLEURS.
+- *Word lookahead matters most on hard audio.* With plain word scoring instead of lookahead, the English sets are 74–82% and CIEMPIESS 65%.
+
+Capitals, punctuation and numbers on the written transcripts (correct words, formatted by version 1):
+
+| | Earnings-22 (English) | Latin American (Spanish) |
+|---|---|---|
+| Sentences | 557 | 599 |
+| Comma F1 (precision / recall) | 0.53 (0.80 / 0.40) | 0.39 |
+| Full stop F1 | 0.91 | see below |
+| Question mark F1 (count) | 0.74 (39) | 0.82 (143) |
+| Capital F1 | 0.85 | 0.92 |
+| Sentences with every number right | 95.8% of 118 | see below |
+
+- English numbers (percentages, amounts, years) come out as the earnings-call transcripts write them in 96% of sentences that have any; digit precision 0.97, recall 0.96, counting "2712" and "2,712" as the same.
+- Conversation lowers comma recall to 0.40: the model rarely puts a comma after fillers and repeated words ("could you, could you").
+- The Latin American references usually end without a full stop and the app always adds one, so the full-stop score there (precision 0.18, recall 1.0) measures the dataset's style, not an error. Its number score is not meaningful yet and is being checked.
+
 ### Capitals and punctuation
 
 **Version 1 (2026-12-23), English and Spanish.** Trained 60,000 steps each on public text (English: Tatoeba and WikiText, 5.0M sentences; Spanish: Tatoeba and Wikipedia, 3.4M), FLEURS left out. Scored once on FLEURS dev and test reference transcripts, lowercased with punctuation removed, so this measures formatting of correct words; on real recogniser output, wrong words will lower it.

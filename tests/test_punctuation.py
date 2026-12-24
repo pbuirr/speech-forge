@@ -68,3 +68,22 @@ def test_a_small_model_trains_saves_and_formats(tmp_path, monkeypatch):
     assert (
         punctuator.format("i bought a new iphone yesterday") == "I bought a new iPhone yesterday."
     )
+
+
+def test_number_scores_compare_digit_tokens_ignoring_thousands_commas():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/speech"))
+    from evaluate_punctuation import number_scores
+
+    scores = number_scores(
+        [
+            ("Grew 44% to 2712.", "Grew 44% to 2,712."),
+            ("See you at 3:30.", "See you at 4:30."),
+            ("No numbers here.", "No numbers here."),
+        ]
+    )
+    assert scores["sentences_with_numbers"] == 2
+    assert scores["precision"] == scores["recall"] == 0.6667
+    assert scores["sentences_all_numbers_right"] == 0.5

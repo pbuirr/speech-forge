@@ -27,6 +27,12 @@ FROZEN_EVALUATION_MANIFESTS = (
     "data/speech_dialects/mixed/test.tsv",
     "data/speech_promotion/clean.tsv",
     "data/speech_promotion/other.tsv",
+    # report-only sets from scripts/speech/prepare_extra_tests.py
+    *(
+        f"data/testsets/{name}/{split}.tsv"
+        for name in ("edacc", "ami", "earnings22", "ciempiess", "latam")
+        for split in ("dev", "test")
+    ),
 )
 
 
