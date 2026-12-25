@@ -79,7 +79,22 @@ Older rows, from before the word model and the promotion set:
 
 ### Spanish speech recognition
 
-**Spanish version 1 (2026-12-23, promoted as the first Spanish model).** A Conformer with the same shape as English version 11, started from the English encoder (all 486 encoder tensors copied; only the output layer, for the larger Spanish alphabet, starts fresh), trained 768 cycles (5 h 49 min on one GPU) on MLS Spanish and VoxPopuli Spanish: 228,866 clips, 937 h, with the same noise, room-echo and phone-band augmentation as English. Decoding uses a character 5-gram from the training transcripts and a word 3-gram built from Spanish Wikipedia (first 200M words), Tatoeba Spanish (weight 3) and the training transcripts, with every Spanish dev and test sentence left out. Settings were chosen on the training run's 200 MLS dev clips (no word model 10.8%, best word setting 8.9%: weight 0.5, bonus 0.5, lookahead, penalty 3, the same as English).
+**Spanish version 2 (2026-12-24, promoted; installed).** Version 1 trained 768 more cycles (7 h 11 min) at a lower peak learning rate (3e-4) on the same data, with the same word model and decoding. Validation loss 0.1288 → 0.1228. Paired speaker bootstrap on the promotion sets, 10,000 resamples (negative is better): MLS −0.38 points [−0.68, −0.08], VoxPopuli −0.97 [−1.41, −0.56], FLEURS +0.01 [−0.59, +0.62], average −0.45 [−0.72, −0.18], so it was promoted.
+
+| Set | Clips | Version 1 | Version 2 | Role |
+|---|---|---|---|---|
+| MLS Spanish dev sample | 500 | 8.24% | **7.86%** | promotion |
+| VoxPopuli Spanish dev sample | 468 | 16.00% | **15.03%** | promotion |
+| FLEURS Spanish dev | 389 | 15.84% | 15.85% | promotion |
+| MLS Spanish test | 2,385 | 8.51% | **8.10%** | report only |
+| VoxPopuli Spanish test sample | 500 | 17.35% | **16.38%** | report only |
+| FLEURS Spanish test | 834 | 14.51% | **14.03%** | report only |
+| CIEMPIESS (Mexican radio conversation) | 600 | 27.07% | 26.91% | report only |
+| Latin American read speech, 6 countries | 600 | 19.68% | **18.54%** | report only |
+
+WER with the app's decoding. Each Spanish test set has now been scored twice. The gain is largest on parliament speech and Latin American accents; unscripted conversation barely moves, so more of the same data mostly helps the kinds of speech already in it.
+
+**Spanish version 1 (2026-12-23, promoted as the first Spanish model; replaced by version 2).** A Conformer with the same shape as English version 11, started from the English encoder (all 486 encoder tensors copied; only the output layer, for the larger Spanish alphabet, starts fresh), trained 768 cycles (5 h 49 min on one GPU) on MLS Spanish and VoxPopuli Spanish: 228,866 clips, 937 h, with the same noise, room-echo and phone-band augmentation as English. Decoding uses a character 5-gram from the training transcripts and a word 3-gram built from Spanish Wikipedia (first 200M words), Tatoeba Spanish (weight 3) and the training transcripts, with every Spanish dev and test sentence left out. Settings were chosen on the training run's 200 MLS dev clips (no word model 10.8%, best word setting 8.9%: weight 0.5, bonus 0.5, lookahead, penalty 3, the same as English).
 
 | Set | Clips | WER | CER | Role |
 |---|---|---|---|---|
@@ -92,8 +107,8 @@ Older rows, from before the word model and the promotion set:
 
 - *Text overlap.* MLS reuses books across its splits: 2 of the 500 MLS dev-sample sentences and 11 of the 2,385 MLS test sentences also occur word for word in the training transcripts, which the character model is built from. They were scored anyway and are counted in each report; their effect on the MLS rows is small but makes them slightly optimistic. VoxPopuli and FLEURS share no sentence with the training text.
 - *Compared with English.* Spanish is better on everyday sentences (FLEURS test 14.5% against 22.0% for English v11) and behind on clean read speech (MLS 8.2–8.5% against 5.4% on the English audiobook set). FLEURS has no speaker labels, so its intervals are somewhat too narrow.
-- *Promotion and history.* Spanish has its own promotion sets (`data/speech_promotion_es`, frozen) and history (`results/speech_model_history_es.jsonl`); with no earlier Spanish model, version 1 was promoted as the starting point. Each Spanish test set has been scored once.
-- *Not yet known.* Unscripted speech, Latin American and other regional accents measured separately, names and numbers, and how the app's microphone path does on Spanish.
+- *Promotion and history.* Spanish has its own promotion sets (`data/speech_promotion_es`, frozen) and history (`results/speech_model_history_es.jsonl`); with no earlier Spanish model, version 1 was promoted as the starting point.
+- *Not yet known.* Names and numbers in Spanish speech, and how the app's microphone path does on Spanish.
 
 ### Harder test sets (report only)
 
@@ -107,7 +122,7 @@ Scored 2026-12-23 with the installed models and the app's decoding (`word_w0.5_b
 | CIEMPIESS (Mexican radio conversation) | Spanish v1 | 600 | 27.1% | 12.6% | 2,261 / 1,697 / 158 |
 | Latin American read speech, 6 countries | Spanish v1 | 600 | 19.7% | 8.3% | 776 / 277 / 72 |
 
-For comparison, English v11 scores 22.0% on its test set and Spanish v1 14.5% on FLEURS Spanish test.
+For comparison, English v11 scores 22.0% on its test set and Spanish v1 14.5% on FLEURS Spanish test. Spanish version 2 scores 26.9% on CIEMPIESS and 18.5% on the Latin American set (see above).
 
 - *Conversation is the English model's weak spot.* All three English sets are unscripted speech (restarts, fillers such as "uh" and "um", which the references count as words, overlapping talk); the training audio is read speech and parliament. Most errors are wrong words rather than missing ones.
 - *Distance makes it worse.* AMI, recorded by a microphone on the table, is the hardest, in line with the earlier simulated distant-microphone check (58%).
